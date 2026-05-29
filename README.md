@@ -99,19 +99,51 @@ docs/
 
 ## 快速开始
 
-1. 安装依赖
+1. 环境搭建
+
+项目要求 Python `>=3.11,<3.12`，推荐使用 Python 3.11。下面两种方式任选其一。
+
+### 方式一：conda
 
 ```bash
-uv sync
+conda create -n chat-agent-pub python=3.11 -y
+conda activate chat-agent-pub
+python -m pip install -U pip uv
 ```
 
-2. 复制环境变量模板
+### 方式二：venv
+
+Windows PowerShell：
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -U pip uv
+```
+
+macOS / Linux：
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -U pip uv
+```
+
+2. 安装依赖
+
+```bash
+uv sync --active
+```
+
+如果没有手动创建虚拟环境，也可以直接执行 `uv sync`，由 `uv` 自动创建并管理 `.venv`。
+
+3. 复制环境变量模板
 
 ```bash
 copy .env.example .env
 ```
 
-3. 如果本机还没有 PostgreSQL / Redis，先启动基础依赖
+4. 如果本机还没有 PostgreSQL / Redis，先启动基础依赖
 
 ```bash
 docker compose up -d postgres redis
@@ -122,13 +154,13 @@ docker compose up -d postgres redis
 - PostgreSQL：`localhost:55432`
 - Redis：`localhost:6379`
 
-4. 启动服务
+5. 启动服务
 
 ```bash
 uv run uvicorn app.main:app --reload
 ```
 
-5. 打开文档
+6. 打开文档
 
 ```text
 http://127.0.0.1:8000/docs
