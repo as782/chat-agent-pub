@@ -15,7 +15,17 @@ from app.mcp.models import McpRuntimeTool
 from app.schemas.knowledge import KnowledgeSearchResult
 from app.tools.registry import ExecutedToolCall
 
-AgentRoute = Literal["answer", "tool", "ragflow", "route", "mcp", "traffic", "service", "report"]
+AgentRoute = Literal[
+    "answer",
+    "tool",
+    "ragflow",
+    "route",
+    "mcp",
+    "traffic",
+    "construction",
+    "service",
+    "report",
+]
 ProblemCategory = Literal[
     "policy",
     "route_planning",
@@ -25,7 +35,17 @@ ProblemCategory = Literal[
     "general",
 ]
 ExecutionMode = Literal["direct", "single_step", "multi_step"]
-ExecutorType = Literal["answer", "rag", "mcp", "tool", "route", "traffic", "service", "report"]
+ExecutorType = Literal[
+    "answer",
+    "rag",
+    "mcp",
+    "tool",
+    "route",
+    "traffic",
+    "construction",
+    "service",
+    "report",
+]
 
 
 @dataclass(slots=True)
@@ -107,6 +127,7 @@ class PreparedContext:
     route_context: str | None = None
     mcp_context: str | None = None
     traffic_context: str | None = None
+    construction_context: str | None = None
     service_context: str | None = None
     report_context: str | None = None
     answer_instruction: str | None = None
@@ -163,6 +184,7 @@ class AgentState(TypedDict, total=False):
     route_context: str | None
     mcp_context: str | None
     traffic_context: str | None
+    construction_context: str | None
     service_context: str | None
     report_context: str | None
     mcp_tools: list[McpRuntimeTool]

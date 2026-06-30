@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from json import loads
 
+from app.agent.construction_intent import is_direct_road_construction_query
 from app.agent.direction_filter import filter_section_events_for_travel_direction
 from app.agent.event_filter import should_filter_live_event
 from app.agent.od import resolve_od, validate_route_arguments
@@ -41,6 +42,16 @@ class RouteNode:
         resolved_arguments = resolve_step_arguments(state, step_id=step_id, executor="route")
         if not isinstance(resolved_arguments, ResolvedArguments):
             return {"route_context": None}
+        if is_direct_road_construction_query(str(state.get("latest_user_message") or "")):
+            executor_result = ExecutorResult(
+                step_id=step_id,
+                executor="route",
+                is_success=False,
+                raw_result={"blocked_reason": "road_direction_construction_query"},
+                normalized_result={},
+                error="施工计划道路方向查询不需要路线规划，已阻止调用路线接口。",
+            )
+            return {"route_context": None, **merge_step_result(state, result=executor_result)}
         resolved_arguments = self._repair_route_arguments(
             state=state,
             step_id=step_id,

@@ -15,6 +15,7 @@ from app.core.logger import get_logger
 
 DRIVING_PATH = "/agent/driving"
 EVENT_PATH = "/agent/event"
+CONSTRUCTION_PLAN_PATH = "/agent/constructionPlan"
 SERVICE_PATH = "/agent/service"
 NETWORK_OVERVIEW_PATH = "/agent/topN"
 MAX_LOGGED_RESPONSE_LENGTH = 4000
@@ -54,6 +55,37 @@ class LiveAgentClient:
                 "Road event endpoint returned an unexpected response structure.",
                 error_code="live_agent_invalid_response",
                 details={"path": EVENT_PATH},
+            )
+        return [item for item in response_payload if isinstance(item, dict)]
+
+    async def query_construction_plans(
+        self,
+        *,
+        road_gb_code: str,
+    ) -> list[dict[str, Any]]:
+        """查询指定道路编码的施工计划。
+
+        Args:
+            road_gb_code: 道路国标编码。
+
+        Returns:
+            上游接口返回的施工计划对象列表。
+
+        Raises:
+            UpstreamServiceException: 上游业务码或响应结构无效。
+        """
+
+        response_payload = await self.request(
+            "GET",
+            CONSTRUCTION_PLAN_PATH,
+            params={"roadGBCode": road_gb_code},
+        )
+        # request 已统一校验业务码并解包 data，此处只校验施工计划列表结构。
+        if not isinstance(response_payload, list):
+            raise UpstreamServiceException(
+                "Construction plan endpoint returned an unexpected response structure.",
+                error_code="live_agent_invalid_response",
+                details={"path": CONSTRUCTION_PLAN_PATH},
             )
         return [item for item in response_payload if isinstance(item, dict)]
 

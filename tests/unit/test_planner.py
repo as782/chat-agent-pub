@@ -27,6 +27,40 @@ class _FakePlannerLlmClient:
         )
 
 
+class _RoutePlannerLlmClient:
+    """模拟 LLM 把施工日期区间误判成路线规划。"""
+
+    async def create_chat_completion(self, **_: object) -> AIMessage:
+        return AIMessage(
+            content=(
+                '{"primary_category":"route_planning","need_clarification":false,'
+                '"steps":[{"step_id":"route_1","executor":"route",'
+                '"goal":"规划路线","metadata":{"origin":"6月2号",'
+                '"destination":"6月4号杭州方向有哪些施工计划"}},'
+                '{"step_id":"construction_1","executor":"construction",'
+                '"goal":"查询施工计划","depends_on":["route_1"],"metadata":{"road":"G60"}},'
+                '{"step_id":"answer_1","executor":"answer","goal":"回答"}]}'
+            )
+        )
+
+
+class _RoadDirectionConstructionRoutePlannerLlmClient:
+    """模拟 LLM 把道路方向施工查询误判成路线规划。"""
+
+    async def create_chat_completion(self, **_: object) -> AIMessage:
+        return AIMessage(
+            content=(
+                '{"primary_category":"route_planning","need_clarification":false,'
+                '"steps":[{"step_id":"route_1","executor":"route",'
+                '"goal":"规划路线","metadata":{"origin":"G60",'
+                '"destination":"杭州方向前天有哪些施工计划"}},'
+                '{"step_id":"construction_1","executor":"construction",'
+                '"goal":"查询施工计划","depends_on":["route_1"],"metadata":{"road":"G60"}},'
+                '{"step_id":"answer_1","executor":"answer","goal":"回答"}]}'
+            )
+        )
+
+
 async def test_planner_can_use_llm_output() -> None:
     """验证 LLM planner 能够正确解析 LLM 返回的 JSON。"""
 
@@ -123,6 +157,38 @@ async def test_planner_prefers_dedicated_base_url(monkeypatch) -> None:
     assert fake_llm_client.last_kwargs["model_name"] == "planner-model"
     assert fake_llm_client.last_kwargs["base_url"] == "https://planner.example.com/v1"
     assert fake_llm_client.last_kwargs["log_format"] == "curl"
+
+
+async def test_planner_does_not_treat_construction_date_range_as_od_route() -> None:
+    """施工日期区间中的“到”不得被误判为 OD 路线规划。"""
+
+    plan = await PlannerService(llm_client=_RoutePlannerLlmClient()).build_plan_async(
+        AgentState(latest_user_message="G60 6月2号到6月4号杭州方向有哪些施工计划")
+    )
+
+    assert [step.executor for step in plan.steps] == ["construction", "answer"]
+    assert plan.recommended_route == "construction"
+    assert plan.steps[0].metadata["direction"] == "杭州方向"
+
+
+async def test_planner_does_not_treat_road_direction_construction_query_as_od_route() -> None:
+    """道路 + 往/到 + 方向 + 施工计划应走施工筛选，不应触发 OD 路线规划。"""
+
+    planner = PlannerService(llm_client=_RoadDirectionConstructionRoutePlannerLlmClient())
+
+    for message in (
+        "G60往杭州方向前天有哪些施工计划",
+        "G60到杭州方向前天有哪些施工计划",
+        "G60杭州方向前天有哪些施工计划",
+        "前天G60杭州方向有哪些施工计划",
+        "G60杭向前天有哪些施工计划",
+    ):
+        plan = await planner.build_plan_async(AgentState(latest_user_message=message))
+
+        assert [step.executor for step in plan.steps] == ["construction", "answer"]
+        assert plan.recommended_route == "construction"
+        assert plan.steps[0].metadata["road_code"] == "G60"
+        assert plan.steps[0].metadata["direction"] in {"杭州方向", "杭向"}
 
 
 async def test_planner_prefers_dedicated_api_key(monkeypatch) -> None:

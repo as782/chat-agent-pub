@@ -33,6 +33,7 @@ MAX_ROUTE_CONTEXT_TOKENS = 25_000
 
 # 路况上下文可能按多条道路展开，每条道路又包含拥堵、管制、收费站等事件。
 MAX_TRAFFIC_CONTEXT_TOKENS = 25_000
+MAX_CONSTRUCTION_CONTEXT_TOKENS = 15_000
 
 # 普通意图被分类/兜底进入 report 时，先使用较保守的 report_content 预算。
 MAX_REPORT_CONTEXT_TOKENS = 30_000
@@ -350,6 +351,7 @@ class ContextBuilder:
         route_context: str | None,
         mcp_context: str | None,
         traffic_context: str | None,
+        construction_context: str | None,
         service_context: str | None,
         report_context: str | None,
     ) -> list[LlmInputMessage]:
@@ -379,6 +381,10 @@ class ContextBuilder:
             system_messages.append(LlmInputMessage(role="system", content=mcp_context))
         if traffic_context:
             system_messages.append(LlmInputMessage(role="system", content=traffic_context))
+        if construction_context:
+            system_messages.append(
+                LlmInputMessage(role="system", content=construction_context)
+            )
         if service_context:
             system_messages.append(LlmInputMessage(role="system", content=service_context))
         if report_context:
@@ -452,6 +458,7 @@ class ContextBuilder:
         route_context: str | None = None,
         mcp_context: str | None = None,
         traffic_context: str | None = None,
+        construction_context: str | None = None,
         service_context: str | None = None,
         report_context: str | None = None,
         report_context_max_tokens: int = MAX_REPORT_CONTEXT_TOKENS,
@@ -488,6 +495,11 @@ class ContextBuilder:
             max_tokens=MAX_TRAFFIC_CONTEXT_TOKENS,
             label="路况上下文",
         )
+        construction_context = truncate_text_to_token_budget(
+            construction_context,
+            max_tokens=MAX_CONSTRUCTION_CONTEXT_TOKENS,
+            label="施工计划上下文",
+        )
         service_context = truncate_text_to_token_budget(
             service_context,
             max_tokens=MAX_SERVICE_CONTEXT_TOKENS,
@@ -508,6 +520,7 @@ class ContextBuilder:
             route_context=route_context,
             mcp_context=mcp_context,
             traffic_context=traffic_context,
+            construction_context=construction_context,
             service_context=service_context,
             report_context=report_context,
         )
@@ -541,6 +554,7 @@ class ContextBuilder:
                 route_context=route_context,
                 mcp_context=mcp_context,
                 traffic_context=traffic_context,
+                construction_context=construction_context,
                 service_context=service_context,
                 report_context=report_context,
                 answer_instruction=answer_instruction,
@@ -585,6 +599,7 @@ class ContextBuilder:
             route_context=route_context,
             mcp_context=mcp_context,
             traffic_context=traffic_context,
+            construction_context=construction_context,
             service_context=service_context,
             report_context=report_context,
             answer_instruction=answer_instruction,

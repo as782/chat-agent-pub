@@ -6,11 +6,17 @@
 from __future__ import annotations
 
 from json import JSONDecodeError, dumps, loads
-from re import DOTALL, compile as re_compile, search, sub as re_sub
+from re import DOTALL, search
+from re import compile as re_compile
+from re import sub as re_sub
 from typing import Any
 
 from langchain_core.messages import AIMessage
 
+from app.agent.construction_intent import (
+    build_construction_steps,
+    is_direct_road_construction_query,
+)
 from app.agent.facility_catalog import load_default_facility_catalog
 from app.agent.knowledge_support_catalog import (
     KnowledgeSupportMatch,
@@ -18,7 +24,6 @@ from app.agent.knowledge_support_catalog import (
 )
 from app.agent.prompts import PLANNER_JSON_OUTPUT_PROMPT, PLANNER_PROMPT
 from app.agent.road_inference import infer_traffic_context
-from app.agent.tool_traffic_intent import looks_like_traffic_query_v1
 from app.agent.state import (
     AgentRoute,
     AgentState,
@@ -27,6 +32,7 @@ from app.agent.state import (
     ExecutorType,
     ProblemCategory,
 )
+from app.agent.tool_traffic_intent import looks_like_traffic_query_v1
 from app.clients.llm_client import LlmClient, LlmInputMessage
 from app.core.config import Settings, get_settings
 from app.core.logger import get_logger
@@ -48,6 +54,7 @@ _VALID_EXECUTORS: set[ExecutorType] = {
     "tool",
     "route",
     "traffic",
+    "construction",
     "service",
     "report",
 }
@@ -111,6 +118,16 @@ _OD_ROUTE_PATTERNS = (
         r"(?P<destination>[\u4e00-\u9fffA-Za-z0-9·\-]{2,20})"
     ),
 )
+_DATE_CONTEXT_PATTERN = re_compile(
+    r"(?:(?:\d{4}年)?(?:\d{1,2}|[一二两三四五六七八九十]{1,3})月"
+    r"(?:\d{1,2}|[一二两三四五六七八九十]{1,3})(?:日|号)?)"
+    r"|(?:\d+|[一二两三四五六七八九十百]{1,5})天[前后]"
+    r"|(?:今天|明天|后天|昨天|前天|大前天|大后天|本周|下周|周末|本月)"
+)
+_CONSTRUCTION_DIRECTION_PATTERN = re_compile(
+    r"(?P<direction>[\u4e00-\u9fffA-Za-z0-9]{1,8}方向|[东南西北沪杭甬宁温苏嘉湖绍金台衢丽]{1,3}向|上行|下行)"
+)
+_DIRECTION_LEADING_NOISE_CHARS = frozenset("往到至朝向去前开驶赴")
 _ROUTE_INTENT_KEYWORDS: tuple[str, ...] = (
     "怎么走",
     "怎么去",
@@ -519,6 +536,21 @@ class PlannerService:
                     if step.executor == "answer":
                         step.metadata = answer_step_metadata
                         break
+        construction_steps = build_construction_steps(
+            latest_user_message,
+            has_od=self._looks_like_od_query(latest_user_message),
+        )
+        if construction_steps is not None:
+            steps = construction_steps
+            for step in steps:
+                if step.executor == "answer":
+                    continue
+                step.metadata = self._enrich_step_metadata(
+                    executor=step.executor,
+                    metadata=step.metadata,
+                    latest_user_message=latest_user_message,
+                    primary_category=primary_category,
+                )
         recommended_route = self._derive_recommended_route(
             steps=steps,
             primary_category=primary_category,
@@ -783,7 +815,9 @@ class PlannerService:
         if not planned_executors:
             return False
         if primary_category == "traffic_status":
-            return "report" in planned_executors or "traffic" not in planned_executors
+            return "report" in planned_executors or not planned_executors.intersection(
+                {"traffic", "construction"}
+            )
         if primary_category == "service_area":
             return "service" not in planned_executors
         if primary_category == "network_report":
@@ -831,7 +865,15 @@ class PlannerService:
                 continue
             if step.executor == "rag":
                 return "ragflow"
-            if step.executor in {"route", "traffic", "service", "report", "tool", "mcp"}:
+            if step.executor in {
+                "route",
+                "traffic",
+                "construction",
+                "service",
+                "report",
+                "tool",
+                "mcp",
+            }:
                 return step.executor
         return self._build_recommended_route(
             primary_category=primary_category,
@@ -1175,12 +1217,60 @@ class PlannerService:
                 inferred_metadata.get("focus")
             ):
                 merged_metadata["focus"] = inferred_metadata["focus"]
-        if executor == "traffic":
+        if executor == "construction":
+            traffic_metadata = self._infer_step_metadata(
+                executor="traffic",
+                latest_user_message=latest_user_message,
+                primary_category=primary_category,
+            )
+            for key, value in traffic_metadata.items():
+                if key not in merged_metadata or self._is_empty_metadata_value(
+                    merged_metadata[key]
+                ):
+                    merged_metadata[key] = value
+        if executor in {"traffic", "construction"}:
             merged_metadata = self._normalize_traffic_metadata(
                 metadata=merged_metadata,
                 latest_user_message=latest_user_message,
             )
+        if executor == "construction":
+            merged_metadata = self._normalize_construction_direction_metadata(
+                metadata=merged_metadata,
+                latest_user_message=latest_user_message,
+            )
         return merged_metadata
+
+    @staticmethod
+    def _normalize_construction_direction_metadata(
+        *,
+        metadata: dict[str, object],
+        latest_user_message: str,
+    ) -> dict[str, object]:
+        """从施工查询原文中提取干净方向，避免日期区间片段污染 direction。"""
+
+        normalized_metadata = dict(metadata)
+        direction_source = _DATE_CONTEXT_PATTERN.sub(" ", latest_user_message)
+        direction_source = _ROAD_TOKEN_PATTERN.sub(" ", direction_source)
+        direction_match = _CONSTRUCTION_DIRECTION_PATTERN.search(direction_source)
+        if direction_match is not None:
+            normalized_metadata["direction"] = PlannerService._strip_direction_leading_noise(
+                direction_match["direction"].strip()
+            )
+        return normalized_metadata
+
+    @staticmethod
+    def _strip_direction_leading_noise(direction: str) -> str:
+        """剥离方向词前的动作/介词噪声，避免按连接词枚举扩正则。"""
+
+        normalized_direction = direction.strip()
+        while normalized_direction.endswith("方向"):
+            direction_name = normalized_direction[: -len("方向")]
+            if len(direction_name) <= 2:
+                break
+            if direction_name[0] not in _DIRECTION_LEADING_NOISE_CHARS:
+                break
+            normalized_direction = direction_name[1:] + "方向"
+        return normalized_direction
 
     @staticmethod
     def _normalize_traffic_metadata(
@@ -2336,6 +2426,12 @@ class PlannerService:
             general_tool_name=general_tool_name,
             latest_user_message=latest_user_message,
         )
+        construction_steps = build_construction_steps(
+            latest_user_message,
+            has_od=self._looks_like_od_query(latest_user_message),
+        )
+        if construction_steps is not None:
+            steps = construction_steps
         return ExecutionPlan(
             primary_category=primary_category,
             execution_mode=self._resolve_execution_mode(steps),
@@ -2530,6 +2626,8 @@ class PlannerService:
     def _looks_like_od_query(latest_user_message: str) -> bool:
         """Detect origin-destination style queries that need route context."""
 
+        if is_direct_road_construction_query(latest_user_message):
+            return False
         return PlannerService._extract_od_pair(latest_user_message) is not None
 
     @staticmethod
@@ -3288,6 +3386,8 @@ class PlannerService:
     @staticmethod
     def _contains_non_route_context(value: str) -> bool:
         normalized_value = value.strip()
+        if _DATE_CONTEXT_PATTERN.search(normalized_value) is not None:
+            return True
         return normalized_value in {
             "",
             "怎么",

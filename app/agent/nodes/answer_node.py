@@ -393,6 +393,7 @@ class AnswerNode:
         route_context: str | None,
         mcp_context: str | None,
         traffic_context: str | None,
+        construction_context: str | None,
         service_context: str | None,
         report_context: str | None,
         report_context_max_tokens: int,
@@ -417,6 +418,7 @@ class AnswerNode:
             route_context=route_context,
             mcp_context=mcp_context,
             traffic_context=traffic_context,
+            construction_context=construction_context,
             service_context=service_context,
             report_context=report_context,
             report_context_max_tokens=report_context_max_tokens,
@@ -446,6 +448,7 @@ class AnswerNode:
             route_context=state.get("route_context"),
             mcp_context=state.get("mcp_context"),
             traffic_context=state.get("traffic_context"),
+            construction_context=state.get("construction_context"),
             service_context=state.get("service_context"),
             report_context=state.get("report_context"),
             report_context_max_tokens=self._resolve_report_context_token_budget(state),
@@ -1020,7 +1023,10 @@ class AnswerNode:
             return "network_report"
         if "rag" in executed_executors:
             return "policy"
-        if "traffic" in executed_executors or AnswerNode._looks_like_traffic_query(normalized_message):
+        if (
+            executed_executors.intersection({"traffic", "construction"})
+            or AnswerNode._looks_like_traffic_query(normalized_message)
+        ):
             return "traffic_status"
         if "service" in executed_executors or AnswerNode._looks_like_service_query(normalized_message):
             return "service_area"

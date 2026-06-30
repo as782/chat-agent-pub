@@ -32,6 +32,11 @@ TRAFFIC_CONTEXT_PROMPT_PREFIX = (
     "以下是路况查询任务的结构化结果，请结合这些信息回答: \n"
 )
 
+CONSTRUCTION_CONTEXT_PROMPT_PREFIX = (
+    "以下是按用户所问时间范围筛选后的施工计划。"
+    "这些数据仅表示计划开始时间，不代表当前正在施工；不得补充筛选范围外的记录。\n"
+)
+
 SERVICE_CONTEXT_PROMPT_PREFIX = (
     "以下是服务区查询任务的结构化结果，请结合这些信息回答: \n"
 )
@@ -75,7 +80,12 @@ PLANNER_PROMPT = """你是对话系统的任务编排器，不是最终回答器
 7. 每个非 answer step 都要尽量在 metadata 中写入该步骤执行所需的关键参数，不要把参数留到后续节点再猜。
 
 推荐模式：
-- OD + 怎么走/拥堵/事故/施工：route -> answer
+- 明确询问施工计划、养护施工、修路或开工时间：construction -> answer
+- 同时询问施工与当前路况：construction + traffic -> answer
+- 普通路况、路线或收费站状态不得默认增加 construction
+- “施工车辆通行规定”等政策问题不得使用 construction
+- OD + 怎么走/拥堵/事故：route -> answer
+- OD + 施工：route -> construction -> answer
 - OD + 服务区：route -> service -> answer
 - OD + 政策/规则：route -> rag -> answer
 - 高速路/高速编号 + 服务区详情/充电/配套：service -> answer
@@ -104,7 +114,7 @@ JSON 字段要求：
 
 steps 中每个元素字段：
 - step_id: string
-- executor: answer | rag | mcp | tool | route | traffic | service | report
+- executor: answer | rag | mcp | tool | route | traffic | construction | service | report
 - goal: string
 - depends_on: string[]
 - can_run_in_parallel: boolean
@@ -120,6 +130,7 @@ metadata 约定：
     - road_code: string，只能是单条道路编号，例如 "G92"、"S26"，不能带中文名称，不能把多个编号拼成一个字符串。
     - 如果同时知道道路名称和道路编号，必须同时填写 road_name 与 road_code；此时 road 也必须填写，并且默认优先填写纯道路编号，方便后续节点优先按编号查询。
     - 只要 traffic 问题里能够识别或推断出相关道路，单路场景至少必须填写 road；如果还能识别名称和编号，则 road_name、road_code 也必须一起补齐。多路场景至少必须填写 roads；不要只给 toll_station、direction、target 而缺少道路字段。
+- construction: query, road, roads, road_name, road_code, direction, time_expression
 - service: query, keyword, facility_type
 - rag: query, keywords, query_type, focus
 - report: query, scope, compare_mode, reference_answer

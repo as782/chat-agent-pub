@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.nodes.answer_node import AnswerNode
 from app.agent.nodes.argument_node import ArgumentNode
+from app.agent.nodes.construction_node import ConstructionNode
 from app.agent.nodes.mcp_node import McpNode
 from app.agent.nodes.memory_node import MemoryNode
 from app.agent.nodes.planner_node import PlannerNode
@@ -45,6 +46,7 @@ class ConversationGraph:
         self._router_node = RouterNode()
         self._route_node = RouteNode()
         self._traffic_node = TrafficNode()
+        self._construction_node = ConstructionNode(tool_registry=shared_tool_registry)
         self._service_node = ServiceNode()
         self._report_node = ReportNode()
         self._answer_node = AnswerNode(
@@ -135,6 +137,7 @@ class ConversationGraph:
         graph_builder.add_node("ragflow_node", self._ragflow_node.run)
         graph_builder.add_node("mcp_node", self._mcp_node.run)
         graph_builder.add_node("traffic_node", self._traffic_node.run)
+        graph_builder.add_node("construction_node", self._construction_node.run)
         graph_builder.add_node("service_node", self._service_node.run)
         graph_builder.add_node("report_node", self._report_node.run)
         graph_builder.add_node("answer_node", self._answer_node.run)
@@ -154,12 +157,14 @@ class ConversationGraph:
                 "route_node": "route_node",
                 "mcp_node": "mcp_node",
                 "traffic_node": "traffic_node",
+                "construction_node": "construction_node",
                 "service_node": "service_node",
                 "report_node": "report_node",
             },
         )
         graph_builder.add_edge("route_node", "scheduler_node")
         graph_builder.add_edge("traffic_node", "scheduler_node")
+        graph_builder.add_edge("construction_node", "scheduler_node")
         graph_builder.add_edge("service_node", "scheduler_node")
         graph_builder.add_edge("report_node", "scheduler_node")
 
@@ -213,6 +218,8 @@ class ConversationGraph:
             return "mcp_node"
         if route == "traffic":
             return "traffic_node"
+        if route == "construction":
+            return "construction_node"
         if route == "service":
             return "service_node"
         if route == "report":

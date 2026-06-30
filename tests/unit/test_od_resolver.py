@@ -209,3 +209,27 @@ async def test_route_node_blocks_invalid_arguments_when_repair_fails() -> None:
     route_result = result["step_results"]["route_1"]
     assert route_result.is_success is False
     assert route_result.raw_result["validation_warnings"]
+
+
+@pytest.mark.asyncio
+async def test_route_node_blocks_road_direction_construction_query() -> None:
+    node = RouteNode(tool_registry=_FailingRouteToolRegistry())
+
+    result = await node.run(
+        {
+            "latest_user_message": "G60往杭州方向前天有哪些施工计划",
+            "execution_plan": ExecutionPlan(
+                primary_category="route_planning",
+                execution_mode="multi_step",
+                recommended_route="route",
+            ),
+            "resolved_arguments": ResolvedArguments(
+                category="route_planning",
+                arguments={"origin": "G60", "destination": "杭州"},
+            ),
+        }
+    )
+
+    route_result = result["step_results"]["route_1"]
+    assert route_result.is_success is False
+    assert route_result.raw_result["blocked_reason"] == "road_direction_construction_query"
