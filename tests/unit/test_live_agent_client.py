@@ -12,6 +12,36 @@ from app.tools.live_agent.client import LiveAgentClient
 
 
 @pytest.mark.asyncio
+async def test_live_agent_client_queries_construction_plans_by_road_code() -> None:
+    """施工计划请求应使用 roadGBCode 并返回解包后的列表。"""
+
+    captured_request: dict[str, object] = {}
+
+    async def handle_request(request: httpx.Request) -> httpx.Response:
+        captured_request["url"] = str(request.url)
+        return httpx.Response(
+            status_code=200,
+            json={
+                "code": 0,
+                "data": [{"id": "plan-1", "roadGBCode": "G60"}],
+                "message": "",
+            },
+        )
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handle_request),
+        base_url="https://example.com",
+    ) as http_client:
+        client = LiveAgentClient(http_client=http_client)
+        result = await client.query_construction_plans(road_gb_code="G60")
+
+    assert captured_request["url"] == (
+        "https://example.com/agent/constructionPlan?roadGBCode=G60"
+    )
+    assert result == [{"id": "plan-1", "roadGBCode": "G60"}]
+
+
+@pytest.mark.asyncio
 async def test_live_agent_client_logs_success_response_payload(
     caplog: pytest.LogCaptureFixture,
 ) -> None:

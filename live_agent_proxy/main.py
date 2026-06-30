@@ -10,9 +10,10 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
 
-from live_agent_proxy.config import ProxySettings, get_proxy_settings
+from live_agent_proxy.config import get_proxy_settings
 
 PROXIED_PATHS = (
+    "/agent/constructionPlan",
     "/agent/driving",
     "/agent/event",
     "/agent/service",

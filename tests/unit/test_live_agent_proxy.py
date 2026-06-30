@@ -78,6 +78,23 @@ def test_proxy_returns_upstream_non_success_status_unchanged(proxy_client: TestC
     assert response.content == b'{"code":503,"message":"upstream busy","data":null}'
 
 
+def test_proxy_forwards_construction_plan_query(proxy_client: TestClient) -> None:
+    """施工计划接口应通过代理原样转发道路编码。"""
+
+    async def handle_request(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == (
+            "http://33.69.9.33:8081/agent/constructionPlan?roadGBCode=G60"
+        )
+        return httpx.Response(status_code=200, content=b'{"code":0,"data":[]}')
+
+    _install_mock_http_client(proxy_client, handle_request)
+
+    response = proxy_client.get("/agent/constructionPlan", params={"roadGBCode": "G60"})
+
+    assert response.status_code == 200
+    assert response.json() == {"code": 0, "data": []}
+
+
 def test_proxy_returns_gateway_error_when_upstream_unreachable(proxy_client: TestClient) -> None:
     """Transport failures should surface as a gateway-style error."""
 

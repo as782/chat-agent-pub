@@ -31,6 +31,15 @@ async def live_road_event_query(road: str) -> str:
     return dumps(result, ensure_ascii=False)
 
 
+@tool("live_construction_plan_query")
+async def live_construction_plan_query(road_gb_code: str) -> str:
+    """查询指定道路国标编码下的施工计划。"""
+
+    client = LiveAgentClient()
+    result = await client.query_construction_plans(road_gb_code=road_gb_code)
+    return dumps(result, ensure_ascii=False)
+
+
 @tool("live_service_query")
 async def live_service_query(keyword: str) -> str:
     """查询服务区、充电桩和商业配套信息。"""
@@ -55,6 +64,7 @@ def build_live_agent_tools() -> dict[str, BaseTool]:
     return {
         "live_driving_query": live_driving_query,
         "live_road_event_query": live_road_event_query,
+        "live_construction_plan_query": live_construction_plan_query,
         "live_service_query": live_service_query,
         "live_network_overview_query": live_network_overview_query,
     }

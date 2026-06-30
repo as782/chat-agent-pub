@@ -50,6 +50,7 @@ def test_create_app_includes_monitor_proxy_routes_when_enabled(
     route_paths = {route.path for route in application.routes}
 
     assert "/agent/driving" in route_paths
+    assert "/agent/constructionPlan" in route_paths
     assert "/agent/event" in route_paths
     assert "/agent/service" in route_paths
     assert "/agent/topN" in route_paths

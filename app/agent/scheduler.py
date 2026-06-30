@@ -16,6 +16,7 @@ EXECUTOR_ROUTE_MAPPING: dict[str, AgentRoute] = {
     "tool": "tool",
     "route": "route",
     "traffic": "traffic",
+    "construction": "construction",
     "service": "service",
     "report": "report",
 }

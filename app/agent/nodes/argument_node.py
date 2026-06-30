@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from app.agent.argument_resolver import ArgumentResolver
+from app.agent.construction_argument_resolver import ConstructionArgumentResolver
 from app.agent.od import validate_route_arguments
 from app.agent.od.normalizer import clean_endpoint
 from app.agent.state import AgentState, ExecutionStep, ResolvedArguments
@@ -17,6 +18,9 @@ class ArgumentNode:
 
     def __init__(self, *, argument_resolver: ArgumentResolver | None = None) -> None:
         self._argument_resolver = argument_resolver or ArgumentResolver()
+        self._construction_argument_resolver = ConstructionArgumentResolver(
+            self._argument_resolver
+        )
 
     async def run(self, state: AgentState) -> dict[str, object]:
         """提取当前问题对应的结构化参数。"""
@@ -50,10 +54,13 @@ class ArgumentNode:
         for step in execution_plan.steps:
             if step.executor == "answer":
                 continue
-            resolved_arguments = self._argument_resolver.resolve_for_executor(
-                state,
-                executor=step.executor,
-            )
+            if step.executor == "construction":
+                resolved_arguments = self._construction_argument_resolver.resolve(state)
+            else:
+                resolved_arguments = self._argument_resolver.resolve_for_executor(
+                    state,
+                    executor=step.executor,
+                )
             step_arguments[step.step_id] = self._merge_step_metadata(
                 resolved_arguments=resolved_arguments,
                 step=step,
@@ -83,6 +90,8 @@ class ArgumentNode:
             if not ArgumentNode._is_empty_metadata_value(value):
                 if step.executor == "route" and key in {"origin", "destination"}:
                     continue
+                if step.executor == "construction" and key == "time_range":
+                    continue
                 merged_arguments[key] = value
         route_missing_fields: list[str] | None = None
         if step.executor == "route":
@@ -91,11 +100,15 @@ class ArgumentNode:
                 planner_metadata=step.metadata,
             )
             route_missing_fields = ArgumentNode._collect_route_missing_fields(merged_arguments)
-        if step.executor == "traffic":
+        if step.executor in {"traffic", "construction"}:
             merged_arguments = ArgumentNode._normalize_traffic_road_arguments_after_merge(
                 merged_arguments=merged_arguments,
                 planner_metadata=step.metadata,
             )
+        if step.executor == "construction":
+            road_code = str(merged_arguments.get("road_code") or "").strip()
+            if road_code:
+                merged_arguments["road_codes"] = [road_code.upper()]
 
         extraction_mode = resolved_arguments.extraction_mode
         if "planner_metadata" not in extraction_mode:
@@ -107,7 +120,11 @@ class ArgumentNode:
             missing_fields=(
                 route_missing_fields
                 if route_missing_fields is not None
-                else list(resolved_arguments.missing_fields)
+                else (
+                    []
+                    if step.executor == "construction" and merged_arguments.get("road_codes")
+                    else list(resolved_arguments.missing_fields)
+                )
             ),
             extraction_mode=extraction_mode,
         )

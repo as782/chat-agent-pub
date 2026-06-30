@@ -16,6 +16,7 @@ def test_tool_registry_lists_builtin_tools() -> None:
     assert registry.list_tool_names() == [
         "calculator",
         "current_datetime",
+        "live_construction_plan_query",
         "live_driving_query",
         "live_network_overview_query",
         "live_road_event_query",

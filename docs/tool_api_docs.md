@@ -2,7 +2,7 @@
 
 ## 路线查询
 
-**接口地址** `33.69.9.160/agent/driving`
+**接口地址** `33.69.9.33/agent/driving`
 
 **请求方式** `GET`
 
@@ -202,7 +202,7 @@
 
 ## 路况查询
 
-**接口地址** `33.69.3.160:8081/agent/event`
+**接口地址** `33.69.9.33:8081/agent/event`
 
 **请求方式** `GET`
 
@@ -239,7 +239,7 @@
 
 **RoadConditionVo**
 
-| 参数名称           | 参数说明     | 类型           | schema         |
+| q参数名称          | 参数说明     | 类型           | schema         |
 | ------------------ | ------------ | -------------- | -------------- |
 | congestionInfoList | 拥堵情况     | array          | CongestionInfo |
 | exitInfoList       | 出⼝情况     | array          | ExitInfo       |
@@ -376,7 +376,7 @@
 
 ## 服务区查询
 
-**接口地址** `33.69.3.160:8081/agent/service`
+**接口地址** `33.69.9.33:8081/agent/service`
 
 **请求方式** `GET`
 
@@ -504,7 +504,7 @@
 
 ## 整体⾼速路情况
 
-**接口地址** `33.69.3.160/agent/topN`
+**接口地址** `33.69.9.33/agent/topN`
 
 **请求方式** `GET`
 
@@ -725,6 +725,75 @@
     ],
     "queryTime": ""
   },
+  "message": ""
+}
+```
+
+## 施工计划
+
+**接口地址** `33.69.9.33:8081/agent/constructionPlan`
+
+**请求方式** `GET`
+
+**consumes** \`\`
+
+**produces** `["*/*"]`
+
+**接口描述** \`\`
+
+**请求参数**
+
+| 参数名称   | 参数说明   | 请求类型 | 是否必须 | 数据类型 | schema |
+| ---------- | ---------- | -------- | -------- | -------- | ------ |
+| roadGBCode | roadGBCode | query    | true     | string   |        |
+
+**响应状态**
+
+| 状态码 | 说明         | schema                         |
+| ------ | ------------ | ------------------------------ |
+| 200    | OK           | Result«List«ConstructionPlan»» |
+| 401    | Unauthorized |                                |
+| 403    | Forbidden    |                                |
+| 404    | Not Found    |                                |
+
+**响应参数**
+
+| 参数名称 | 参数说明 | 类型           | schema           |
+| -------- | -------- | -------------- | ---------------- |
+| code     |          | integer(int32) | integer(int32)   |
+| data     |          | array          | ConstructionPlan |
+| message  |          | string         |                  |
+
+**schema属性说明**
+
+**ConstructionPlan**
+
+| 参数名称         | 参数说明     | 类型   | schema |
+| ---------------- | ------------ | ------ | ------ |
+| beginTime        | 发生时间     | string |        |
+| directionName    | 方向位置     | string |        |
+| roadName         | 高速公路     | string |        |
+| situation        | 现场情况     | string |        |
+| situationRemark  | 现场情况说明 | string |        |
+| subEventTypeName | 事件类型     | string |        |
+
+**响应示例**
+
+```json
+{
+  "code": 0,
+  "data": [
+    {
+      "id": "",
+      "beginTime": "",
+      "directionName": "",
+      "roadGBCode": "",
+      "roadName": "",
+      "situation": "",
+      "situationRemark": "",
+      "subEventTypeName": ""
+    }
+  ],
   "message": ""
 }
 ```
