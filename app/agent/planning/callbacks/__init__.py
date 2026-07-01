@@ -1,4 +1,4 @@
-"""Planner callback / config factory sub-modules."""
+"""Planner callback / config 工厂子模块。"""
 
 from app.agent.planning.callbacks.assembly_callbacks import (
     build_execution_plan_finalization_callbacks,

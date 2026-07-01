@@ -1654,3 +1654,14 @@
     - `.venv/Scripts/python.exe -m pytest tests/unit/test_planner_callback_factory.py tests/unit/test_structure_guardrails.py -q`：17 passed。
     - `.venv/Scripts/python.exe -m pytest tests/unit/ -q`：1596 passed。
     - `.venv/Scripts/ruff.exe check app/agent/planning/planner_callback_factory.py app/agent/planning/callbacks/ tests/unit/test_planner_callback_factory.py`：All checks passed。
+- 已使 callbacks/ 子模块符合 AGENTS.md 代码规范：
+  - 新增 `callbacks/_protocols.py`：定义 `PlannerServiceProtocol`，消除所有 `service_cls` 参数的无类型标注（22 个方法签名）。
+  - 新增 `callbacks/_inputs.py`：定义 8 个 frozen dataclass DTO，消除 10 个参数 >5 的函数（PrimaryCategoryCallbacksInput、RouteHelperCallbacksInput、QueryIntentCallbacksInput、QueryIntentConfigInput、StepMetadataCallbacksInput、PlannerStepsInput、PlannerLlmAssemblyInput、LlmAssemblyInput）。
+  - 全部 23 个公开函数补中文 docstring（Google 风格：Args / Returns / Side Effects）。
+  - 补全缺失的类型标注：`extract_od_pair`、`infer_travel_mode`、`enrich_step_metadata`、`derive_recommended_route`、`extract_step_metadata` 等。
+  - 补全缺失的返回类型：`build_planner_coerce_steps`、`build_planner_should_ignore_llm_clarification`、`build_planner_should_rebuild_steps_for_primary_category`。
+  - 模块 docstring 统一为中文。
+  - 验证通过：
+    - `.venv/Scripts/python.exe -m pytest tests/unit/test_planner_callback_factory.py tests/unit/test_structure_guardrails.py -q`：17 passed。
+    - `.venv/Scripts/python.exe -m pytest tests/unit/ -q`：1596 passed。
+    - `.venv/Scripts/ruff.exe check app/agent/planning/callbacks/ app/agent/planning/planner_callback_factory.py tests/unit/test_planner_callback_factory.py`：All checks passed。

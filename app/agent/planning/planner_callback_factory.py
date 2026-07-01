@@ -1,8 +1,7 @@
-"""Planner callback / config facade.
+"""Planner callback / config 统一入口（facade）。
 
-Re-exports factory functions from the callbacks sub-packages. All
-original import paths remain compatible — callers may import from here
-or directly from the callbacks.* sub-modules.
+从 callbacks 子模块重导出全部工厂函数，保持原 import 路径兼容。
+调用方可以从本模块导入，也可以直接从 callbacks.* 子模块导入。
 """
 
 from app.agent.planning.callbacks.assembly_callbacks import (  # noqa: F401
