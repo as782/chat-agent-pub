@@ -1665,3 +1665,16 @@
     - `.venv/Scripts/python.exe -m pytest tests/unit/test_planner_callback_factory.py tests/unit/test_structure_guardrails.py -q`：17 passed。
     - `.venv/Scripts/python.exe -m pytest tests/unit/ -q`：1596 passed。
     - `.venv/Scripts/ruff.exe check app/agent/planning/callbacks/ app/agent/planning/planner_callback_factory.py tests/unit/test_planner_callback_factory.py`：All checks passed。
+- 已将 callbacks/ 子模块 public API 规范化（DTO 入参 + facade 兼容层）：
+  - 子模块 public builder 函数（>5 参数）改为接收 DTO 入参，不再暴露 keyword-only 超长签名。
+  - `planner_callback_factory.py` 从纯 re-export facade 升级为 keyword-only → DTO → 子模块的兼容层。
+  - 4 个调用方零修改（planner_policy_bundle.py、step_metadata_facade.py、runtime_facade.py、planner.py）。
+  - `static_policy_callbacks.py`：4 个函数改为接收 DTO（PrimaryCategoryCallbacksInput / RouteHelperCallbacksInput / QueryIntentCallbacksInput / QueryIntentConfigInput），吸收私有 `_build_*_from_dto` 函数，移除私有段。
+  - `step_callbacks.py`：2 个函数改为接收 DTO（StepMetadataCallbacksInput / PlannerStepsInput），`build_planner_step_metadata_inference_callbacks` 改为自行组装 DTO 后调用 `build_step_metadata_inference_callbacks(dto)`，吸收私有 `_build_*_from_dto` 函数。
+  - `assembly_callbacks.py`：2 个函数改为接收 DTO（PlannerLlmAssemblyInput / LlmAssemblyInput），`build_planner_llm_plan_assembly_callbacks` 内部组装 `LlmAssemblyInput` 后调用 `build_llm_plan_assembly_callbacks(dto)`，吸收私有 `_build_*_from_dto` 函数。
+  - `_protocols.py` 和 `_inputs.py` 本轮未修改。
+  - 模块 docstring 全部更新反映新公共 API。
+  - 验证通过：
+    - `uv run pytest tests/unit/test_planner_callback_factory.py tests/unit/test_structure_guardrails.py -q`：17 passed。
+    - `uv run pytest tests/unit/ -q`：1596 passed。
+    - `uv run ruff check app/agent/planning/callbacks/ app/agent/planning/planner_callback_factory.py tests/unit/test_planner_callback_factory.py`：All checks passed。

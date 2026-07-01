@@ -2,7 +2,7 @@
 
 将 execution-plan finalization、LLM plan assembly 以及
 clarification/rebuild 适配器的工厂函数从原 planner_callback_factory.py
-中提取到独立模块。
+中提取到独立模块。参数超过 5 个的公开函数改为接收 DTO 入参。
 """
 
 from __future__ import annotations
@@ -127,98 +127,23 @@ def build_planner_should_rebuild_steps_for_primary_category(
 
 
 def build_planner_llm_plan_assembly_callbacks(
-    *,
-    extract_step_metadata: Callable[..., Any],
-    should_rebuild_steps_for_primary_category: Callable[..., Any],
-    build_steps: Callable[..., Any],
-    enrich_step_metadata: Callable[..., Any],
-    should_ignore_llm_clarification: Callable[..., Any],
-    coerce_bool: Callable[[object], bool],
-    finalization_callbacks: ExecutionPlanFinalizationCallbacks,
+    dto: PlannerLlmAssemblyInput,
 ) -> LlmPlanAssemblyCallbacks:
     """构建 planner 风格的 LLM 计划装配回调。
 
-    将 planner 中分散的回调函数适配为 LlmPlanAssemblyCallbacks
-    要求的签名，是 build_llm_plan_assembly_callbacks 的 planner 适配器。
+    将 PlannerLlmAssemblyInput DTO 中的 planner 回调函数适配为
+    LlmPlanAssemblyCallbacks 要求的签名，是 build_llm_plan_assembly_callbacks
+    的 planner 适配器。
 
     Args:
-        extract_step_metadata: 步骤元数据提取函数。
-        should_rebuild_steps_for_primary_category: 是否重建步骤判定。
-        build_steps: 步骤构建函数。
-        enrich_step_metadata: 元数据富化函数。
-        should_ignore_llm_clarification: 是否跳过澄清判定。
-        coerce_bool: 布尔强制转换函数。
-        finalization_callbacks: 执行计划终裁回调。
+        dto: 包含 extract_step_metadata、should_rebuild_steps_for_primary_category、
+            build_steps、enrich_step_metadata、should_ignore_llm_clarification、
+            coerce_bool、finalization_callbacks 的输入 DTO。
 
     Returns:
         LlmPlanAssemblyCallbacks: 装配完成的回调集合。
     """
-    dto = PlannerLlmAssemblyInput(
-        extract_step_metadata=extract_step_metadata,
-        should_rebuild_steps_for_primary_category=should_rebuild_steps_for_primary_category,
-        build_steps=build_steps,
-        enrich_step_metadata=enrich_step_metadata,
-        should_ignore_llm_clarification=should_ignore_llm_clarification,
-        coerce_bool=coerce_bool,
-        finalization_callbacks=finalization_callbacks,
-    )
-    return _build_planner_llm_assembly_from_dto(dto)
-
-
-def build_llm_plan_assembly_callbacks(
-    *,
-    extract_answer_metadata: Callable[[list[ExecutionStep]], dict[str, object] | None],
-    should_rebuild_steps: Callable[[list[ExecutionStep], ProblemCategory, str], bool],
-    build_steps: Callable[
-        [ProblemCategory, bool, str | None, str, dict[str, object] | None],
-        list[ExecutionStep],
-    ],
-    enrich_answer_metadata: Callable[
-        [dict[str, object], str, ProblemCategory], dict[str, object],
-    ],
-    should_ignore_llm_clarification: Callable[[str, ProblemCategory], bool],
-    coerce_bool: Callable[[object], bool],
-    finalization_callbacks: ExecutionPlanFinalizationCallbacks,
-) -> LlmPlanAssemblyCallbacks:
-    """构建通用 LLM 计划装配回调集合。
-
-    直接组装 LlmPlanAssemblyCallbacks，不经过 planner 适配。
-    适用于需要显式传入所有回调函数的场景。
-
-    Args:
-        extract_answer_metadata: 从步骤中提取回答元数据。
-        should_rebuild_steps: 判断是否需要重建步骤。
-        build_steps: 步骤构建函数。
-        enrich_answer_metadata: 回答元数据富化函数。
-        should_ignore_llm_clarification: 是否跳过 LLM 澄清判定。
-        coerce_bool: 布尔强制转换函数。
-        finalization_callbacks: 执行计划终裁回调。
-
-    Returns:
-        LlmPlanAssemblyCallbacks: 装配完成的回调集合。
-    """
-    dto = LlmAssemblyInput(
-        extract_answer_metadata=extract_answer_metadata,
-        should_rebuild_steps=should_rebuild_steps,
-        build_steps=build_steps,
-        enrich_answer_metadata=enrich_answer_metadata,
-        should_ignore_llm_clarification=should_ignore_llm_clarification,
-        coerce_bool=coerce_bool,
-        finalization_callbacks=finalization_callbacks,
-    )
-    return _build_llm_assembly_from_dto(dto)
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# 私有：DTO → 策略对象 的实现函数
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
-def _build_planner_llm_assembly_from_dto(
-    dto: PlannerLlmAssemblyInput,
-) -> LlmPlanAssemblyCallbacks:
-    """从 DTO 构建 planner 风格的 LlmPlanAssemblyCallbacks。"""
-    return build_llm_plan_assembly_callbacks(
+    llm_dto = LlmAssemblyInput(
         extract_answer_metadata=lambda steps: dto.extract_step_metadata(
             steps=steps,
             executor="answer",
@@ -252,12 +177,26 @@ def _build_planner_llm_assembly_from_dto(
         coerce_bool=dto.coerce_bool,
         finalization_callbacks=dto.finalization_callbacks,
     )
+    return build_llm_plan_assembly_callbacks(llm_dto)
 
 
-def _build_llm_assembly_from_dto(
+def build_llm_plan_assembly_callbacks(
     dto: LlmAssemblyInput,
 ) -> LlmPlanAssemblyCallbacks:
-    """从 DTO 构建通用 LlmPlanAssemblyCallbacks。"""
+    """构建通用 LLM 计划装配回调集合。
+
+    将 LlmAssemblyInput DTO 中的回调函数直接装配为
+    LlmPlanAssemblyCallbacks。适用于需要显式传入所有回调函数的场景。
+
+    Args:
+        dto: 包含 extract_answer_metadata、should_rebuild_steps、
+            build_steps、enrich_answer_metadata、
+            should_ignore_llm_clarification、coerce_bool、
+            finalization_callbacks 的输入 DTO。
+
+    Returns:
+        LlmPlanAssemblyCallbacks: 装配完成的回调集合。
+    """
     return LlmPlanAssemblyCallbacks(
         extract_answer_metadata=dto.extract_answer_metadata,
         should_rebuild_steps=dto.should_rebuild_steps,
@@ -267,3 +206,4 @@ def _build_llm_assembly_from_dto(
         coerce_bool=dto.coerce_bool,
         finalization_callbacks=dto.finalization_callbacks,
     )
+
