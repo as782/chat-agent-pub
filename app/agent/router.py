@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from app.agent.state import AgentRoute, AgentState
+from app.agent.state import AgentRoute, AgentState, get_execution_plan, get_scheduled_route
 
 
 def resolve_agent_route(state: AgentState) -> AgentRoute:
@@ -14,7 +14,7 @@ def resolve_agent_route(state: AgentState) -> AgentRoute:
     latest_user_message = str(state.get("latest_user_message", ""))
     normalized_message = latest_user_message.lower()
     forced_route = state.get("forced_route")
-    scheduled_route = state.get("scheduled_route")
+    scheduled_route = get_scheduled_route(state)
 
     if forced_route is not None:
         return forced_route
@@ -22,7 +22,7 @@ def resolve_agent_route(state: AgentState) -> AgentRoute:
         return scheduled_route
     if state.get("requested_tool_names"):
         return "tool"
-    execution_plan = state.get("execution_plan")
+    execution_plan = get_execution_plan(state)
     if execution_plan is not None:
         return execution_plan.recommended_route
     if _is_knowledge_request(

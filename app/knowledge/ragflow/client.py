@@ -1,4 +1,4 @@
-"""HTTP client for RAGFlow APIs."""
+"""RAGFlow HTTP 客户端模块。"""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ LOGGER = get_logger(__name__)
 
 
 class RagflowClient:
-    """HTTP client for RAGFlow."""
+    """RAGFlow HTTP 客户端。"""
 
     def __init__(self, http_client: httpx.AsyncClient | None = None) -> None:
         self._settings = get_settings()
@@ -31,6 +31,8 @@ class RagflowClient:
         json_body: dict[str, Any] | None = None,
         expect_envelope: bool = True,
     ) -> Any:
+        """发送 RAGFlow HTTP 请求并归一化响应或上游异常。"""
+
         api_key = self._settings.resolved_ragflow_api_key_value
         if api_key is None or not api_key.strip():
             raise ConfigurationException(

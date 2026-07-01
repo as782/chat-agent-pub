@@ -48,7 +48,7 @@ def test_argument_resolver_only_extracts_station_and_direction_without_mapping()
 def test_planner_preserves_llm_inferred_canonical_traffic_metadata() -> None:
     planner = PlannerService()
 
-    metadata = planner._enrich_step_metadata(
+    metadata = planner._step_metadata_facade.enrich_step_metadata(
         executor="traffic",
         metadata={
             "query": "沪杭高速沪向车道全部畅通吗？",
@@ -73,7 +73,7 @@ def test_planner_preserves_llm_inferred_canonical_traffic_metadata() -> None:
 def test_planner_uses_toll_catalog_when_no_road_hint_is_available() -> None:
     planner = PlannerService()
 
-    metadata = planner._enrich_step_metadata(
+    metadata = planner._step_metadata_facade.enrich_step_metadata(
         executor="traffic",
         metadata={
             "query": "宁波东收费站堵车吗？",
@@ -97,7 +97,7 @@ def test_planner_treats_enter_highway_as_status_action_not_road_hint() -> None:
     message = "\u676d\u5dde\u6536\u8d39\u7ad9\u73b0\u5728\u80fd\u4e0a\u9ad8\u901f\u5417"
     toll_station = "\u676d\u5dde\u6536\u8d39\u7ad9"
 
-    metadata = planner._enrich_step_metadata(
+    metadata = planner._step_metadata_facade.enrich_step_metadata(
         executor="traffic",
         metadata={
             "query": message,
@@ -122,7 +122,7 @@ def test_planner_treats_enter_highway_as_status_action_not_road_hint() -> None:
 def test_planner_keeps_direct_road_identifier_without_toll_override() -> None:
     planner = PlannerService()
 
-    metadata = planner._enrich_step_metadata(
+    metadata = planner._step_metadata_facade.enrich_step_metadata(
         executor="traffic",
         metadata={
             "query": "G92杭州湾跨海大桥连接线堵吗？",
@@ -143,7 +143,7 @@ def test_planner_keeps_direct_road_identifier_without_toll_override() -> None:
 def test_planner_does_not_override_road_for_generic_toll_station_queries() -> None:
     planner = PlannerService()
 
-    metadata = planner._enrich_step_metadata(
+    metadata = planner._step_metadata_facade.enrich_step_metadata(
         executor="traffic",
         metadata={
             "query": "G25那个收费站关闭",
@@ -166,7 +166,7 @@ def test_planner_does_not_override_road_for_generic_toll_station_queries() -> No
 def test_planner_coerces_multi_road_string_into_roads_list() -> None:
     planner = PlannerService()
 
-    metadata = planner._enrich_step_metadata(
+    metadata = planner._step_metadata_facade.enrich_step_metadata(
         executor="traffic",
         metadata={
             "query": "G60和S26哪条更堵？",
@@ -186,7 +186,10 @@ def test_planner_coerces_multi_road_string_into_roads_list() -> None:
 def test_planner_prompt_requires_llm_to_infer_canonical_road() -> None:
     combined_prompt = f"{PLANNER_PROMPT}\n{PLANNER_JSON_OUTPUT_PROMPT}"
 
-    assert "只要问题中能明确识别出起点和终点，例如“衢州到杭州走杭金衢高速堵不堵”“温州回杭州堵吗”" in combined_prompt
+    assert (
+        "只要问题中能明确识别出起点和终点，例如“衢州到杭州走杭金衢高速堵不堵”“温州回杭州堵吗”"
+        in combined_prompt
+    )
     assert "road: string，只能表示单条道路，且值必须是“纯编号”或“纯名称”二选一" in combined_prompt
     assert "宁波东收费站堵车吗" in combined_prompt
     assert "road_name=标准高速名称、road_code=标准高速编号" in combined_prompt

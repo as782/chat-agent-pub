@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from app.agent.planner import PlannerService
-from app.agent.state import AgentState
+from app.agent.state import AgentState, build_planner_state_update
 from app.clients.llm_client import LlmClient
 
 
@@ -25,11 +25,4 @@ class PlannerNode:
         """生成主分类和最小执行计划。"""
 
         execution_plan = await self._planner_service.build_plan_async(state)
-        return {
-            "primary_category": execution_plan.primary_category,
-            "execution_plan": execution_plan,
-            "need_clarification": execution_plan.need_clarification,
-            "clarification_question": execution_plan.clarification_question,
-            "steps": execution_plan.steps,
-            
-        }
+        return build_planner_state_update(execution_plan)

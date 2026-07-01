@@ -47,6 +47,14 @@ LOGGER = get_logger(__name__)
 LlmBindableTool = BaseTool | dict[str, Any]
 
 
+def init_chat_model(**kwargs: Any) -> BaseChatModel:
+    """创建 LangChain OpenAI 聊天模型，并保留测试替换入口。"""
+
+    chat_openai_kwargs = dict(kwargs)
+    chat_openai_kwargs.pop("model_provider", None)
+    return ChatOpenAI(**chat_openai_kwargs)
+
+
 class _PathRewriteTransport(httpx.BaseTransport):
     """Rewrite non-standard monitor proxy completion paths for sync OpenAI SDK calls."""
 
@@ -397,8 +405,9 @@ class LlmClient:
         if self._should_use_monitor_network_openai_proxy(resolved_base_url):
             sync_http_client, async_http_client = self._build_monitor_network_http_clients()
 
-        return ChatOpenAI(
+        return init_chat_model(
             model=resolved_model_name,
+            model_provider="openai",
             api_key=resolved_api_key,
             base_url=resolved_base_url,
             timeout=self._build_httpx_timeout(resolved_timeout_seconds),

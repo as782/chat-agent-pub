@@ -5,6 +5,7 @@ import logging
 from langchain_core.messages import AIMessage
 
 from app.agent.planner import PlannerService
+from app.agent.planning.traffic_metadata_policy import normalize_traffic_metadata
 from app.agent.state import AgentState
 from app.core.config import Settings
 
@@ -249,7 +250,7 @@ async def test_planner_falls_back_to_main_api_key_when_dedicated_key_blank(monke
     await planner.build_plan_async(AgentState(latest_user_message="hello"))
 
     assert fake_llm_client.last_kwargs is not None
-    assert fake_llm_client.last_kwargs["api_key"] is None
+    assert fake_llm_client.last_kwargs["api_key"] == "unit-test-key"
 
 
 async def test_planner_falls_back_to_main_timeout_when_dedicated_timeout_missing(monkeypatch) -> None:
@@ -666,7 +667,7 @@ def test_planner_does_not_treat_toll_station_attribution_phrase_as_explicit_road
 def test_planner_normalizes_wrong_llm_road_hint_for_toll_station_attribution() -> None:
     """当 LLM 给出错误道路提示时，收费站归属问法仍应优先回归收费站目录映射。"""
 
-    normalized = PlannerService._normalize_traffic_metadata(
+    normalized = normalize_traffic_metadata(
         metadata={
             "toll_station": "佛堂收费站",
             "query": "佛堂收费站所属高速公路",
@@ -678,6 +679,7 @@ def test_planner_normalizes_wrong_llm_road_hint_for_toll_station_attribution() -
             "road_code": "G60",
         },
         latest_user_message="佛堂收费站在哪条高速",
+        normalize_traffic_target=PlannerService._normalize_traffic_target,
     )
 
     assert normalized["road"] == "G1512"

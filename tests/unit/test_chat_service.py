@@ -11,7 +11,8 @@ from unittest.mock import AsyncMock
 import pytest
 from langchain_core.messages import AIMessageChunk
 
-from app.agent.state import ChatTurnResult
+from app.agent.state import ChatExecutionRequest, ChatTurnResult
+from app.application.chat.turn_preparer import PreparedChatExecution
 from app.core.exceptions import AppException
 from app.schemas.openai_compat import OpenAIChatCompletionRequest
 
@@ -237,8 +238,10 @@ async def test_prepare_chat_execution_resolves_session_and_persists_user_message
 
     db_session = AsyncMock()
     service = _build_service(db_session)
-    service._ensure_session = AsyncMock(return_value="session-001")  # type: ignore[method-assign]
-    service._persist_user_message = AsyncMock()  # type: ignore[method-assign]
+    service._turn_preparer.ensure_session = AsyncMock(  # type: ignore[method-assign]
+        return_value="session-001"
+    )
+    service._turn_preparer.persist_user_message = AsyncMock()  # type: ignore[method-assign]
 
     prepared = await service._prepare_chat_execution(
         chat_request=_build_chat_request(),
@@ -246,12 +249,136 @@ async def test_prepare_chat_execution_resolves_session_and_persists_user_message
         commit_after_prepare=False,
     )
 
-    service._ensure_session.assert_awaited_once()
-    service._persist_user_message.assert_awaited_once()
+    service._turn_preparer.ensure_session.assert_awaited_once()
+    service._turn_preparer.persist_user_message.assert_awaited_once()
     db_session.commit.assert_not_awaited()
     assert prepared.resolved_session_id == "session-001"
     assert prepared.execution_request.session_id == "session-001"
     assert prepared.prepare_duration_ms >= 0
+
+
+@pytest.mark.asyncio
+async def test_prepare_chat_execution_commits_after_prepare_for_streaming_path() -> None:
+    """流式路径会在图执行前提交用户消息，这是拆 turn 生命周期前的行为基线。"""
+
+    db_session = AsyncMock()
+    service = _build_service(db_session)
+    service._turn_preparer.ensure_session = AsyncMock(  # type: ignore[method-assign]
+        return_value="session-stream-001"
+    )
+    service._turn_preparer.persist_user_message = AsyncMock()  # type: ignore[method-assign]
+
+    prepared = await service._prepare_chat_execution(
+        chat_request=_build_chat_request(),
+        session_id=None,
+        commit_after_prepare=True,
+    )
+
+    service._turn_preparer.ensure_session.assert_awaited_once()
+    service._turn_preparer.persist_user_message.assert_awaited_once()
+    db_session.commit.assert_awaited_once()
+    assert prepared.resolved_session_id == "session-stream-001"
+    assert prepared.execution_request.session_id == "session-stream-001"
+    assert prepared.prepare_duration_ms >= 0
+
+
+@pytest.mark.asyncio
+async def test_send_message_runs_non_stream_turn_and_saves_checkpoint() -> None:
+    """非流式入口应执行图、提交会话更新时间并在提交后保存 checkpoint。"""
+
+    db_session = AsyncMock()
+    service = _build_service(db_session)
+    service._session_repository = AsyncMock()
+    service._save_checkpoint_safely = AsyncMock()  # type: ignore[method-assign]
+
+    prepared_execution = PreparedChatExecution(
+        request_id="req-non-stream-001",
+        request_start_time=0.0,
+        execution_request=ChatExecutionRequest(
+            session_id="session-001",
+            need_session_memory=False,
+            latest_user_message="你好",
+            input_messages=[],
+            model_name="test-model",
+            requested_tool_names=None,
+            tool_choice=None,
+        ),
+        resolved_session_id="session-001",
+        prepare_duration_ms=1.0,
+    )
+    service._prepare_chat_execution = AsyncMock(  # type: ignore[method-assign]
+        return_value=prepared_execution
+    )
+
+    class _FakeGraph:
+        async def run_turn(
+            self,
+            execution_request: ChatExecutionRequest,
+        ) -> tuple[ChatTurnResult, dict[str, object] | None]:
+            assert execution_request.session_id == "session-001"
+            return _build_turn_result(), {"checkpoint_id": "cp-non-stream-001"}
+
+    service._conversation_graph = _FakeGraph()  # type: ignore[assignment]
+
+    resolved_session_id, response = await service.send_message(_build_chat_request())
+
+    assert resolved_session_id == "session-001"
+    assert response.model == "test-model"
+    assert response.choices[0].message.content == "测试模型回答：你好"
+    assert response.choices[0].finish_reason == "stop"
+    service._prepare_chat_execution.assert_awaited_once()
+    service._session_repository.update_timestamp.assert_awaited_once_with("session-001")
+    db_session.commit.assert_awaited_once()
+    service._save_checkpoint_safely.assert_awaited_once_with(
+        {"checkpoint_id": "cp-non-stream-001"}
+    )
+
+
+@pytest.mark.asyncio
+async def test_send_message_rolls_back_when_non_stream_turn_fails() -> None:
+    """非流式图执行失败时应回滚事务，并且不保存 checkpoint。"""
+
+    db_session = AsyncMock()
+    service = _build_service(db_session)
+    service._session_repository = AsyncMock()
+    service._save_checkpoint_safely = AsyncMock()  # type: ignore[method-assign]
+
+    prepared_execution = PreparedChatExecution(
+        request_id="req-non-stream-failed",
+        request_start_time=0.0,
+        execution_request=ChatExecutionRequest(
+            session_id="session-001",
+            need_session_memory=False,
+            latest_user_message="你好",
+            input_messages=[],
+            model_name="test-model",
+            requested_tool_names=None,
+            tool_choice=None,
+        ),
+        resolved_session_id="session-001",
+        prepare_duration_ms=1.0,
+    )
+    service._prepare_chat_execution = AsyncMock(  # type: ignore[method-assign]
+        return_value=prepared_execution
+    )
+
+    class _FakeGraph:
+        async def run_turn(
+            self,
+            execution_request: ChatExecutionRequest,
+        ) -> tuple[ChatTurnResult, dict[str, object] | None]:
+            del execution_request
+            raise AppException("非流式失败", error_code="non_stream_failed")
+
+    service._conversation_graph = _FakeGraph()  # type: ignore[assignment]
+
+    with pytest.raises(AppException, match="非流式失败"):
+        await service.send_message(_build_chat_request())
+
+    db_session.rollback.assert_awaited_once()
+    db_session.commit.assert_not_awaited()
+    service._session_repository.update_timestamp.assert_not_awaited()
+    service._save_checkpoint_safely.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -510,9 +637,10 @@ async def test_consume_graph_events_emits_table_suffix_after_streamed_summary() 
     response_body = "".join(payloads)
 
     assert response_body.count(summary_text) == 1
-    assert "| roadCode | highwayName | roadSection | controls | traffic |" in response_body
-    assert response_body.index("| roadCode | highwayName | roadSection | controls | traffic |") > response_body.index(summary_text)
-    assert response_body.rfind("| roadCode | highwayName | roadSection | controls | traffic |") < response_body.rfind('"finish_reason": "stop"')
+    table_header = "| roadCode | highwayName | roadSection | controls | traffic |"
+    assert table_header in response_body
+    assert response_body.index(table_header) > response_body.index(summary_text)
+    assert response_body.rfind(table_header) < response_body.rfind('"finish_reason": "stop"')
     assert response_body.endswith("data: [DONE]\n\n")
     service._session_repository.update_timestamp.assert_awaited_once_with("session-001")
     db_session.commit.assert_awaited_once()
@@ -520,7 +648,7 @@ async def test_consume_graph_events_emits_table_suffix_after_streamed_summary() 
 
 
 @pytest.mark.asyncio
-async def test_consume_graph_events_emits_table_suffix_when_streamed_summary_is_unprefixed() -> None:
+async def test_consume_graph_events_emits_table_suffix_when_summary_is_unprefixed() -> None:
     """如果流里只发了原始摘要，而 final_result 加了播报前缀，也应补发表格尾巴。"""
 
     db_session = AsyncMock()
@@ -528,7 +656,10 @@ async def test_consume_graph_events_emits_table_suffix_when_streamed_summary_is_
     service._session_repository = AsyncMock()
     service._save_checkpoint_safely = AsyncMock()  # type: ignore[method-assign]
 
-    streamed_summary = "当前全路网监测到12处收费站管控、11处主线管制、3处缓行事件，整体以局部异常为主。"
+    streamed_summary = (
+        "当前全路网监测到12处收费站管控、11处主线管制、3处缓行事件，"
+        "整体以局部异常为主。"
+    )
     final_text = (
         f"{streamed_summary}\n\n"
         "| roadCode | highwayName | roadSection | controls | traffic |\n"
@@ -592,7 +723,9 @@ async def test_consume_graph_events_emits_table_suffix_when_streamed_summary_is_
     assert response_body.endswith("data: [DONE]\n\n")
     service._session_repository.update_timestamp.assert_awaited_once_with("session-001")
     db_session.commit.assert_awaited_once()
-    service._save_checkpoint_safely.assert_awaited_once_with({"checkpoint_id": "cp-report-tail-prefix"})
+    service._save_checkpoint_safely.assert_awaited_once_with(
+        {"checkpoint_id": "cp-report-tail-prefix"}
+    )
 
 
 @pytest.mark.asyncio
@@ -605,7 +738,12 @@ async def test_consume_graph_events_accepts_serialized_final_result() -> None:
     service._save_checkpoint_safely = AsyncMock()  # type: ignore[method-assign]
 
     summary_text = "当前全路网监测到1处收费站管控，整体以局部异常为主。"
-    final_text = f"{summary_text}\n\n| roadCode | highwayName | roadSection | controls | traffic |\n| --- | --- | --- | --- | --- |\n| G1512 | 甬金高速 | 金华段 | 佛堂收费站，宁波方向入口关闭、出口分流 | 无 |"
+    final_text = (
+        f"{summary_text}\n\n"
+        "| roadCode | highwayName | roadSection | controls | traffic |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| G1512 | 甬金高速 | 金华段 | 佛堂收费站，宁波方向入口关闭、出口分流 | 无 |"
+    )
 
     class _FakeGraph:
         def stream_events(self, execution_request: object) -> AsyncIterator[dict[str, object]]:
@@ -663,7 +801,9 @@ async def test_consume_graph_events_accepts_serialized_final_result() -> None:
     assert response_body.endswith("data: [DONE]\n\n")
     service._session_repository.update_timestamp.assert_awaited_once_with("session-001")
     db_session.commit.assert_awaited_once()
-    service._save_checkpoint_safely.assert_awaited_once_with({"checkpoint_id": "cp-serialized-final"})
+    service._save_checkpoint_safely.assert_awaited_once_with(
+        {"checkpoint_id": "cp-serialized-final"}
+    )
 
 
 @pytest.mark.asyncio

@@ -7,7 +7,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.agent.state import AgentRoute, AgentState, ExecutionPlan, ExecutionStep
+from app.agent.state import (
+    AgentRoute,
+    AgentState,
+    ExecutionPlan,
+    ExecutionStep,
+    get_execution_plan,
+    get_step_results_mapping,
+)
 
 EXECUTOR_ROUTE_MAPPING: dict[str, AgentRoute] = {
     "answer": "answer",
@@ -38,7 +45,7 @@ class SchedulerService:
     def schedule(self, state: AgentState) -> ScheduledExecution:
         """根据当前状态选出当前轮次应执行的步骤与路由。"""
 
-        execution_plan = state.get("execution_plan")
+        execution_plan = get_execution_plan(state)
         if execution_plan is None or not execution_plan.steps:
             return ScheduledExecution(
                 route="answer",
@@ -83,9 +90,7 @@ class SchedulerService:
     ) -> list[str]:
         """收集当前执行计划中已完成的步骤。"""
 
-        step_results = state.get("step_results", {})
-        if not isinstance(step_results, dict):
-            return []
+        step_results = get_step_results_mapping(state)
 
         return [step.step_id for step in execution_plan.steps if step.step_id in step_results]
 

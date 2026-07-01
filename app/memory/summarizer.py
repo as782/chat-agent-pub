@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from app.agent.context_builder import message_entity_to_input_message
+from app.agent.context_messages import message_entity_to_input_message
 from app.agent.history_utils import MAX_CONTEXT_MESSAGES
 from app.clients.llm_client import LlmInputMessage
 from app.persistence.models import MessageEntity

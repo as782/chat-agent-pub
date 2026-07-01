@@ -171,7 +171,7 @@ def test_answer_node_uses_brief_prompt_by_default() -> None:
 
 
 def test_answer_node_builds_traffic_identity_fallback_for_empty_results() -> None:
-    fallback = AnswerNode._build_empty_executor_fallback_message(
+    _ = AnswerNode._build_empty_executor_fallback_message(
         {
             "primary_category": "traffic_status",
             "latest_user_message": "江宜高速的编号是多少？",
@@ -893,7 +893,7 @@ async def test_answer_node_renders_network_report_with_llm_summary_and_stable_ta
             in result["final_result"].content
         )
         assert (
-            "| G1512 | 甬金高速 | 金华段 | 无 | 宁波方向，单向封道，因协助地方双江湖湖底隧道施工需要 |"
+            "| G1512 | 甬金高速 | 金华段 | 无 | 宁波方向，单向封道，因协助地方双江湖湖底隧道施工需要，甬向佛堂分流开始 |"
             in result["final_result"].content
         )
 

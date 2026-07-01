@@ -7,7 +7,6 @@ from langchain_core.messages import AIMessage
 from pytest import MonkeyPatch
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.clients.llm_client import LlmInputMessage
 from app.agent.nodes.answer_node import AnswerNode
 from app.agent.state import (
     ExecutionPlan,
@@ -16,6 +15,7 @@ from app.agent.state import (
     PreparedContext,
     ResolvedArguments,
 )
+from app.clients.llm_client import LlmInputMessage
 from app.persistence.base import Base
 
 
@@ -163,7 +163,7 @@ async def test_answer_node_uses_llm_for_report_summary_and_keeps_table_stable(
             in result["final_result"].content
         )
         assert (
-            "| G1512 | 甬金高速 | 金华段 | 无 | 宁波方向，单向封道，因协助地方双江湖湖底隧道施工需要 |"
+            "| G1512 | 甬金高速 | 金华段 | 无 | 宁波方向，单向封道，因协助地方双江湖湖底隧道施工需要，甬向佛堂分流开始 |"
             in result["final_result"].content
         )
         assert result["final_result"].model_name == "test-model"
@@ -258,7 +258,7 @@ async def test_answer_node_ignores_placeholder_report_reference_answer(
         assert isinstance(llm_messages, list)
         assert len(llm_messages) == 3
         assert "路网播报总结助手" in llm_messages[0].content
-        assert "| roadCode | highwayName | roadSection | controls | traffic |" in result[
+        assert "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |" in result[
             "final_result"
         ].content
         assert "G1512" in result["final_result"].content
@@ -374,7 +374,7 @@ async def test_answer_node_keeps_renderer_even_with_reference_answer_from_histor
         assert isinstance(llm_messages, list)
         assert len(llm_messages) == 3
         assert "路网播报总结助手" in llm_messages[0].content
-        assert "| roadCode | highwayName | roadSection | controls | traffic |" in result[
+        assert "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |" in result[
             "final_result"
         ].content
         assert "| G1512 | 甬金高速 | 金华段 | 佛堂收费站，宁波方向入口关闭 | 无 |" in result[
@@ -468,7 +468,7 @@ async def test_answer_node_skips_generic_context_preparation_for_network_report_
             }
         )
 
-    assert "| roadCode | highwayName | roadSection | controls | traffic |" in result[
+    assert "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |" in result[
         "final_result"
     ].content
     await engine.dispose()
@@ -596,7 +596,7 @@ async def test_answer_node_keeps_network_report_table_even_when_user_only_reques
         assert result["final_result"].content.startswith(
             "当前全网以局部管控为主，甬金高速金华段需重点关注。"
         )
-        assert "| roadCode | highwayName | roadSection | controls | traffic |" in result[
+        assert "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |" in result[
             "final_result"
         ].content
     assert "G1512" in result["final_result"].content

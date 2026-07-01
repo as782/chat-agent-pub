@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import pytest
 
+import app.agent.answering.message_utils as message_utils_module
 import app.agent.context_builder as context_builder_module
+import app.agent.context_messages as context_messages_module
 from app.agent.context_builder import ContextBuilder
 from app.agent.prompts import MEMORY_SUMMARY_PROMPT_PREFIX
 from app.clients.llm_client import LlmInputMessage
@@ -21,8 +23,8 @@ def _patch_current_datetime_context(monkeypatch: pytest.MonkeyPatch) -> None:
     """固定当前时间上下文，避免单测依赖真实时钟。"""
 
     monkeypatch.setattr(
-        context_builder_module,
-        "_build_current_datetime_context",
+        context_messages_module,
+        "build_current_datetime_context",
         lambda timezone_name="Asia/Shanghai": FIXED_CURRENT_DATETIME_CONTEXT,
     )
 
@@ -278,7 +280,7 @@ def test_context_builder_exposes_estimated_prompt_tokens(
 def test_estimate_messages_tokens_handles_custom_model_name() -> None:
     """Unknown custom model names should still produce a safe token estimate."""
 
-    tokens = context_builder_module.estimate_messages_tokens(
+    tokens = message_utils_module.estimate_messages_tokens(
         [LlmInputMessage(role="user", content="北京到上海怎么走")],
         model_name="qwen3535ba3b",
     )

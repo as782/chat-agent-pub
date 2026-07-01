@@ -311,7 +311,8 @@ async def test_argument_node_prefers_planner_metadata_for_traffic_arguments() ->
 
 
 @pytest.mark.asyncio
-async def test_argument_node_drops_surface_roads_when_planner_provides_canonical_single_road() -> None:
+async def test_argument_node_drops_surface_roads_when_planner_provides_canonical_single_road(
+) -> None:
     node = ArgumentNode()
 
     result = await node.run(

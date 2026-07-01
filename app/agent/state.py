@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal, TypedDict
 
@@ -173,6 +174,118 @@ class AgentState(TypedDict, total=False):
     checkpoint_payload: dict[str, object] | None
 
 
+def get_execution_plan(state: AgentState) -> ExecutionPlan | None:
+    """读取 execution_plan，并保证返回值类型稳定。"""
+
+    execution_plan = state.get("execution_plan")
+    if isinstance(execution_plan, ExecutionPlan):
+        return execution_plan
+    return None
+
+
+def build_planner_state_update(execution_plan: ExecutionPlan) -> dict[str, object]:
+    """构造 planner 节点的标准状态回写 payload。"""
+
+    return {
+        "primary_category": execution_plan.primary_category,
+        "execution_plan": execution_plan,
+        "need_clarification": execution_plan.need_clarification,
+        "clarification_question": execution_plan.clarification_question,
+    }
+
+
+def get_scheduled_route(state: AgentState) -> AgentRoute | None:
+    """读取 scheduler 写入的 scheduled_route。"""
+
+    scheduled_route = state.get("scheduled_route")
+    if isinstance(scheduled_route, str):
+        return scheduled_route
+    return None
+
+
+def get_current_step_id(state: AgentState) -> str | None:
+    """读取当前调度步骤 ID。"""
+
+    current_step_id = state.get("current_step_id")
+    if isinstance(current_step_id, str):
+        return current_step_id
+    return None
+
+
+def build_scheduled_execution_state_update(
+    *,
+    scheduled_route: AgentRoute,
+    current_step_id: str | None,
+    runnable_step_ids: list[str],
+    completed_step_ids: list[str],
+    pending_step_ids: list[str],
+) -> dict[str, object]:
+    """构造 scheduler 节点的标准状态回写 payload。"""
+
+    return {
+        "scheduled_route": scheduled_route,
+        "current_step_id": current_step_id,
+        "runnable_step_ids": list(runnable_step_ids),
+        "completed_step_ids": list(completed_step_ids),
+        "pending_step_ids": list(pending_step_ids),
+    }
+
+
+def get_step_results_mapping(state: AgentState) -> dict[str, object]:
+    """读取 step_results 原始映射，兼容逐步固化前的历史写法。"""
+
+    step_results = state.get("step_results", {})
+    if isinstance(step_results, dict):
+        return step_results
+    return {}
+
+
+def coerce_executor_result(step_id: str, result: object) -> ExecutorResult | None:
+    """将图状态或序列化结果归一化为 ExecutorResult。"""
+
+    if isinstance(result, ExecutorResult):
+        return result
+    if not isinstance(result, Mapping):
+        return None
+
+    executor = str(result.get("executor") or "").strip()
+    if not executor:
+        return None
+    is_success = bool(result.get("is_success"))
+    if not is_success:
+        return None
+
+    raw_result = result.get("raw_result")
+    normalized_result = result.get("normalized_result")
+    summary = result.get("summary")
+    sources = result.get("sources")
+    error = result.get("error")
+
+    return ExecutorResult(
+        step_id=str(result.get("step_id") or step_id),
+        executor=executor,  # type: ignore[arg-type]
+        is_success=is_success,
+        raw_result=dict(raw_result) if isinstance(raw_result, Mapping) else {},
+        normalized_result=dict(normalized_result) if isinstance(normalized_result, Mapping) else {},
+        summary=summary if isinstance(summary, str) and summary.strip() else None,
+        sources=(
+            [str(item) for item in sources if isinstance(item, str)]
+            if isinstance(sources, list)
+            else []
+        ),
+        error=error if isinstance(error, str) and error.strip() else None,
+    )
+
+
+def get_prepared_context(state: AgentState) -> PreparedContext | None:
+    """读取 prepared_context，并保证返回值类型稳定。"""
+
+    prepared_context = state.get("prepared_context")
+    if isinstance(prepared_context, PreparedContext):
+        return prepared_context
+    return None
+
+
 def resolve_execution_step_id(
     state: AgentState,
     *,
@@ -181,8 +294,8 @@ def resolve_execution_step_id(
 ) -> str:
     """根据 execution_plan 为当前 executor 找到稳定的 step_id。"""
 
-    execution_plan = state.get("execution_plan")
-    if not isinstance(execution_plan, ExecutionPlan):
+    execution_plan = get_execution_plan(state)
+    if execution_plan is None:
         return default_step_id
 
     for step in execution_plan.steps:
@@ -199,8 +312,8 @@ def resolve_active_execution_step_id(
 ) -> str:
     """优先返回当前调度中的 step_id，避免同类 executor 多步计划写回错误 step。"""
 
-    current_step_id = state.get("current_step_id")
-    if isinstance(current_step_id, str):
+    current_step_id = get_current_step_id(state)
+    if current_step_id is not None:
         current_step = get_execution_step(state, step_id=current_step_id)
         if current_step is not None and current_step.executor == executor:
             return current_step.step_id
@@ -220,8 +333,8 @@ def get_execution_step(
 ) -> ExecutionStep | None:
     """从 execution_plan 中按 step_id 或 executor 查找执行步骤。"""
 
-    execution_plan = state.get("execution_plan")
-    if not isinstance(execution_plan, ExecutionPlan):
+    execution_plan = get_execution_plan(state)
+    if execution_plan is None:
         return None
 
     for step in execution_plan.steps:
@@ -239,7 +352,7 @@ def merge_step_result(
 ) -> dict[str, object]:
     """把当前节点结果合并进统一 step_results。"""
 
-    step_results = dict(state.get("step_results", {}))
+    step_results = dict(get_step_results_mapping(state))
     existing_result = step_results.get(result.step_id)
     if not isinstance(existing_result, ExecutorResult):
         step_results[result.step_id] = result

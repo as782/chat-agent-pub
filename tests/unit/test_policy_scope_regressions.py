@@ -52,7 +52,7 @@ def test_policy_scope_subject_extraction_for_processing_boundary_question() -> N
 def test_planner_enrich_step_metadata_keeps_scope_check_metadata_when_llm_is_broad() -> None:
     planner = PlannerService(llm_client=None)
 
-    metadata = planner._enrich_step_metadata(
+    metadata = planner._step_metadata_facade.enrich_step_metadata(
         executor="rag",
         metadata={"query_type": "policy_interpretation", "keywords": ["绿通"]},
         latest_user_message="鲜花可以走绿通吗",
@@ -85,9 +85,17 @@ def test_policy_scope_resolved_arguments_are_subject_preserving() -> None:
 
 
 def test_policy_scope_supports_free_eligibility_subject_questions() -> None:
-    assert PlannerService._infer_policy_query_type("\u7532\u9c7c\u80fd\u514d\u8d39\u5417") == "policy_scope_check"
-    assert PlannerService._infer_policy_subject("\u7532\u9c7c\u80fd\u514d\u8d39\u5417") == "\u7532\u9c7c"
+    assert (
+        PlannerService._infer_policy_query_type("\u7532\u9c7c\u80fd\u514d\u8d39\u5417")
+        == "policy_scope_check"
+    )
+    assert PlannerService._infer_policy_subject("\u7532\u9c7c\u80fd\u514d\u8d39\u5417") == (
+        "\u7532\u9c7c"
+    )
 
 
 def test_policy_scope_does_not_hijack_non_green_channel_free_questions() -> None:
-    assert PlannerService._infer_policy_query_type("\u9ad8\u901f\u62d6\u8f66\u514d\u8d39\u5417") != "policy_scope_check"
+    assert (
+        PlannerService._infer_policy_query_type("\u9ad8\u901f\u62d6\u8f66\u514d\u8d39\u5417")
+        != "policy_scope_check"
+    )

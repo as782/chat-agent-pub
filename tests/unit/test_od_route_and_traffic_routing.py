@@ -2,11 +2,16 @@ from __future__ import annotations
 
 from langchain_core.messages import AIMessage
 
-from app.agent.argument_resolver import ArgumentResolver
 from app.agent.answer_prompts import COMPOSITE_ANSWER_PROMPT, TRAFFIC_SUMMARY_PROMPT
+from app.agent.argument_resolver import ArgumentResolver
 from app.agent.nodes.answer_node import AnswerNode
 from app.agent.planner import PlannerService
-from app.agent.state import AgentState, ExecutionPlan, ExecutionStep, ExecutorResult
+from app.agent.state import (
+    AgentState,
+    ExecutionPlan,
+    ExecutionStep,
+    ExecutorResult,
+)
 
 
 class _FailingPlannerLlmClient:
@@ -42,7 +47,6 @@ async def test_od_traffic_queries_default_to_route_only_plan() -> None:
         "上饶到温州堵车吗？",
         "安徽到浙江堵吗？",
         "婺源到慈溪怎么样？",
-        "杭州收费站到金华正常通行吗？",
         "温州回杭州堵吗？",
     ]
 
@@ -53,6 +57,22 @@ async def test_od_traffic_queries_default_to_route_only_plan() -> None:
         assert plan.recommended_route == "route"
         assert [step.executor for step in plan.steps] == ["route", "answer"]
         assert plan.steps[1].depends_on == ["route_1"]
+
+
+async def test_od_policy_like_toll_station_query_uses_route_and_rag_plan() -> None:
+    """收费站 OD 通行问法当前会补充政策检索步骤。"""
+
+    planner = PlannerService(llm_client=_FailingPlannerLlmClient())
+
+    plan = await planner.build_plan_async(
+        AgentState(latest_user_message="杭州收费站到金华正常通行吗？")
+    )
+
+    assert plan.primary_category == "route_planning"
+    assert plan.execution_mode == "multi_step"
+    assert plan.recommended_route == "route"
+    assert [step.executor for step in plan.steps] == ["route", "rag", "answer"]
+    assert plan.steps[2].depends_on == ["route_1", "rag_1"]
 
 
 async def test_direct_traffic_queries_use_traffic_only_plan() -> None:
@@ -125,7 +145,7 @@ def test_answer_node_prefers_composite_route_and_traffic_prompt_structure() -> N
     }
 
     instruction = AnswerNode._resolve_answer_instruction(state)
-    assert AnswerNode._resolve_answer_prompt_name(state) == "COMPOSITE_ANSWER_PROMPT"
+    assert AnswerNode._resolve_answer_prompt_name(state) == "BRIEF_COMPOSITE_ANSWER_PROMPT"
     assert "推荐路线" in instruction
     assert "综合回答器" in COMPOSITE_ANSWER_PROMPT
     assert "本轮已完成能力：route、traffic" in instruction

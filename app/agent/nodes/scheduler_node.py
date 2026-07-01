@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from app.agent.scheduler import SchedulerService
-from app.agent.state import AgentState
+from app.agent.state import AgentState, build_scheduled_execution_state_update
 
 
 class SchedulerNode:
@@ -19,10 +19,10 @@ class SchedulerNode:
         """输出当前轮次的调度结果。"""
 
         scheduled_execution = self._scheduler_service.schedule(state)
-        return {
-            "scheduled_route": scheduled_execution.route,
-            "current_step_id": scheduled_execution.current_step_id,
-            "runnable_step_ids": scheduled_execution.runnable_step_ids,
-            "completed_step_ids": scheduled_execution.completed_step_ids,
-            "pending_step_ids": scheduled_execution.pending_step_ids,
-        }
+        return build_scheduled_execution_state_update(
+            scheduled_route=scheduled_execution.route,
+            current_step_id=scheduled_execution.current_step_id,
+            runnable_step_ids=scheduled_execution.runnable_step_ids,
+            completed_step_ids=scheduled_execution.completed_step_ids,
+            pending_step_ids=scheduled_execution.pending_step_ids,
+        )
