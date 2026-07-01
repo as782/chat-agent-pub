@@ -1644,3 +1644,13 @@
   - `.venv/Scripts/ruff.exe check app/agent/nodes/tool_node.py tests/unit/test_structure_guardrails.py`
   - `.venv/Scripts/python.exe -m pytest tests/unit/test_answer_message_utils.py tests/unit/test_chat_service.py tests/unit/test_structure_guardrails.py -q -k "tool_node_reasoning or structure_guardrails"`
   - 结果：5 passed, 21 deselected。
+- 已拆分 `planner_callback_factory.py`（原 498 行 → 现 34 行 facade）：
+  - 提取 `app/agent/planning/callbacks/__init__.py`：集团队级重导出。
+  - 提取 `app/agent/planning/callbacks/static_policy_callbacks.py`：primary_category、policy_query、route_helper、query_intent 四个静态 policy 域的 callback/config 工厂（209 行）。
+  - 提取 `app/agent/planning/callbacks/step_callbacks.py`：step metadata inference、step building、planner steps orchestration、coerce-steps 工厂（171 行）。
+  - 提取 `app/agent/planning/callbacks/assembly_callbacks.py`：execution plan finalization、LLM plan assembly、clarification/rebuild 工厂（144 行）。
+  - `planner_callback_factory.py` 保留为薄 facade，重导出全部 20 个原函数名，原有 4 个调用方（planner_policy_bundle.py、step_metadata_facade.py、runtime_facade.py、planner.py）无需修改。
+  - 验证通过：
+    - `.venv/Scripts/python.exe -m pytest tests/unit/test_planner_callback_factory.py tests/unit/test_structure_guardrails.py -q`：17 passed。
+    - `.venv/Scripts/python.exe -m pytest tests/unit/ -q`：1596 passed。
+    - `.venv/Scripts/ruff.exe check app/agent/planning/planner_callback_factory.py app/agent/planning/callbacks/ tests/unit/test_planner_callback_factory.py`：All checks passed。
