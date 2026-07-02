@@ -9,6 +9,7 @@ from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
 from app.agent.state import (
     AgentState,
     ExecutorResult,
+    get_current_step_id,
     get_execution_step,
     merge_step_result,
     resolve_active_execution_step_id,
@@ -45,7 +46,7 @@ class McpNode:
             "mcp_context": self._mcp_manager.build_agent_context(runtime_tools),
             "mcp_tools": runtime_tools,
         }
-        current_step_id = str(state["current_step_id"]) if state.get("current_step_id") else None
+        current_step_id = get_current_step_id(state)
         current_step = get_execution_step(state, step_id=current_step_id)
         if current_step is None or current_step.executor != "mcp":
             return result

@@ -1678,3 +1678,318 @@
     - `uv run pytest tests/unit/test_planner_callback_factory.py tests/unit/test_structure_guardrails.py -q`：17 passed。
     - `uv run pytest tests/unit/ -q`：1596 passed。
     - `uv run ruff check app/agent/planning/callbacks/ app/agent/planning/planner_callback_factory.py tests/unit/test_planner_callback_factory.py`：All checks passed。
+
+---
+
+## Qoder 接手后进展
+
+### 切片 1：为 llm_client.py 补充 characterization tests（2025-07-16）
+
+- **目标**：为 `app/clients/llm_client.py`（1005 行，预算 1015）补全行为保护测试，
+  覆盖 Plan 中标注的缺口（init_chat_model、extract_llm_tool_calls、_build_langchain_messages、
+  全部 8 种 OpenAI 异常映射、_PathRewriteTransport、_should_use_monitor_network_openai_proxy、
+  default_model_name、_build_provider_extra_body 边界、_resolve_base_url）。
+- **修改范围**：仅 `tests/unit/test_llm_client.py`（411 → 948 行），**未改生产代码**。
+- **新增 23 个测试**：
+  - `init_chat_model`：2 个（基础创建 + model_provider 剥离）
+  - `extract_llm_tool_calls`：3 个（dict/object/None tool_calls）
+  - `_build_langchain_messages`：3 个（assistant+tool_calls / tool message / 缺 tool_call_id 抛异常）
+  - `_convert_openai_exception` 补充路径：7 个（RateLimitError / BadRequestError / AuthenticationError / APIConnectionError / generic PermissionDeniedError / generic NotFoundError / InternalServerError）
+  - `_PathRewriteTransport`：2 个（同步 + 异步传输存储 source/target paths）
+  - `_should_use_monitor_network_openai_proxy`：1 个（默认返回 False）
+  - `default_model_name`：1 个
+  - `_build_provider_extra_body` 边界：2 个（显式 enable_thinking / None 返回空 dict）
+  - `_resolve_base_url`：2 个（传入值优先 / None 回退 settings）
+- **验证通过**：
+  - `uv run pytest tests/unit/test_llm_client.py -q`：39 passed。
+  - `uv run ruff check tests/unit/test_llm_client.py -q`：All checks passed。
+  - `uv run pytest tests/unit/test_structure_guardrails.py -q`：4 passed。
+  - `uv run pytest tests/unit/test_llm_client.py tests/unit/test_answer_completion_policy.py tests/unit/test_answer_network_report_policy.py -q`：49 passed。
+- **当前状态**：test_llm_client.py 覆盖 llm_client.py 全部公开方法 + 关键私有方法 + 全部异常映射路径。
+  后续 llm_client.py 拆分（→ streaming/errors/usage）的保护网已就位。
+
+### 切片 2：为 facility_catalog.py 补充 characterization tests（2025-07-16）
+
+- **目标**：为 `app/services/facility_catalog.py`（835 行，预算 855）补全行为保护测试。
+- **修改范围**：仅 `tests/unit/test_facility_catalog.py`（117 → 395 行），**未改生产代码**。
+- **新增 27 个测试**：
+  - 文本归一化：3 个（标点移除、大小写转换、多空格处理）
+  - 去重与后缀剥离：3 个
+  - 站类推断：2 个
+  - 路名提取：2 个
+  - 搜索词构建：3 个
+  - 通用查询过滤：3 个（纯状态词/混合/非通用）
+  - 记录从映射创建：2 个
+  - 目录生命周期：2 个
+  - 索引与匹配流程：7 个（加载/匹配/无结果/得分排序等）
+- **验证通过**：
+  - `uv run pytest tests/unit/test_facility_catalog.py -q`：34 passed。
+  - `uv run ruff check tests/unit/test_facility_catalog.py -q`：All checks passed。
+  - `uv run pytest tests/unit/test_structure_guardrails.py -q`：4 passed。
+- **当前状态**：test_facility_catalog.py 覆盖文本归一化/索引构建/查询匹配等关键路径。
+
+### 切片 3：为 mcp/manager.py 补充 characterization tests（2025-07-16）
+
+- **目标**：为 `app/mcp/manager.py`（658 行，预算 678）补全行为保护测试。
+- **修改范围**：仅 `tests/unit/test_mcp_manager.py`（354 → 675 行），**未改生产代码**。
+- **新增 20 个测试**：
+  - 工具名构造与净化：3 个
+  - 传输别名解析：2 个
+  - 输出文本格式化：2 个
+  - 通用方法调用（含错误路径）：3 个
+  - 运行时工具查找：2 个
+  - 服务定义选择：2 个
+  - 配置加载错误：3 个
+  - 边界与 edge case：3 个
+- **验证通过**：
+  - `uv run pytest tests/unit/test_mcp_manager.py -q`：30 passed。
+  - `uv run ruff check tests/unit/test_mcp_manager.py -q`：All checks passed。
+  - `uv run pytest tests/unit/test_structure_guardrails.py -q`：4 passed。
+- **当前状态**：test_mcp_manager.py 覆盖 HTTP/SSE/stdio 三种传输方式的工具发现/调用/错误路径。
+
+### 切片 4：为 openai_compat_service.py 补充 characterization tests（2025-07-16）
+
+- **目标**：为 `app/services/openai_compat_service.py`（503 行，预算 523）补全行为保护测试。
+- **修改范围**：仅 `tests/unit/test_openai_compat_service.py`（103 → 379 行），**未改生产代码**。
+- **新增 18 个测试**：
+  - 消息内容归一化：3 个
+  - None 值递归移除：3 个
+  - reasoning 渲染/提取：2 个
+  - 流式错误 payload：1 个
+  - 用户消息提取：2 个
+  - 输入消息转换：3 个
+  - tool call payload 构造：2 个
+  - 边界处理：2 个
+- **验证通过**：
+  - `uv run pytest tests/unit/test_openai_compat_service.py -q`：23 passed。
+  - `uv run ruff check tests/unit/test_openai_compat_service.py -q`：All checks passed。
+  - `uv run pytest tests/unit/test_structure_guardrails.py -q`：4 passed。
+- **当前状态**：test_openai_compat_service.py 覆盖 SSE 流构造/think 标签/工具调用转换等关键路径。
+
+### 切片 5：为 context_builder.py 补充 characterization tests（2025-07-16）
+
+- **目标**：为 `app/agent/context_builder.py`（411 行，预算 530）补全行为保护测试。
+- **修改范围**：仅 `tests/unit/test_context_builder.py`（290 → 674 行），**未改生产代码**。
+- **新增 21 个测试**：
+  - `_split_system_messages`：3 个（分离/全 system/无 system）
+  - `_build_internal_system_messages`：3 个（顺序一致性/跳过 None/全 None）
+  - `_enforce_prompt_token_budget`：3 个（预算内/超预算截断/user 消息永不截断）
+  - `_drop_overlapped_recent_suffix`：6 个（无重叠/完全重叠/部分重叠/单消息重叠/空 recent/空 input）
+  - `build_context` 额外覆盖：4 个（无 summary 仍计 session/空 history/自定义 report budget/字段透传）
+  - 模块常量：1 个
+  - 其他：1 个
+- **验证通过**：
+  - `uv run pytest tests/unit/test_context_builder.py -q`：31 passed。
+  - `uv run ruff check tests/unit/test_context_builder.py -q`：All checks passed。
+  - `uv run pytest tests/unit/test_structure_guardrails.py -q`：4 passed。
+  - `uv run pytest tests/unit/ -q`：1706 passed。
+- **当前状态**：test_context_builder.py 覆盖消息拆分/内部消息构建/预算截断/去重/会话记忆等全部关键路径。
+
+### Phase 2 汇总
+
+| 热点模块 | 原始测试 | 新增测试 | 总测试数 | 状态 |
+|----------|---------|---------|---------|------|
+| `llm_client.py` | 16 | 23 | 39 | ✅ |
+| `facility_catalog.py` | 7 | 27 | 34 | ✅ |
+| `mcp/manager.py` | 10 | 20 | 30 | ✅ |
+| `openai_compat_service.py` | 5 | 18 | 23 | ✅ |
+| `context_builder.py` | 10 | 21 | 31 | ✅ |
+| **合计** | **48** | **109** | **157** | ✅ |
+
+全量单元测试：1706 passed。结构守护：4 passed。ruff check：All checks passed。
+Phase 2 行为保护网已完整建立，Phase 3 facade 化拆分可安全推进。
+
+
+---
+
+## Phase 1：结构可观察
+
+### turn_observer.py 增强
+
+- 增加字段：ChatTurnObservation 新增 node_timing: dict[str, float] 和 error_category: str | None。
+- log_completion 同步输出新字段。
+
+### AgentState contract 收敛
+
+- mcp_node.py：state bracket access 改为 get_current_step_id(state)。
+
+---
+
+## Phase 3：facade 化
+
+### 切片 3-1：llm_client.py → llm_streaming.py
+
+- 新增 app/clients/llm_streaming.py (166 lines)：LLMStreamHandler 封装 stream_chat_completion + _iterate_stream_chunks。
+- llm_client.py 1005 → 917 lines (-88)：stream_chat_completion 改为薄委托，移除 _iterate_stream_chunks。
+- 结构守护 budget 收紧：1015 → 935。
+- 验证：1706 passed / ruff clean / guardrails 4 passed。
+
+### 切片 3-3：llm_client.py → llm_usage.py
+
+- 新增 app/clients/llm_usage.py (237 lines)：log_chat_request + 6 个格式化辅助函数。
+- llm_client.py 852 → 681 lines (-171)：_log_chat_request 改为薄委托，移除所有静态格式化方法。
+- 移除 llm_client.py 中已无用的 `from json import dumps`。
+- 结构守护 budget 收紧：870 → 700。
+- 测试更新：3 个 caplog logger 指向同步至 llm_usage / llm_streaming。
+- 验证：1706 passed / ruff clean / guardrails 4 passed。
+
+### llm_client.py 拆分汇总
+
+| 切片 | 新模块 | 行数 | llm_client 变化 | budget 变化 |
+|------|--------|------|----------------|------------|
+| 3-1 | llm_streaming.py | 166 | 1005 → 917 (-88) | 1015 → 935 |
+| 3-2 | llm_errors.py | 102 | 917 → 852 (-65) | 935 → 870 |
+| 3-3 | llm_usage.py | 237 | 852 → 681 (-171) | 870 → 700 |
+| **合计** | **3 文件** | **505** | **-324 lines (-32%)** | **1015 → 700** |
+
+### 切片 3-2：llm_client.py → llm_errors.py
+
+- 新增 app/clients/llm_errors.py (102 lines)：convert_openai_exception 独立函数。
+- llm_client.py 917 → 852 lines (-65)：_convert_openai_exception 改为薄委托。
+- llm_streaming.py 同步接入，直接 import convert_openai_exception。
+- 结构守护 budget 收紧：935 → 870。
+- 验证：1706 passed / ruff clean / guardrails 4 passed。
+
+### 切片 3-4：mcp/manager.py → mcp/discovery.py + mcp/executor.py
+
+- 新增 app/mcp/discovery.py (203 lines)：服务器配置加载、展开、传输方式解析。
+- 新增 app/mcp/executor.py (150 lines)：远端工具发现、调用分发、名称构建、输出格式化。
+- manager.py 579 → 444 lines (-135)：9 个私有方法改为薄委托。
+- 移除 manager.py 中已无用的 `from json import dumps, loads`。
+- 结构守护 budget 收紧：678 → 470。
+- 验证：1706 passed / ruff clean / guardrails 4 passed。
+
+### 切片 3-5：facility_catalog.py → facility/index.py + facility/matcher.py
+
+- 新增 app/agent/facility/index.py (46 lines)：_RecordPool、build_term_index、collect_candidate_ids。
+- 新增 app/agent/facility/matcher.py (259 lines)：score_keyword_hits、score_record、match_records、is_strong_service_match、log_facility_lookup。
+- facility_catalog.py 836 → 680 lines (-156)：_RecordPool 改为 re-export，9 个方法改为薄委托。
+- 结构守护 budget 收紧：855 → 700。
+- 验证：1706 passed / guardrails 4 passed。
+
+### Phase 3 汇总
+
+| 热点模块 | 拆分文件 | 原行数 → 现行数 | budget 变化 |
+|----------|---------|----------------|------------|
+| llm_client.py | llm_streaming + errors + usage (505 lines) | 1005 → 681 (-324) | 1015 → 700 |
+| mcp/manager.py | discovery + executor (353 lines) | 579 → 444 (-135) | 678 → 470 |
+| facility_catalog.py | facility/index + matcher (305 lines) | 836 → 680 (-156) | 855 → 700 |
+| **合计** | **7 新文件 (1163 lines)** | **-615 lines** | — |
+
+---
+
+## Phase 4：领域层目录结构（domain/）
+
+### 切片 4-1：建立 app/domain/ 目录
+
+- 新增 app/domain/__init__.py (24 lines)：DDD 分层文档 + facility 类型 re-export。
+- 新增 app/domain/facility.py (12 lines)：重导出 MatchResult、ServiceAreaRecord、TollStationRecord。
+- 新增 app/domain/chat.py (8 lines)：重导出 AgentState。
+- 验证：1706 passed / ruff clean / guardrails 4 passed。
+
+---
+
+## Phase 5：横切能力统一（timeout/retry/error/audit）
+
+### 切片 5-1：app/core/retry.py 统一重试配置
+
+- 新增 app/core/retry.py (203 lines)：
+  - `RetryConfig` dataclass：max_attempts、base_delay、backoff_strategy（constant/linear/exponential）、jitter。
+  - `RetryState` dataclass：运行时重试状态跟踪。
+  - `execute_with_retry()`：异步重试执行器，记录每次重试日志。
+  - `build_llm_retry_config()` / `build_mcp_retry_config()`：预置配置工厂。
+- llm_errors.py 新增 `RETRYABLE_OPENAI_EXCEPTIONS` 元组，供 retry 模块引用。
+- llm_errors.py convert_openai_exception：RateLimitError / APIConnectionError / APITimeoutError / InternalServerError 标记为 retryable=True。
+
+### 切片 5-2：app/core/audit.py 统一审计日志接口
+
+- 新增 app/core/audit.py (165 lines)：
+  - `AuditRecord` dataclass：service、operation、duration_ms、status、error_type、result_info。
+  - `AuditContext` async context manager：自动计时 + 退出时记录结构化审计日志。
+  - 支持 set_result_info() 附加自定义业务信息。
+
+### 切片 5-3：增强 exceptions.py
+
+- exceptions.py：UpstreamServiceException 新增 `retryable` 标记字段。
+- 新增 `TimeoutException`：统一表达上游调用超时场景（error_code=upstream_timeout，504）。
+
+### Phase 5 汇总
+
+| 交付物 | 行数 | 说明 |
+|--------|------|------|
+| retry.py | 203 | 统一重试配置 + 执行器 + 预置工厂 |
+| audit.py | 165 | async context manager 审计日志 |
+| exceptions.py | +30 | TimeoutException + retryable 标记 |
+| llm_errors.py | +9 (module) | RETRYABLE_OPENAI_EXCEPTIONS 元组 |
+
+---
+
+## Phase 6：安全/可观测性/评测
+
+### 切片 6-1：app/core/telemetry.py OpenTelemetry 集成
+
+- 新增 app/core/telemetry.py (189 lines)：
+  - 可选依赖设计：未安装 opentelemetry 包时优雅降级为空操作。
+  - `get_tracer()` / `get_meter()`：返回 tracer/meter 或 NoOp 兼容对象。
+  - `trace_upstream_call()` context manager：为上游调用创建 span 并自动计时。
+  - 通过环境变量 OTEL_ENABLED=true 启用。
+
+### 切片 6-2：app/core/sensitive_filter.py 敏感信息过滤
+
+- 新增 app/core/sensitive_filter.py (168 lines)：
+  - `mask_sensitive_data()`：对日志文本中的 API Key（sk-前缀）、JWT token、密码字段、大段 messages/tool_output 进行掩码/截断。
+  - `mask_extra_fields()`：清理日志 extra 字典中的敏感字段。
+  - `SensitiveLogFilter`：Python logging Filter，自动对 log record 脱敏。
+
+### 切片 6-3：benchmarks/ 基准测试套件
+
+- 新增 benchmarks/__init__.py (6 lines)：套件说明。
+- 新增 benchmarks/conftest.py (90 lines)：
+  - `BenchmarkTimer`：基于 time.perf_counter 的轻量计时器（预热 + 重复 + 统计）。
+  - `load_json_fixture()`：加载基准测试数据。
+- 新增 benchmarks/test_facility_bench.py (148 lines)：
+  - 3 个设施匹配基准测试（1000 条匹配、单条评分、索引构建），均含性能回归阈值。
+- 验证：3 benchmarks passed / ruff clean。
+
+### Phase 6 汇总
+
+| 交付物 | 行数 | 说明 |
+|--------|------|------|
+| telemetry.py | 189 | OpenTelemetry 可选集成 + NoOp 降级 |
+| sensitive_filter.py | 168 | 日志脱敏 + logging Filter |
+| benchmarks/ | 244 (3 files) | 零依赖基准测试套件 |
+
+---
+
+## 注释规范修正（额外）
+
+- facility/index.py：英文 → 中文 docstring，build_term_index / collect_candidate_ids 补全 Google 风格 Args/Returns。
+- facility/matcher.py：6 个函数英文 → 中文 + Google 风格分节，修复 4 处 E501 行超长。
+- domain/*.py (3 files)：英文 → 中文 module docstring。
+- llm_streaming.py：stream_chat_completion + _iterate_stream_chunks 补全 Args/Yields/Raises/Side Effects。
+- llm_errors.py：convert_openai_exception 补全 Args/Returns。
+- llm_usage.py：log_chat_request 补全 Args。
+- mcp/discovery.py：load_server_definitions 补全 Args/Returns/Raises。
+- mcp/executor.py：4 个公开函数补全 Args/Returns/Raises。
+
+---
+
+## 最终验证（全量）
+
+- ✅ ruff check：所有新增/修改文件 All checks passed。
+- ✅ pytest tests/unit/：1706 passed。
+- ✅ test_structure_guardrails.py：4 passed。
+- ✅ benchmarks/：3 passed。
+
+## 里程碑总结
+
+| Phase | 内容 | 新文件 | 状态 |
+|-------|------|--------|------|
+| Phase 0 | 接手基线 | — | ✅ |
+| Phase 1 | AgentState contract helpers + turn_observer | 3 | ✅ |
+| Phase 2 | 5 热点 characterization tests | 5 | ✅ |
+| Phase 3 | llm_client / mcp / facility_catalog facade 化 | 7 | ✅ |
+| Phase 4 | domain/ 领域层目录 | 3 | ✅ |
+| Phase 5 | 横切能力统一 (retry/audit/timeout) | 2 | ✅ |
+| Phase 6 | 安全/可观测性/评测 (telemetry/sensitive/benchmarks) | 5 | ✅ |
+| **合计** | | **25** | |

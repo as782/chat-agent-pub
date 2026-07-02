@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from json import dumps, loads
 from time import perf_counter
 from typing import Any
 
@@ -363,38 +362,13 @@ class McpManager:
         server_definition: McpServerDefinition,
     ) -> list[McpClientToolDefinition]:
         """按服务配置列出远端工具。"""
+        from app.mcp.executor import list_remote_tools
 
-        if server_definition.transport in {"http", "streamable_http"}:
-            if not server_definition.endpoint:
-                raise ConfigurationException(
-                    "HTTP MCP 服务缺少 endpoint 配置。",
-                    details={"server_name": server_definition.name},
-                )
-            return await self._http_client.list_tools(
-                endpoint=server_definition.endpoint,
-                headers=server_definition.headers or None,
-            )
-        if server_definition.transport == "sse":
-            if not server_definition.endpoint:
-                raise ConfigurationException(
-                    "SSE MCP 服务缺少 endpoint 配置。",
-                    details={"server_name": server_definition.name},
-                )
-            return await self._sse_client.list_tools(
-                endpoint=server_definition.endpoint,
-                headers=server_definition.headers or None,
-            )
-
-        if not server_definition.command:
-            raise ConfigurationException(
-                "stdio MCP 服务缺少 command 配置。",
-                details={"server_name": server_definition.name},
-            )
-        return await self._stdio_client.list_tools(
-            command=server_definition.command,
-            args=server_definition.args,
-            cwd=server_definition.cwd,
-            env=server_definition.env or None,
+        return await list_remote_tools(
+            server_definition,
+            http_client=self._http_client,
+            sse_client=self._sse_client,
+            stdio_client=self._stdio_client,
         )
 
     async def _call_remote_tool(
@@ -405,197 +379,44 @@ class McpManager:
         arguments: dict[str, Any],
     ) -> McpClientToolCallResult:
         """按服务配置调用远端工具。"""
+        from app.mcp.executor import call_remote_tool
 
-        if server_definition.transport in {"http", "streamable_http"}:
-            if not server_definition.endpoint:
-                raise ConfigurationException(
-                    "HTTP MCP 服务缺少 endpoint 配置。",
-                    details={"server_name": server_definition.name},
-                )
-            return await self._http_client.call_tool(
-                endpoint=server_definition.endpoint,
-                tool_name=tool_name,
-                arguments=arguments,
-                headers=server_definition.headers or None,
-            )
-        if server_definition.transport == "sse":
-            if not server_definition.endpoint:
-                raise ConfigurationException(
-                    "SSE MCP 服务缺少 endpoint 配置。",
-                    details={"server_name": server_definition.name},
-                )
-            return await self._sse_client.call_tool(
-                endpoint=server_definition.endpoint,
-                tool_name=tool_name,
-                arguments=arguments,
-                headers=server_definition.headers or None,
-            )
-
-        if not server_definition.command:
-            raise ConfigurationException(
-                "stdio MCP 服务缺少 command 配置。",
-                details={"server_name": server_definition.name},
-            )
-        return await self._stdio_client.call_tool(
-            command=server_definition.command,
-            args=server_definition.args,
+        return await call_remote_tool(
+            server_definition,
             tool_name=tool_name,
             arguments=arguments,
-            cwd=server_definition.cwd,
-            env=server_definition.env or None,
+            http_client=self._http_client,
+            sse_client=self._sse_client,
+            stdio_client=self._stdio_client,
         )
 
     @staticmethod
     def _build_registered_tool_name(*, server_name: str, remote_tool_name: str) -> str:
         """构造可安全绑定给模型的 MCP 工具名。"""
+        from app.mcp.executor import build_registered_tool_name
 
-        normalized_server_name = MCP_TOOL_NAME_SANITIZE_PATTERN.sub("_", server_name).strip("_")
-        normalized_remote_tool_name = MCP_TOOL_NAME_SANITIZE_PATTERN.sub(
-            "_",
-            remote_tool_name,
-        ).strip("_")
-        normalized_server_name = normalized_server_name or "server"
-        normalized_remote_tool_name = normalized_remote_tool_name or "tool"
-        return f"mcp_{normalized_server_name}__{normalized_remote_tool_name}"
+        return build_registered_tool_name(
+            server_name=server_name,
+            remote_tool_name=remote_tool_name,
+        )
 
     def _load_server_definitions(self) -> list[McpServerDefinition]:
         """从环境变量加载 MCP 服务配置。"""
+        from app.mcp.discovery import load_server_definitions
 
-        raw_mcp_servers_json = self._settings.mcp_servers_json
-        if raw_mcp_servers_json is None or not raw_mcp_servers_json.strip():
-            return []
-
-        try:
-            parsed_payload = loads(raw_mcp_servers_json)
-        except ValueError as exception:
-            raise ConfigurationException(
-                "MCP_SERVERS_JSON 不是合法 JSON。"
-                "请在 .env 中使用单行 JSON，或使用带引号的完整 JSON 字符串。",
-                details={
-                    "config_key": "MCP_SERVERS_JSON",
-                    "example": '{"mcpServers":{"amap-maps-streamableHTTP":{"url":"https://mcp.amap.com/mcp?key=replace-me"}}}',
-                },
-            ) from exception
-
-        flat_server_payloads = self._flatten_server_payloads(parsed_payload)
-
-        server_definitions: list[McpServerDefinition] = []
-        for server_payload in flat_server_payloads:
-            if not isinstance(server_payload, dict):
-                LOGGER.warning("检测到非法 MCP 配置项，已忽略。", extra={"payload": server_payload})
-                continue
-
-            raw_endpoint = server_payload.get("endpoint")
-            if raw_endpoint is None:
-                raw_endpoint = server_payload.get("url")
-
-            transport = self._resolve_transport(server_payload, raw_endpoint)
-            if transport is None:
-                LOGGER.warning(
-                    "检测到未知 MCP 传输方式，已忽略。", extra={"payload": server_payload}
-                )
-                continue
-
-            server_name = str(server_payload.get("name", "")).strip()
-            if not server_name:
-                LOGGER.warning(
-                    "检测到缺少名称的 MCP 配置项，已忽略。", extra={"payload": server_payload}
-                )
-                continue
-
-            args_payload = server_payload.get("args", [])
-            env_payload = server_payload.get("env", {})
-            headers_payload = server_payload.get("headers", {})
-            server_definitions.append(
-                McpServerDefinition(
-                    name=server_name,
-                    transport=transport,
-                    endpoint=str(raw_endpoint) if raw_endpoint is not None else None,
-                    command=(
-                        str(server_payload["command"])
-                        if server_payload.get("command") is not None
-                        else None
-                    ),
-                    args=[str(argument) for argument in args_payload]
-                    if isinstance(args_payload, list)
-                    else [],
-                    cwd=str(server_payload["cwd"])
-                    if server_payload.get("cwd") is not None
-                    else None,
-                    env=(
-                        {str(key): str(value) for key, value in env_payload.items()}
-                        if isinstance(env_payload, dict)
-                        else {}
-                    ),
-                    headers=(
-                        {str(key): str(value) for key, value in headers_payload.items()}
-                        if isinstance(headers_payload, dict)
-                        else {}
-                    ),
-                    is_enabled=bool(server_payload.get("enabled", True)),
-                )
-            )
-        return server_definitions
+        return load_server_definitions(self._settings)
 
     def _flatten_server_payloads(self, parsed_payload: object) -> list[dict[str, object]]:
         """兼容多种 MCP 配置 JSON 结构并展开为统一的扁平列表。"""
+        from app.mcp.discovery import _flatten_server_payloads
 
-        if isinstance(parsed_payload, list):
-            flat_payloads: list[dict[str, object]] = []
-            for item in parsed_payload:
-                if isinstance(item, dict) and "mcpServers" in item:
-                    flat_payloads.extend(self._expand_mcp_servers_mapping(item["mcpServers"]))
-                    continue
-
-                if isinstance(item, dict):
-                    flat_payloads.append(item)
-                    continue
-
-                LOGGER.warning("检测到非法 MCP 配置项，已忽略。", extra={"payload": item})
-            return flat_payloads
-
-        if isinstance(parsed_payload, dict) and "mcpServers" in parsed_payload:
-            return self._expand_mcp_servers_mapping(parsed_payload["mcpServers"])
-
-        raise ConfigurationException(
-            "MCP_SERVERS_JSON 必须是 JSON 数组，或包含 mcpServers 的 JSON 对象。",
-            details={"config_key": "MCP_SERVERS_JSON"},
-        )
+        return _flatten_server_payloads(parsed_payload)
 
     def _expand_mcp_servers_mapping(self, mcp_servers_payload: object) -> list[dict[str, object]]:
         """展开高德文档常见的 mcpServers 映射格式。"""
+        from app.mcp.discovery import _expand_mcp_servers_mapping
 
-        if not isinstance(mcp_servers_payload, dict):
-            raise ConfigurationException(
-                "mcpServers 必须是 JSON 对象。",
-                details={"config_key": "MCP_SERVERS_JSON", "field": "mcpServers"},
-            )
-
-        flat_payloads: list[dict[str, object]] = []
-        for server_name, server_config in mcp_servers_payload.items():
-            if not isinstance(server_config, dict):
-                LOGGER.warning(
-                    "检测到非法 MCP 服务定义，已忽略。",
-                    extra={"server_name": str(server_name), "payload": server_config},
-                )
-                continue
-
-            flat_payloads.append(
-                {
-                    "name": str(server_name),
-                    "transport": server_config.get("transport"),
-                    "endpoint": server_config.get("endpoint"),
-                    "url": server_config.get("url"),
-                    "command": server_config.get("command"),
-                    "args": server_config.get("args", []),
-                    "cwd": server_config.get("cwd"),
-                    "env": server_config.get("env", {}),
-                    "headers": server_config.get("headers", {}),
-                    "enabled": server_config.get("enabled", True),
-                }
-            )
-
-        return flat_payloads
+        return _expand_mcp_servers_mapping(mcp_servers_payload)
 
     def _resolve_transport(
         self,
@@ -603,56 +424,20 @@ class McpManager:
         raw_endpoint: object,
     ) -> McpTransport | None:
         """根据配置内容推断 MCP 传输方式。"""
+        from app.mcp.discovery import _resolve_transport
 
-        normalized_transport = self._normalize_transport(
-            str(server_payload.get("transport", "")).strip().lower()
-        )
-        if normalized_transport is not None:
-            return normalized_transport
-
-        if server_payload.get("command") is not None:
-            return "stdio"
-        if raw_endpoint is not None:
-            server_name = str(server_payload.get("name", "")).lower()
-            endpoint_text = str(raw_endpoint).lower()
-            if "sse" in server_name or "/sse" in endpoint_text:
-                return "sse"
-            return "http"
-        return None
+        return _resolve_transport(server_payload, raw_endpoint)
 
     @staticmethod
     def _normalize_transport(raw_transport: str) -> McpTransport | None:
         """统一解析传输方式别名。"""
+        from app.mcp.discovery import _normalize_transport
 
-        if raw_transport == "http":
-            return "http"
-        if raw_transport in {"streamable_http", "streamable-http", "streamablehttp"}:
-            return "streamable_http"
-        if raw_transport == "sse":
-            return "sse"
-        if raw_transport == "stdio":
-            return "stdio"
-        return None
+        return _normalize_transport(raw_transport)
 
     @staticmethod
     def _build_tool_output_text(call_result: McpClientToolCallResult) -> str:
         """构造适合返回给 API 和模型的工具输出文本。"""
+        from app.mcp.executor import build_tool_output_text
 
-        raw_output_text = call_result.output_text.strip()
-        if not raw_output_text and call_result.structured_content is not None:
-            raw_output_text = dumps(call_result.structured_content, ensure_ascii=False)
-
-        if not call_result.is_error:
-            return raw_output_text
-
-        if "USERKEY_PLAT_NOMATCH" in raw_output_text.upper():
-            return (
-                "MCP 工具调用失败：高德 Key 与当前调用平台不匹配"
-                "（USERKEY_PLAT_NOMATCH）。请在高德开放平台检查该 Key 的应用类型，"
-                "通常需要使用与 Web 服务或 MCP 远程调用兼容的 Key。"
-                f" 原始错误：{raw_output_text}"
-            )
-
-        if raw_output_text:
-            return f"MCP 工具调用失败：{raw_output_text}"
-        return "MCP 工具调用失败，远端服务未返回更多信息。"
+        return build_tool_output_text(call_result)

@@ -25,6 +25,8 @@ class ChatTurnObservation:
     finish_reason: str
     visited_nodes: tuple[str, ...] = field(default_factory=tuple)
     first_payload_duration_ms: float | None = None
+    node_timing: dict[str, float] = field(default_factory=dict)
+    error_category: str | None = None
 
 
 class ChatTurnObserver:
@@ -37,7 +39,8 @@ class ChatTurnObserver:
             (
                 "聊天请求完成：request_id=%s mode=%s session_id=%s "
                 "prepare_ms=%.2f graph_ms=%.2f commit_ms=%.2f checkpoint_ms=%.2f "
-                "total_ms=%.2f finish_reason=%s visited_nodes=%s first_payload_ms=%s"
+                "total_ms=%.2f finish_reason=%s visited_nodes=%s first_payload_ms=%s "
+                "error_category=%s node_timing=%s"
             ),
             observation.request_id,
             observation.mode,
@@ -54,4 +57,6 @@ class ChatTurnObserver:
                 if observation.first_payload_duration_ms is not None
                 else "none"
             ),
+            observation.error_category or "none",
+            observation.node_timing or "none",
         )

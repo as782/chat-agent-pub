@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from app.core.logger import get_logger
+from app.agent.facility.index import _RecordPool  # noqa: F401 - re-exported for internal use
 
 RecordType = Literal["service_area", "toll_station"]
 
@@ -354,48 +355,27 @@ class MatchResult:
         }
 
 
-@dataclass(slots=True)
-class _RecordPool:
-    records: tuple[ServiceAreaRecord | TollStationRecord, ...]
-    term_index: dict[str, set[int]]
 
 
 def _build_term_index(records: list[ServiceAreaRecord | TollStationRecord]) -> dict[str, set[int]]:
-    term_index: dict[str, set[int]] = {}
-    for idx, record in enumerate(records):
-        for term in record.search_terms:
-            term_index.setdefault(term, set()).add(idx)
-    return term_index
+    """Build inverted term index (delegated to facility.index)."""
+    from app.agent.facility.index import build_term_index
+
+    return build_term_index(records)
 
 
 def _collect_candidate_ids(query_norm: str, pool: _RecordPool) -> set[int]:
-    candidate_ids: set[int] = set()
-    if not query_norm:
-        return candidate_ids
-    for term, ids in pool.term_index.items():
-        if term in query_norm or query_norm in term:
-            candidate_ids.update(ids)
-    return candidate_ids or set(range(len(pool.records)))
+    """Collect candidate IDs (delegated to facility.index)."""
+    from app.agent.facility.index import collect_candidate_ids
+
+    return collect_candidate_ids(query_norm, pool)
 
 
 def _score_keyword_hits(query_norm: str, terms: tuple[str, ...], *, base_score: int) -> tuple[int, tuple[str, ...]]:
-    score = 0
-    reasons: list[str] = []
-    for term in terms:
-        if not term:
-            continue
-        if query_norm == term:
-            score = max(score, base_score)
-            reasons.append(f"exact:{term}")
-            continue
-        if term in query_norm:
-            score = max(score, base_score - 150)
-            reasons.append(f"contains:{term}")
-            continue
-        if query_norm in term:
-            score = max(score, base_score - 250)
-            reasons.append(f"within:{term}")
-    return score, tuple(_unique_strings(reasons))
+    """Score keyword hits (delegated to facility.matcher)."""
+    from app.agent.facility.matcher import score_keyword_hits
+
+    return score_keyword_hits(query_norm, terms, base_score=base_score)
 
 
 def _strip_toll_suffix(value: str) -> str:
@@ -608,67 +588,24 @@ class FacilityCatalog:
         started_at: float,
         accepted: bool | None = None,
     ) -> None:
-        duration_ms = (time.perf_counter() - started_at) * 1000
-        source_text = f" source={source}" if source else ""
-        accepted_text = "" if accepted is None else f" accepted={str(accepted).lower()}"
-        if not matches:
-            LOGGER.info(
-                "Facility catalog %s lookup%s: query=%s matched=None%s duration_ms=%.2f",
-                lookup_type,
-                source_text,
-                query,
-                accepted_text,
-                duration_ms,
-            )
-            return
+        """Log facility lookup (delegated to facility.matcher)."""
+        from app.agent.facility.matcher import log_facility_lookup
 
-        top_match = matches[0]
-        record = top_match.record
-        if isinstance(record, TollStationRecord):
-            record_name = record.canonical_name
-            road_code = record.road_code or "-"
-            road_name = record.road_name_core or "-"
-            detail = f"record={record_name} road_code={road_code} road_name={road_name}"
-        elif isinstance(record, ServiceAreaRecord):
-            record_name = record.canonical_name
-            road_code = record.road_code or "-"
-            road_name = record.road_name_core or "-"
-            detail = f"record={record_name} road_code={road_code} road_name={road_name}"
-        else:
-            detail = "record=unknown"
-        LOGGER.info(
-            "Facility catalog %s lookup%s: query=%s matched=%s score=%s %s%s duration_ms=%.2f",
-            lookup_type,
-            source_text,
-            query,
-            top_match.query_term,
-            top_match.score,
-            detail,
-            accepted_text,
-            duration_ms,
+        log_facility_lookup(
+            lookup_type=lookup_type,
+            source=source,
+            query=query,
+            matches=matches,
+            started_at=started_at,
+            accepted=accepted,
         )
 
     @staticmethod
     def _is_strong_service_match(query_norm: str, match: MatchResult) -> bool:
-        record = match.record
-        if not isinstance(record, ServiceAreaRecord):
-            return False
+        """Check strong service match (delegated to facility.matcher)."""
+        from app.agent.facility.matcher import is_strong_service_match
 
-        candidate_terms = [
-            record.canonical_name,
-            record.group_name,
-            record.road_code,
-            record.road_name_core,
-            record.road_name_raw,
-            *record.preferred_query_terms,
-        ]
-        for term in candidate_terms:
-            normalized_term = _normalize_text(term)
-            if not normalized_term:
-                continue
-            if normalized_term in query_norm or query_norm in normalized_term:
-                return True
-        return False
+        return is_strong_service_match(query_norm, match)
 
     def _match_records(
         self,
@@ -678,39 +615,15 @@ class FacilityCatalog:
         record_type: RecordType,
         limit: int,
     ) -> list[MatchResult]:
-        normalized_query = _normalize_text(query)
-        if not normalized_query or not pool.records:
-            return []
+        """Match facility records (delegated to facility.matcher)."""
+        from app.agent.facility.matcher import match_records
 
-        candidate_ids = _collect_candidate_ids(normalized_query, pool)
-        ranked: list[MatchResult] = []
-        for idx in candidate_ids:
-            record = pool.records[idx]
-            score, specificity, reasons = self._score_record(record, normalized_query, record_type=record_type)
-            if score <= 0:
-                continue
-            query_term = record.preferred_query_terms[0] if record.preferred_query_terms else record.group_name
-            ranked.append(
-                MatchResult(
-                    record_type=record_type,
-                    score=score,
-                    specificity=specificity,
-                    reasons=reasons,
-                    query_term=query_term,
-                    record=record,
-                )
-            )
-
-        ranked.sort(
-            key=lambda item: (
-                -item.score,
-                -item.specificity,
-                len(item.record.group_name),
-                item.record.group_name,
-                item.record.group_key,
-            )
+        return match_records(
+            query=query,
+            pool=pool,
+            record_type=record_type,
+            limit=limit,
         )
-        return ranked[:limit]
 
     def _score_record(
         self,
@@ -719,79 +632,10 @@ class FacilityCatalog:
         *,
         record_type: RecordType,
     ) -> tuple[int, int, tuple[str, ...]]:
-        score = 0
-        specificity = 0
-        reasons: list[str] = []
+        """Score a record (delegated to facility.matcher)."""
+        from app.agent.facility.matcher import score_record
 
-        def add(points: int, reason: str, *, term_length: int | None = None) -> None:
-            nonlocal score, specificity
-            score += points
-            reasons.append(reason)
-            if term_length is not None:
-                specificity = max(specificity, term_length)
-
-        if query_norm == _normalize_text(record.canonical_name):
-            add(1000, f"exact_name:{record.canonical_name}", term_length=len(_normalize_text(record.canonical_name)))
-        if query_norm == _normalize_text(record.group_name):
-            add(980, f"exact_group:{record.group_name}", term_length=len(_normalize_text(record.group_name)))
-
-        alias_score, alias_reasons = _score_keyword_hits(
-            query_norm,
-            tuple(_normalize_text(alias) for alias in record.aliases),
-            base_score=950,
-        )
-        if alias_score:
-            score = max(score, alias_score)
-            reasons.extend(alias_reasons)
-            alias_specificity = max((_reason_specificity(reason) for reason in alias_reasons), default=0)
-            specificity = max(specificity, alias_specificity)
-
-        for term in record.search_terms:
-            if not term:
-                continue
-            if term in query_norm:
-                add(850, f"contains_term:{term}", term_length=len(term))
-            elif query_norm in term:
-                add(700, f"within_term:{term}", term_length=len(term))
-
-        if record.road_code:
-            road_code_norm = _normalize_text(record.road_code)
-            if road_code_norm and road_code_norm in query_norm:
-                add(400, f"road_code:{record.road_code}", term_length=len(road_code_norm))
-        if record.road_name_core:
-            road_name_core_norm = _normalize_text(record.road_name_core)
-            if road_name_core_norm and road_name_core_norm in query_norm:
-                add(300, f"road_name_core:{record.road_name_core}", term_length=len(road_name_core_norm))
-        if getattr(record, "road_name_raw", ""):
-            road_name_raw_norm = _normalize_text(record.road_name_raw)
-            if road_name_raw_norm and road_name_raw_norm in query_norm:
-                add(250, f"road_name_raw:{record.road_name_raw}", term_length=len(road_name_raw_norm))
-
-        if record_type == "service_area" and isinstance(record, ServiceAreaRecord):
-            for field_name, value in (
-                ("zone", record.geographical_zone),
-                ("direction_type", record.direction_type),
-                ("direction", record.direction),
-                ("direction_name", record.direction_name),
-                ("direction_aliasname", record.direction_aliasname),
-                ("start_site", record.start_site),
-                ("end_site", record.end_site),
-            ):
-                normalized_value = _normalize_text(value)
-                if normalized_value and normalized_value in query_norm:
-                    add(200, f"{field_name}:{value}", term_length=len(normalized_value))
-        if record_type == "toll_station" and isinstance(record, TollStationRecord):
-            normalized_kind = _normalize_text(record.station_kind)
-            if normalized_kind and normalized_kind in query_norm:
-                add(150, f"station_kind:{record.station_kind}", term_length=len(normalized_kind))
-
-        if score == 0:
-            fallback_terms = tuple(_normalize_text(term) for term in record.search_terms[:5])
-            for term in fallback_terms:
-                if term and any(token in query_norm for token in term.split() if token):
-                    add(100, f"fallback:{term}", term_length=len(term))
-
-        return score, specificity, tuple(_unique_strings(reasons))
+        return score_record(record, query_norm, record_type=record_type)
 
 
 def _is_generic_toll_query(query_norm: str) -> bool:
@@ -824,8 +668,10 @@ def _is_generic_toll_query(query_norm: str) -> bool:
 
 
 def _reason_specificity(reason: str) -> int:
-    _, _, value = reason.partition(":")
-    return len(value.strip())
+    """Extract specificity from reason (delegated to facility.matcher)."""
+    from app.agent.facility.matcher import reason_specificity
+
+    return reason_specificity(reason)
 
 
 @lru_cache(maxsize=1)

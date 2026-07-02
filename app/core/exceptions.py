@@ -75,7 +75,11 @@ class ConfigurationException(AppException):
 
 
 class UpstreamServiceException(AppException):
-    """上游服务调用异常。"""
+    """上游服务调用异常。
+
+    用于统一包装 LLM、RAG、MCP、Tool 等外部服务的失败响应。
+    提供 retryable 标记供重试策略判断是否应自动重试。
+    """
 
     def __init__(
         self,
@@ -84,6 +88,7 @@ class UpstreamServiceException(AppException):
         error_code: str = "upstream_service_error",
         status_code: int = status.HTTP_503_SERVICE_UNAVAILABLE,
         details: dict[str, Any] | None = None,
+        retryable: bool = False,
     ) -> None:
         super().__init__(
             message,
@@ -91,6 +96,30 @@ class UpstreamServiceException(AppException):
             status_code=status_code,
             details=details,
         )
+        self.retryable = retryable
+
+
+class TimeoutException(AppException):
+    """调用超时异常。
+
+    用于统一表达 LLM、RAG、MCP、Tool 等上游调用的超时场景，
+    区别于通用的 UpstreamServiceException。
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+        timeout_seconds: float | None = None,
+    ) -> None:
+        super().__init__(
+            message,
+            error_code="upstream_timeout",
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            details=details,
+        )
+        self.timeout_seconds = timeout_seconds
 
 
 async def app_exception_handler(_: Request, exception: AppException) -> JSONResponse:
