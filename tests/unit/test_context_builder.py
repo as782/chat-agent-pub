@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 
 import app.agent.answering.message_utils as message_utils_module
-import app.agent.context_builder as context_builder_module
-import app.agent.context_messages as context_messages_module
+import app.agent.context.builder as context_builder_module
+import app.agent.context.messages as context_messages_module
 from app.agent.context_builder import ContextBuilder
 from app.agent.prompts import MEMORY_SUMMARY_PROMPT_PREFIX
 from app.clients.llm_client import LlmInputMessage
@@ -22,6 +22,11 @@ FIXED_CURRENT_DATETIME_CONTEXT = (
 def _patch_current_datetime_context(monkeypatch: pytest.MonkeyPatch) -> None:
     """固定当前时间上下文，避免单测依赖真实时钟。"""
 
+    monkeypatch.setattr(
+        context_builder_module,
+        "build_current_datetime_context",
+        lambda timezone_name="Asia/Shanghai": FIXED_CURRENT_DATETIME_CONTEXT,
+    )
     monkeypatch.setattr(
         context_messages_module,
         "build_current_datetime_context",

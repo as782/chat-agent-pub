@@ -4,7 +4,7 @@
 随领域层成熟，这些类型将迁移至此作为规范定义。
 """
 
-from app.agent.facility_catalog import (  # noqa: F401 - domain re-exports
+from app.agent.catalog.facility import (  # noqa: F401 - domain re-exports
     MatchResult,
     ServiceAreaRecord,
     TollStationRecord,

@@ -587,7 +587,7 @@ async def test_planner_logs_formatted_execution_plan_once(caplog) -> None:
     planner_log_messages = [
         record.getMessage()
         for record in caplog.records
-        if record.name == "app.agent.planner"
+        if record.name == "app.agent.core.planner"
     ]
     assert len(planner_log_messages) == 1
     assert planner_log_messages[0].startswith("Planner execution plan:\n")

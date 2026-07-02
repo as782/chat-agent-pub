@@ -1,24 +1,16 @@
-"""OpenAI 兼容适配服务模块。
-负责统一 OpenAI 风格消息/响应模型与 SSE 负载构造。
-当前阶段不直接承载会话持久化与内部业务状态管理。
+"""OpenAI 兼容适配服务（Facade）。
+本文件仅为编排入口，真实逻辑委托至 `openai_compat/` 子目录：
+- 流式 SSE 构建 → `openai_compat.stream_builder`
+- 工具调用格式转换 → `openai_compat.tool_call_converter`
 """
 
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
-from datetime import UTC, datetime
-from json import dumps, loads
-from typing import Any, Protocol
+from typing import Any
 from uuid import uuid4
 
-from langchain_core.messages import AIMessageChunk
-
-from app.clients.llm_client import (
-    LlmClient,
-    LlmInputMessage,
-    LlmToolCall,
-)
+from app.clients.llm_client import LlmClient, LlmInputMessage, LlmToolCall
 from app.core.exceptions import AppException
 from app.schemas.openai_compat import (
     OpenAIChatCompletionAssistantMessage,
@@ -26,229 +18,21 @@ from app.schemas.openai_compat import (
     OpenAIChatCompletionRequest,
     OpenAIChatCompletionResponse,
     OpenAIChatCompletionToolCall,
-    OpenAIChatCompletionToolCallFunction,
     OpenAIChatCompletionUsage,
     OpenAIChatMessage,
 )
+from app.services.openai_compat.stream_builder import (  # noqa: F401
+    _OpenAIStreamChunkBuilder,
+    _remove_none_values,
+    build_stream_error_payload,
+)
+from app.services.openai_compat.tool_call_converter import (
+    build_openai_tool_calls,
+    extract_reasoning_content,
+    parse_input_tool_calls,
+    render_content_with_reasoning,
+)
 from app.tools.registry import ToolRegistry
-
-
-class OpenAICompatibleResult(Protocol):
-    """OpenAI 兼容响应构建所需的结果协议。"""
-
-    content: str
-    model_name: str
-    prompt_tokens: int
-    completion_tokens: int
-    total_tokens: int
-    finish_reason: str
-    tool_calls: list[object]
-
-
-@dataclass(slots=True)
-class _OpenAIStreamChunkBuilder:
-    """OpenAI SSE 事件构造器。"""
-
-    default_model_name: str
-    response_id: str = ""
-    created_at: int = 0
-    resolved_model_name: str = ""
-    has_emitted_finish: bool = False
-    saw_tool_call_chunk: bool = False
-    reasoning_tag_open: bool = False
-
-    def __post_init__(self) -> None:
-        self.response_id = f"chatcmpl-{uuid4().hex}"
-        self.created_at = int(datetime.now(UTC).timestamp())
-        self.resolved_model_name = self.default_model_name
-
-    def consume_chunk(
-        self,
-        chunk: AIMessageChunk,
-        *,
-        role: str = "assistant",
-        include_finish_reason: bool = True,
-    ) -> list[str]:
-        """将 LangChain 增量块转换为一个或多个 OpenAI 兼容 chunk。"""
-
-        response_metadata = chunk.response_metadata or {}
-        model_name = response_metadata.get("model_name") or response_metadata.get("model")
-        if model_name:
-            self.resolved_model_name = model_name
-
-        payloads: list[str] = []
-        # 提取内容增量
-        content_delta = ""
-        reasoning_delta = ""
-        if isinstance(chunk.content, str):
-            content_delta = chunk.content
-        elif isinstance(chunk.content, list):
-            for part in chunk.content:
-                if isinstance(part, dict) and part.get("type") == "text":
-                    content_delta += part.get("text", "")
-
-        additional_kwargs = chunk.additional_kwargs or {}
-        if isinstance(additional_kwargs.get("reasoning_content"), str):
-            reasoning_delta = additional_kwargs["reasoning_content"]
-
-        finish_reason = response_metadata.get("finish_reason")
-        if finish_reason is None and chunk.tool_calls:
-             finish_reason = "tool_calls"
-
-        rendered_content_delta = self._build_rendered_content_delta(
-            reasoning_delta=reasoning_delta,
-            content_delta=content_delta,
-            should_close_reasoning=bool(chunk.tool_call_chunks or finish_reason),
-        )
-
-        if rendered_content_delta or reasoning_delta or chunk.tool_call_chunks:
-            delta: dict[str, object] = {"role": role}
-
-            if rendered_content_delta:
-                delta["content"] = rendered_content_delta
-
-            if chunk.tool_call_chunks:
-                self.saw_tool_call_chunk = True
-                delta["tool_calls"] = [
-                    self._build_stream_tool_call_payload(index, tc_chunk)
-                    for index, tc_chunk in enumerate(chunk.tool_call_chunks)
-                ]
-
-            payloads.append(
-                self._format_payload(
-                    {
-                        "id": self.response_id,
-                        "object": "chat.completion.chunk",
-                        "created": self.created_at,
-                        "model": self.resolved_model_name,
-                        "choices": [
-                            {
-                                "index": 0,
-                                "delta": delta,
-                                "finish_reason": None,
-                            }
-                        ],
-                    }
-                )
-            )
-
-        if include_finish_reason and finish_reason:
-            payloads.append(self._build_finish_payload(finish_reason))
-
-        return payloads
-
-    def finalize(self, finish_reason: str | None = None) -> list[str]:
-        """在流结束时补齐结束事件和 [DONE]。"""
-
-        payloads: list[str] = []
-        if self.reasoning_tag_open:
-            payloads.append(self._build_content_payload("</think>"))
-            self.reasoning_tag_open = False
-        if not self.has_emitted_finish:
-            payloads.append(
-                self._build_finish_payload(
-                    finish_reason or ("tool_calls" if self.saw_tool_call_chunk else "stop")
-                )
-            )
-        payloads.append("data: [DONE]\n\n")
-        return payloads
-
-    def _build_finish_payload(self, finish_reason: str) -> str:
-        """构造结束 chunk。"""
-
-        self.has_emitted_finish = True
-        return self._format_payload(
-            {
-                "id": self.response_id,
-                "object": "chat.completion.chunk",
-                "created": self.created_at,
-                "model": self.resolved_model_name,
-                "choices": [
-                    {
-                        "index": 0,
-                        "delta": {},
-                        "finish_reason": finish_reason,
-                    }
-                ],
-            }
-        )
-
-    def _build_content_payload(self, content: str, *, role: str = "assistant") -> str:
-        """鏋勯€犲彧鍖呭惈 content 澧為噺鐨?chunk銆?"""
-
-        return self._format_payload(
-            {
-                "id": self.response_id,
-                "object": "chat.completion.chunk",
-                "created": self.created_at,
-                "model": self.resolved_model_name,
-                "choices": [
-                    {
-                        "index": 0,
-                        "delta": {
-                            "role": role,
-                            "content": content,
-                        },
-                        "finish_reason": None,
-                    }
-                ],
-            }
-        )
-
-    def _build_rendered_content_delta(
-        self,
-        *,
-        reasoning_delta: str,
-        content_delta: str,
-        should_close_reasoning: bool,
-    ) -> str:
-        """灏?reasoning_content 鍚屾鎶樺彔鍒?content 鍙鍖栧閲忎腑銆?"""
-
-        rendered_parts: list[str] = []
-
-        if reasoning_delta:
-            if not self.reasoning_tag_open:
-                rendered_parts.append("<think>")
-                self.reasoning_tag_open = True
-            rendered_parts.append(reasoning_delta)
-
-        if self.reasoning_tag_open and (content_delta or should_close_reasoning):
-            rendered_parts.append("</think>")
-            self.reasoning_tag_open = False
-
-        if content_delta:
-            rendered_parts.append(content_delta)
-
-        return "".join(rendered_parts)
-
-    @staticmethod
-    def _build_stream_tool_call_payload(
-        index: int,
-        tool_call_chunk: dict[str, Any],
-    ) -> dict[str, object]:
-        """构造单个流式工具调用片段。"""
-
-        function_payload: dict[str, object] = {}
-        if tool_call_chunk.get("name") is not None:
-            function_payload["name"] = tool_call_chunk["name"]
-        if tool_call_chunk.get("args") is not None:
-            function_payload["arguments"] = tool_call_chunk["args"]
-
-        return OpenAICompatService._remove_none_values(
-            {
-                "index": tool_call_chunk.get("index", index),
-                "id": tool_call_chunk.get("id"),
-                "type": "function",
-                "function": function_payload or None,
-            }
-        )
-
-    @staticmethod
-    def _format_payload(payload: dict[str, object]) -> str:
-        """将字典负载转换为 SSE 文本格式。"""
-
-        compact_payload = OpenAICompatService._remove_none_values(payload)
-        return f"data: {dumps(compact_payload, ensure_ascii=False)}\n\n"
 
 
 class OpenAICompatService:
@@ -273,7 +57,6 @@ class OpenAICompatService:
         response_id = response_id or f"chatcmpl-{uuid4()}"
         created_at = created_at or int(time.time())
 
-        # 兼容 AIMessage (native LangChain) 和 ChatTurnResult (internal)
         content = getattr(completion_result, "content", "")
         tool_calls = getattr(completion_result, "tool_calls", [])
         reasoning_content = self._extract_reasoning_content(completion_result)
@@ -281,7 +64,7 @@ class OpenAICompatService:
             content=str(content) or "",
             reasoning_content=reasoning_content,
         )
-        
+
         response_metadata = getattr(completion_result, "response_metadata", {})
         usage_metadata = getattr(completion_result, "usage_metadata", {})
 
@@ -296,7 +79,7 @@ class OpenAICompatService:
             or response_metadata.get("finish_reason")
             or ("tool_calls" if tool_calls else "stop")
         )
-        
+
         prompt_tokens = int(
             usage_metadata.get("input_tokens")
             or getattr(completion_result, "prompt_tokens", 0)
@@ -344,15 +127,10 @@ class OpenAICompatService:
     def build_stream_error_payload(self, exception: AppException) -> str:
         """构造流式错误事件，避免客户端因连接中断直接报 aborted。"""
 
-        return _OpenAIStreamChunkBuilder._format_payload(
-            {
-                "error": {
-                    "message": exception.message,
-                    "type": "stream_error",
-                    "code": exception.error_code,
-                    "details": exception.details or None,
-                }
-            }
+        return build_stream_error_payload(
+            message=exception.message,
+            error_code=exception.error_code,
+            details=exception.details or None,
         )
 
     def build_input_messages(self, messages: list[OpenAIChatMessage]) -> list[LlmInputMessage]:
@@ -401,52 +179,17 @@ class OpenAICompatService:
         )
 
     def _parse_input_tool_calls(self, message: OpenAIChatMessage) -> list[LlmToolCall]:
-        """解析输入 assistant 消息中的工具调用。"""
+        """解析输入 assistant 消息中的工具调用（委托至 tool_call_converter）。"""
 
-        parsed_tool_calls: list[LlmToolCall] = []
-        for tool_call in message.tool_calls or []:
-            try:
-                arguments = loads(tool_call.function.arguments or "{}")
-            except ValueError as exception:
-                raise AppException(
-                    "工具调用参数不是合法 JSON。",
-                    error_code="invalid_request",
-                    details={"tool_call_id": tool_call.id},
-                ) from exception
-
-            if not isinstance(arguments, dict):
-                raise AppException(
-                    "工具调用参数必须是 JSON 对象。",
-                    error_code="invalid_request",
-                    details={"tool_call_id": tool_call.id},
-                )
-
-            parsed_tool_calls.append(
-                LlmToolCall(
-                    tool_call_id=tool_call.id,
-                    tool_name=tool_call.function.name,
-                    arguments=arguments,
-                )
-            )
-
-        return parsed_tool_calls
+        return parse_input_tool_calls(message)
 
     def _build_openai_tool_calls(
         self,
         tool_calls: list[LlmToolCall],
     ) -> list[OpenAIChatCompletionToolCall]:
-        """将统一工具调用转换为 OpenAI 兼容输出。"""
+        """将统一工具调用转换为 OpenAI 兼容输出（委托至 tool_call_converter）。"""
 
-        return [
-            OpenAIChatCompletionToolCall(
-                id=tool_call.tool_call_id,
-                function=OpenAIChatCompletionToolCallFunction(
-                    name=tool_call.tool_name,
-                    arguments=dumps(tool_call.arguments, ensure_ascii=False),
-                ),
-            )
-            for tool_call in tool_calls
-        ]
+        return build_openai_tool_calls(tool_calls)
 
     @staticmethod
     def _normalize_message_content(message: OpenAIChatMessage) -> str:
@@ -466,38 +209,18 @@ class OpenAICompatService:
 
     @staticmethod
     def _remove_none_values(payload: object) -> object:
-        """递归移除负载中的空值字段。"""
+        """递归移除负载中的空值字段（委托至 stream_builder）。"""
 
-        if isinstance(payload, dict):
-            return {
-                key: OpenAICompatService._remove_none_values(value)
-                for key, value in payload.items()
-                if value is not None
-            }
-        if isinstance(payload, list):
-            return [OpenAICompatService._remove_none_values(item) for item in payload]
-        return payload
+        return _remove_none_values(payload)
 
     @staticmethod
     def _render_content_with_reasoning(content: str, reasoning_content: str | None) -> str:
-        """Render reasoning text into assistant content using think tags."""
+        """使用 think 标签渲染推理文本（委托至 tool_call_converter）。"""
 
-        normalized_content = content or ""
-        if not reasoning_content:
-            return normalized_content
-        return f"<think>{reasoning_content}</think>{normalized_content}"
+        return render_content_with_reasoning(content, reasoning_content)
 
     @staticmethod
     def _extract_reasoning_content(completion_result: Any) -> str | None:
-        """Extract reasoning/thinking text from normalized results or LangChain messages."""
+        """提取 reasoning/thinking 文本（委托至 tool_call_converter）。"""
 
-        direct_reasoning = getattr(completion_result, "reasoning_content", None)
-        if isinstance(direct_reasoning, str):
-            return direct_reasoning or None
-
-        additional_kwargs = getattr(completion_result, "additional_kwargs", None) or {}
-        reasoning_content = additional_kwargs.get("reasoning_content")
-        if isinstance(reasoning_content, str):
-            return reasoning_content or None
-
-        return None
+        return extract_reasoning_content(completion_result)

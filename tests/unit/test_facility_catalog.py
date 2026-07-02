@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.agent.facility_catalog import (
+from app.agent.catalog.facility import (
     FacilityCatalog,
     MatchResult,
     ServiceAreaRecord,
