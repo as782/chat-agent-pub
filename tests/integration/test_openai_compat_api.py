@@ -40,6 +40,7 @@ def test_openai_compat_chat_completions_returns_standard_response(
         "completion_tokens": 8,
         "total_tokens": 20,
     }
+    assert "log" not in response_payload
 
 
 def test_openai_compat_chat_completions_returns_tool_calls(app_client: TestClient) -> None:
@@ -135,6 +136,7 @@ def test_openai_compat_chat_completions_streams_response(app_client: TestClient)
     assert "text/event-stream" in response.headers["content-type"]
     assert response.headers["X-Session-ID"]
     assert '"object": "chat.completion.chunk"' in response_body
+    assert '"log": {' not in response_body
     assert response_body.count('"role": "assistant"') >= 2
     assert response_body.count('"content":') >= 2
     assert "[DONE]" in response_body

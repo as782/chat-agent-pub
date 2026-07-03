@@ -32,6 +32,27 @@ def test_chat_api_creates_session_and_returns_answer(app_client: TestClient) -> 
     assert response_payload["choices"][0]["message"]["content"] == "测试模型回答：你好，系统"
     assert response_payload["choices"][0]["finish_reason"] == "stop"
     assert response_payload["usage"]["total_tokens"] == 20
+    assert "log" not in response_payload
+
+
+def test_chat_api_logs_final_answer_to_server(app_client: TestClient, caplog) -> None:
+    """验证最终回答会输出到服务端日志，而不是返回给客户端。"""
+
+    with caplog.at_level("INFO", logger="app.services.chat_service"):
+        response = app_client.post(
+            "/api/v1/chat",
+            json={
+                "model": "test-model",
+                "messages": [{"role": "user", "content": "你好，系统"}],
+            },
+        )
+
+    assert response.status_code == 200
+    assert "log" not in response.json()
+    assert "用户回答日志：" in caplog.text
+    assert "mode=non_stream" in caplog.text
+    assert "user_message=你好，系统" in caplog.text
+    assert "answer=测试模型回答：你好，系统" in caplog.text
 
 
 def test_chat_api_executes_builtin_tool_when_enabled(app_client: TestClient) -> None:
@@ -485,9 +506,36 @@ def test_chat_api_streams_response_when_requested(app_client: TestClient) -> Non
     assert "text/event-stream" in response.headers["content-type"]
     assert response.headers["X-Session-ID"]
     assert '"object": "chat.completion.chunk"' in response_body
+    assert '"log": {' not in response_body
     assert response_body.count('"role": "assistant"') >= 2
     assert response_body.count('"content":') >= 2
     assert "[DONE]" in response_body
+
+
+def test_chat_api_stream_logs_final_answer_to_server(
+    app_client: TestClient,
+    caplog,
+) -> None:
+    """验证流式最终回答会输出到服务端日志，而不是返回给客户端。"""
+
+    with caplog.at_level("INFO", logger="app.services.chat_service"):
+        with app_client.stream(
+            "POST",
+            "/api/v1/chat",
+            json={
+                "model": "test-model",
+                "messages": [{"role": "user", "content": "你好"}],
+                "stream": True,
+            },
+        ) as response:
+            response_body = response.read().decode("utf-8")
+
+    assert response.status_code == 200
+    assert '"log": {' not in response_body
+    assert "用户回答日志：" in caplog.text
+    assert "mode=stream" in caplog.text
+    assert "user_message=你好" in caplog.text
+    assert "answer=测试模型回答：你好" in caplog.text
 
 
 def test_chat_api_stream_executes_builtin_tool_when_requested(app_client: TestClient) -> None:

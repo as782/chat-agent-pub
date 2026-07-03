@@ -30,6 +30,7 @@ from app.services.openai_compat_service import OpenAICompatService
 from app.tools.registry import ToolRegistry
 
 LOGGER = get_logger(__name__)
+MAX_LOGGED_ANSWER_LENGTH = 4000
 _GRAPH_NODE_NAMES = {
     "planner_node",
     "argument_node",
@@ -454,6 +455,22 @@ class ChatService:
                 checkpoint_start_time = perf_counter()
                 await self._save_checkpoint_safely(stream_state.checkpoint_payload)
                 checkpoint_duration_ms = (perf_counter() - checkpoint_start_time) * 1000
+                total_duration_ms = (perf_counter() - request_start_time) * 1000
+                self._log_final_answer(
+                    request_id=request_id,
+                    session_id=str(execution_request.session_id),
+                    mode="stream",
+                    latest_user_message=execution_request.latest_user_message,
+                    scheduled_route=execution_request.scheduled_route,
+                    turn_result=stream_state.final_result,
+                    prepare_duration_ms=prepare_duration_ms,
+                    graph_duration_ms=graph_duration_ms,
+                    commit_duration_ms=commit_duration_ms,
+                    checkpoint_duration_ms=checkpoint_duration_ms,
+                    total_duration_ms=total_duration_ms,
+                    visited_nodes=stream_state.visited_nodes,
+                    first_payload_duration_ms=stream_state.first_payload_duration_ms,
+                )
 
                 LOGGER.info(
                     (
@@ -467,7 +484,7 @@ class ChatService:
                     graph_duration_ms,
                     commit_duration_ms,
                     checkpoint_duration_ms,
-                    (perf_counter() - request_start_time) * 1000,
+                    total_duration_ms,
                     stream_state.final_result.finish_reason,
                     "->".join(stream_state.visited_nodes) if stream_state.visited_nodes else "none",
                     (
@@ -494,8 +511,9 @@ class ChatService:
                 AppException(
                     "流式输出过程中发生内部异常。",
                     error_code="stream_error",
+                )
             )
-        )
+            yield "data: [DONE]\n\n"
 
     @staticmethod
     def _sanitize_network_report_content(content: str) -> str:
@@ -511,6 +529,61 @@ class ChatService:
             if normalized_content.startswith(prefix):
                 normalized_content = normalized_content[len(prefix) :].lstrip()
         return normalized_content
+
+    @staticmethod
+    def _serialize_answer_for_logging(content: str) -> str:
+        """截断超长回答，避免日志被大段正文淹没。"""
+
+        normalized_content = str(content or "")
+        if len(normalized_content) <= MAX_LOGGED_ANSWER_LENGTH:
+            return normalized_content
+        return normalized_content[:MAX_LOGGED_ANSWER_LENGTH] + " ...<truncated>"
+
+    def _log_final_answer(
+        self,
+        *,
+        request_id: str,
+        session_id: str,
+        mode: str,
+        latest_user_message: str,
+        scheduled_route: str | None,
+        turn_result: ChatTurnResult,
+        prepare_duration_ms: float,
+        graph_duration_ms: float,
+        commit_duration_ms: float,
+        checkpoint_duration_ms: float,
+        total_duration_ms: float,
+        visited_nodes: list[str] | None = None,
+        first_payload_duration_ms: float | None = None,
+    ) -> None:
+        """把最终回答写入控制台和文件日志，方便问题排查。"""
+
+        LOGGER.info(
+            (
+                "用户回答日志：request_id=%s mode=%s session_id=%s route=%s "
+                "scheduled_route=%s model=%s finish_reason=%s used_session_memory=%s "
+                "prepare_ms=%.2f graph_ms=%.2f commit_ms=%.2f checkpoint_ms=%.2f "
+                "total_ms=%.2f first_payload_ms=%s visited_nodes=%s user_message=%s answer=%s"
+            ),
+            request_id,
+            mode,
+            session_id,
+            turn_result.route,
+            scheduled_route,
+            turn_result.model_name,
+            turn_result.finish_reason,
+            turn_result.used_session_memory,
+            prepare_duration_ms,
+            graph_duration_ms,
+            commit_duration_ms,
+            checkpoint_duration_ms,
+            total_duration_ms,
+            f"{first_payload_duration_ms:.2f}" if first_payload_duration_ms is not None else "none",
+            "->".join(visited_nodes) if visited_nodes else "none",
+            self._serialize_answer_for_logging(latest_user_message),
+            self._serialize_answer_for_logging(turn_result.content),
+        )
+
     async def _emit_final_result_payload_if_needed(
         self,
         *,
@@ -694,6 +767,7 @@ class ChatService:
         checkpoint_start_time = perf_counter()
         await self._save_checkpoint_safely(checkpoint_payload)
         checkpoint_duration_ms = (perf_counter() - checkpoint_start_time) * 1000
+        total_duration_ms = (perf_counter() - prepared_execution.request_start_time) * 1000
 
         LOGGER.info(
             (
@@ -707,8 +781,21 @@ class ChatService:
             graph_duration_ms,
             commit_duration_ms,
             checkpoint_duration_ms,
-            (perf_counter() - prepared_execution.request_start_time) * 1000,
+            total_duration_ms,
             turn_result.finish_reason,
+        )
+        self._log_final_answer(
+            request_id=prepared_execution.request_id,
+            session_id=prepared_execution.resolved_session_id,
+            mode="non_stream",
+            latest_user_message=prepared_execution.execution_request.latest_user_message,
+            scheduled_route=prepared_execution.execution_request.scheduled_route,
+            turn_result=turn_result,
+            prepare_duration_ms=prepared_execution.prepare_duration_ms,
+            graph_duration_ms=graph_duration_ms,
+            commit_duration_ms=commit_duration_ms,
+            checkpoint_duration_ms=checkpoint_duration_ms,
+            total_duration_ms=total_duration_ms,
         )
         return (
             prepared_execution.resolved_session_id,
