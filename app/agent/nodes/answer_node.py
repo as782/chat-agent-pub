@@ -1025,6 +1025,7 @@ class AnswerNode:
             return "policy"
         if (
             executed_executors.intersection({"traffic", "construction"})
+            or state.get("construction_context")
             or AnswerNode._looks_like_traffic_query(normalized_message)
         ):
             return "traffic_status"

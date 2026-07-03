@@ -170,6 +170,66 @@ def test_answer_node_uses_brief_prompt_by_default() -> None:
     assert AnswerNode._resolve_answer_instruction(state) == BRIEF_TRAFFIC_SUMMARY_PROMPT
 
 
+def test_answer_node_uses_traffic_prompt_for_construction_results() -> None:
+    state = {
+        "primary_category": "traffic_status",
+        "brief_answer": True,
+        "latest_user_message": "G60前天有哪些施工计划,一一列举",
+        "construction_context": "施工计划查询成功，命中 2 条记录。",
+        "step_results": {
+            "construction_1": ExecutorResult(
+                step_id="construction_1",
+                executor="construction",
+                is_success=True,
+                summary="施工计划查询成功，命中 2 条记录。",
+                normalized_result={"matched_count": 2},
+            ),
+        },
+    }
+
+    assert AnswerNode._resolve_answer_topic(state) == "traffic_status"
+    assert AnswerNode._resolve_answer_prompt_name(state) == "BRIEF_TRAFFIC_SUMMARY_PROMPT"
+    instruction = AnswerNode._resolve_answer_instruction(state)
+    assert instruction == BRIEF_TRAFFIC_SUMMARY_PROMPT
+    assert "施工计划也是路况信息的一种" in instruction
+    assert "禁止回复“暂未查询到相关路况信息”" in instruction
+    assert "一一列举" in instruction
+
+
+def test_answer_node_uses_regular_traffic_prompt_for_construction_when_brief_disabled() -> None:
+    state = {
+        "primary_category": "traffic_status",
+        "brief_answer": False,
+        "latest_user_message": "G60前天施工计划",
+        "step_results": {
+            "construction_1": ExecutorResult(
+                step_id="construction_1",
+                executor="construction",
+                is_success=True,
+                normalized_result={"matched_count": 1},
+            ),
+        },
+    }
+
+    assert AnswerNode._resolve_answer_prompt_name(state) == "TRAFFIC_SUMMARY_PROMPT"
+    instruction = AnswerNode._resolve_answer_instruction(state)
+    assert instruction == TRAFFIC_SUMMARY_PROMPT
+    assert "施工计划也是路况信息的一种" in instruction
+
+
+def test_answer_node_uses_traffic_prompt_when_only_construction_context_exists() -> None:
+    state = {
+        "primary_category": "traffic_status",
+        "brief_answer": True,
+        "latest_user_message": "G60前天施工计划,必须按原样一一列举计划",
+        "construction_context": "施工计划查询成功，命中 51 条记录。",
+        "step_results": {},
+    }
+
+    assert AnswerNode._resolve_answer_topic(state) == "traffic_status"
+    assert AnswerNode._resolve_answer_prompt_name(state) == "BRIEF_TRAFFIC_SUMMARY_PROMPT"
+
+
 def test_answer_node_builds_traffic_identity_fallback_for_empty_results() -> None:
     fallback = AnswerNode._build_empty_executor_fallback_message(
         {
