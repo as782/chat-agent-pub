@@ -40,6 +40,7 @@ from app.agent.prompts import BASE_SINGLE_TURN_SYSTEM_PROMPT
 from app.core.config import MONITOR_NETWORK_OPENAI_PROXY_PATH, get_settings
 from app.core.exceptions import AppException, ConfigurationException, UpstreamServiceException
 from app.core.logger import get_logger
+from app.core.retry import build_llm_retry_config, execute_with_retry
 
 LOGGER = get_logger(__name__)
 
@@ -553,8 +554,21 @@ class LlmClient:
             model_name=model_name or self._settings.resolved_openai_model,
         )
 
+        retry_config = build_llm_retry_config()
+
+        async def _invoke_llm() -> Any:
+            return await runnable.ainvoke(llm_messages)
+
         try:
-            completion_result = await runnable.ainvoke(llm_messages)
+            completion_result, retry_state = await execute_with_retry(
+                _invoke_llm,
+                config=retry_config,
+                operation_name="llm_chat_completion",
+                extra_context={
+                    "model": model_name or self._settings.resolved_openai_model,
+                    "base_url": resolved_base_url or "default",
+                },
+            )
         except AppException:
             raise
         except (
@@ -584,11 +598,12 @@ class LlmClient:
         LOGGER.info(
             (
                 "LLM 请求完成：mode=non_stream model=%s duration_ms=%.2f "
-                "tool_call_count=%d base_url=%s connect_timeout_seconds=%.2f"
+                "tool_call_count=%d retry_attempts=%d base_url=%s connect_timeout_seconds=%.2f"
             ),
             model_name or self._settings.resolved_openai_model,
             (perf_counter() - request_start_time) * 1000,
             len(completion_result.tool_calls),
+            retry_state.total_attempts,
             resolved_base_url or "default",
             resolved_timeout_seconds,
         )

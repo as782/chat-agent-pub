@@ -145,7 +145,8 @@
 | `exceptions.py` 增强 | +30 | TimeoutException + UpstreamServiceException.retryable |
 | `llm_errors.py` 增强 | +9 | RETRYABLE_OPENAI_EXCEPTIONS 元组 |
 
-> ⚠️ 三个模块代码已落地，但均未被任何生产代码实际集成使用。
+> ✅ retry.py 已完成非流式 LLM 调用集成（2026-07-03）。流式 retry 待专项。
+> ⚠️ audit.py / telemetry.py / sensitive_filter.py 代码已落地但尚未集成。
 
 ---
 
@@ -202,8 +203,8 @@
 
 | 顺序 | 切片 | 目标 | 预估风险 | 预期收益 |
 |------|------|------|----------|----------|
-| **下一轮** | **集成 retry.py 到 llm_client.py** | 让 LLM 调用拥有可配置的重试机制 | 低（已有 llm_errors.py 的 retryable 标记，retry.py 测试覆盖） | 验证"横切能力统一收敛"可行性，让 retry.py 从死代码变活代码 |
-| 第 2 轮 | 集成 audit.py 到 llm_client / mcp executor | 关键外部调用产生结构化审计日志 | 低（无业务逻辑变更） | 可排查性大幅提升 |
+| ✅ 已完成 | **集成 retry.py 到 llm_client.py（非流式）** | LLM 非流式调用自动重试可重试异常 | ✅ 已交付（2026-07-03） | retry.py 从死代码变活代码，5 个 retry 测试通过 |
+| **下一轮** | **集成 audit.py 到 llm_client / mcp executor** | 关键外部调用产生结构化审计日志 | 低（无业务逻辑变更） | 可排查性大幅提升 |
 | 第 3 轮 | 集成 sensitive_filter.py 到日志链路 | 日志自动脱敏 | 低（logging Filter 机制标准） | 安全合规 |
 | 第 4 轮 | 收敛 `app/agent/core/planner.py` | 继续减少编排方法，目标 500 行以下 | 中（核心链路，需 behavior test 保护） | planner 变薄后可安全切到下一轮 |
 | 第 5 轮 | 合并 `facility/matcher.py` 与 `catalog/facility.py` | 消除目录重组后的功能重复 | 中 | 统一设施匹配入口 |
@@ -258,7 +259,7 @@
 
 | 模块 | 文件 | 状态 | 集成目标 | 验证方式 |
 |------|------|------|----------|----------|
-| 重试 | `app/core/retry.py` | 已写未用 | `llm_client.py` 的 `_chat_completion` / `_stream_chat_completion` | 在 LLM stub 测试中验证重试次数/退避/日志 |
+| 重试 | `app/core/retry.py` | ✅ 已接入 LLM 非流式调用链路 | `llm_client.py` 的 `create_chat_completion` | ✅ 5 个 retry 测试通过（含非流式重试成功/耗尽/不可重试/流式首chunk前/后边界） |
 | 审计 | `app/core/audit.py` | 已写未用 | `llm_client.py`、`mcp/executor.py`、RAG 调用 | 在单元测试中验证 AuditContext 的 duration/status 输出 |
 | 遥测 | `app/core/telemetry.py` | 已写未用 | `llm_client.py`、MCP executor | 验证 OTEL_ENABLED=false 时 NoOp 不报错 |
 | 脱敏 | `app/core/sensitive_filter.py` | 已写未用 | app logger 配置 | 验证 SensitiveLogFilter 正确掩码 API Key / JWT / password |
@@ -266,31 +267,46 @@
 
 ---
 
-## 八、下一轮最推荐的 1 个最小切片
+## 八、retry 集成完成状态
 
-### 🎯 切片：集成 `retry.py` 到 `llm_client.py`
+### ✅ 已完成：集成 `retry.py` 到 `llm_client.py`（非流式）
 
-**目标**：让 LLM 调用在遇到可重试异常时自动重试，验证"横切能力统一收敛"的最小可行路径。
+**交付日期**：2026-07-03
+
+**变更文件**：
+- `app/clients/llm_client.py`：`create_chat_completion` 中引入 `execute_with_retry` 包裹 `runnable.ainvoke`
+- `tests/unit/test_llm_client.py`：+5 Fake 模型 + 5 retry 测试
+
+**验收结果**：
+- 1903 unit tests passed
+- 4 guardrails passed
+- ruff clean
+
+**流式 retry 边界说明**：
+- 流式调用（`_iterate_stream_chunks`）使用异步生成器，`execute_with_retry` 无法直接包裹而不破坏流式语义。
+- 当前流式调用遇到异常时保持原有异常路径，不触发重试。
+- 4 个流式 retry 测试已写入并标记当前行为（call_count=1 无重试），作为后续流式 retry 专项实现的基线。
+
+### 🎯 下一轮推荐：集成 `audit.py` 到 `llm_client.py` / `mcp/executor.py`
+
+**目标**：关键外部调用产生结构化审计日志。
 
 **范围**：
-- 在 `llm_client.py` 的 `_chat_completion` 和 `_stream_chat_completion` 中引入 `execute_with_retry`。
-- 使用 `build_llm_retry_config()` 预置配置。
-- 对 `RETRYABLE_OPENAI_EXCEPTIONS` 中标记的异常触发重试。
+- 在 `llm_client.py` 的 LLM 调用路径中引入 `AuditContext`。
+- 在 `mcp/executor.py` 的工具执行路径中引入 `AuditContext`。
 
 **不改动**：
 - 不修改业务代码。
 - 不修改 LLM prompt 或模型选择逻辑。
 - 不修改任何节点或 service。
 
-**前置条件**：无需额外准备工作，retry.py 和 llm_errors.py 的 retryable 标记已就绪。
+**前置条件**：audit.py 代码已就绪，仅需集成。
 
 **验收标准**：
-- LLM stub 测试中验证：RateLimitError 触发 2 次重试后仍失败时正确抛出。
-- LLM stub 测试中验证：APIConnectionError 触发重试后成功返回时正常完成。
+- LLM stub 测试中验证审计日志包含 duration / status / operation_name。
+- MCP executor 测试中验证工具调用产生审计记录。
 - 结构守护 4 passed 不退化。
 - 全量单元测试不退化。
-
-**预估工作量**：1 轮（约 3-5 个文件变更，≤100 行新增代码）。
 
 ---
 

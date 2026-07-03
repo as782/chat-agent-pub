@@ -2042,21 +2042,40 @@ Phase 2 行为保护网已完整建立，Phase 3 facade 化拆分可安全推进
 - 已新增但尚需集成验证的横切能力（5 个）。
 - 下一轮最推荐的 1 个最小切片：**集成 retry.py 到 llm_client.py**。
 
+### 2026-07-03：retry 集成切片（✅ 完成）
+
+**commit**：`refactor(llm): 集成重试策略`
+
+**目标**：将 `app/core/retry.py` 接入 LLM 非流式调用链路。
+
+**变更文件**：
+- `app/clients/llm_client.py`：`create_chat_completion` 中用 `execute_with_retry` 包裹 `runnable.ainvoke`，日志增加 `retry_attempts`。
+- `tests/unit/test_llm_client.py`：+5 Fake 模型（`_RetryableOnceModel`、`_RetryableAlwaysModel`、`_NonRetryableModel`、`_StreamRetryableBeforeFirstChunkModel`、`_StreamErrorAfterFirstChunkModel`）+ 5 retry 测试。
+
+**设计决策**：
+- 非流式调用接入 retry，每次重试创建新 HTTP 请求。
+- 流式调用暂不接入 retry（异步生成器结构需大改）。
+- 不可重试异常（BadRequestError 等）穿透 `execute_with_retry`，由原有异常映射处理。
+
+**流式 retry 边界**：
+- `_iterate_stream_chunks` 使用 `async for` 生成器，`execute_with_retry` 无法包裹。
+- 当前流式异常保持原路径，不触发重试。
+- 2 个流式边界测试已写入作为后续专项基线。
+
+**验收**：
+- `tests/unit/test_structure_guardrails.py`：4 passed
+- `tests/unit/`：1903 passed
+- `ruff check`：clean
+
 ### 下一轮推荐
 
-**切片**：集成 `app/core/retry.py` 到 `llm_client.py` 的 LLM 调用链路。
+**切片**：集成 `app/core/audit.py` 到 `llm_client.py` / `mcp/executor.py`。
 
 **理由**：
-- retry.py 和 llm_errors.py 的 retryable 标记已就绪。
-- 只影响 LLM 调用路径，不涉及业务逻辑。
-- 可验证"横切能力统一收敛"的最小可行路径。
+- audit.py 代码已就绪，仅需集成。
+- 可排查性大幅提升。
 - 风险：低。
-
-### 验证结果
-
-- `uv run pytest tests/unit/test_structure_guardrails.py -q`：待执行。
-- `uv run ruff check docs/architecture/refactor_roadmap.md .codex-goal/progress.md`：markdown 文件不适合 ruff，说明即可。
 
 ### 等待用户确认
 
-本轮只读复盘和 roadmap 落盘完成，等待用户确认下一轮方向。
+retry 集成切片完成，等待用户确认下一轮方向。

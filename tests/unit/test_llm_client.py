@@ -950,3 +950,194 @@ def test_resolve_base_url_falls_back_to_settings_when_none(
     result = llm_client._resolve_base_url(None)
 
     assert result == "https://settings.example.com/v1"
+
+
+# ---------------------------------------------------------------------------
+# Retry 集成测试 — 非流式
+# ---------------------------------------------------------------------------
+
+
+class _RetryableOnceModel(FakeChatModel):
+    """第一次调用抛出可重试异常，第二次调用成功。"""
+
+    call_count = 0
+
+    async def ainvoke(self, _: object) -> AIMessage:
+        self.__class__.call_count += 1
+        if self.__class__.call_count == 1:
+            request = httpx.Request("POST", "https://example.com/v1/chat/completions")
+            raise APIConnectionError(request=request, message="connection refused")
+        return AIMessage(content="retry success")
+
+
+class _RetryableAlwaysModel(FakeChatModel):
+    """每次调用都抛出可重试异常。"""
+
+    call_count = 0
+
+    async def ainvoke(self, _: object) -> AIMessage:
+        self.__class__.call_count += 1
+        request = httpx.Request("POST", "https://example.com/v1/chat/completions")
+        raise APIConnectionError(request=request, message="connection refused")
+
+
+class _NonRetryableModel(FakeChatModel):
+    """抛出不可重试异常（BadRequestError）。"""
+
+    call_count = 0
+
+    async def ainvoke(self, _: object) -> AIMessage:
+        self.__class__.call_count += 1
+        request = httpx.Request("POST", "https://example.com/v1/chat/completions")
+        response = httpx.Response(status_code=400, request=request)
+        raise BadRequestError(
+            "bad request",
+            response=response,
+            body={"error": {"message": "invalid parameter", "code": "invalid_request"}},
+        )
+
+
+class _StreamRetryableBeforeFirstChunkModel(FakeChatModel):
+    """流式调用首 chunk 前抛出可重试异常（当前无 retry，应直接失败）。"""
+
+    call_count = 0
+
+    async def astream(self, _: object) -> AsyncIterator[AIMessageChunk]:
+        self.__class__.call_count += 1
+        request = httpx.Request("POST", "https://example.com/v1/chat/completions")
+        raise APIConnectionError(request=request, message="connection refused")
+        yield  # 让函数成为生成器
+
+
+class _StreamErrorAfterFirstChunkModel(FakeChatModel):
+    """流式调用在 yield 首个 chunk 后抛出异常（当前无 retry，应直接失败）。"""
+
+    call_count = 0
+
+    async def astream(self, _: object) -> AsyncIterator[AIMessageChunk]:
+        self.__class__.call_count += 1
+        yield AIMessageChunk(
+            content="first chunk",
+            response_metadata={"model_name": "unit-test-model"},
+        )
+        request = httpx.Request("POST", "https://example.com/v1/chat/completions")
+        raise APIConnectionError(request=request, message="mid-stream disconnect")
+
+
+@pytest.mark.asyncio
+async def test_retry_succeeds_after_retryable_error(monkeypatch: MonkeyPatch) -> None:
+    """非流式调用遇到可重试异常后自动重试并成功。"""
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "unit-test-model")
+    monkeypatch.setattr("app.clients.llm_client.init_chat_model", _RetryableOnceModel)
+    _RetryableOnceModel.call_count = 0
+
+    llm_client = LlmClient()
+    result = await llm_client.create_chat_completion(
+        messages=[LlmInputMessage(role="user", content="hello")],
+    )
+
+    assert result.content == "retry success"
+    assert _RetryableOnceModel.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_retry_exhausted_preserves_exception_semantics(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    """可重试异常超过最大次数后，异常映射语义保持不变。"""
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "unit-test-model")
+    monkeypatch.setattr("app.clients.llm_client.init_chat_model", _RetryableAlwaysModel)
+    _RetryableAlwaysModel.call_count = 0
+
+    llm_client = LlmClient()
+
+    with pytest.raises(UpstreamServiceException) as exception_info:
+        await llm_client.create_chat_completion(
+            messages=[LlmInputMessage(role="user", content="hello")],
+        )
+
+    assert exception_info.value.error_code == "llm_unavailable"
+    assert exception_info.value.status_code == 503
+    # 默认 max_attempts=3，应调用恰好 3 次
+    assert _RetryableAlwaysModel.call_count == 3
+
+
+@pytest.mark.asyncio
+async def test_non_retryable_error_does_not_retry(monkeypatch: MonkeyPatch) -> None:
+    """不可重试异常不应触发重试，调用次数为 1。"""
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "unit-test-model")
+    monkeypatch.setattr("app.clients.llm_client.init_chat_model", _NonRetryableModel)
+    _NonRetryableModel.call_count = 0
+
+    llm_client = LlmClient()
+
+    with pytest.raises(UpstreamServiceException) as exception_info:
+        await llm_client.create_chat_completion(
+            messages=[LlmInputMessage(role="user", content="hello")],
+        )
+
+    assert exception_info.value.error_code == "llm_bad_request"
+    assert exception_info.value.status_code == 400
+    assert _NonRetryableModel.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_stream_does_not_retry_before_first_chunk(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    """流式调用首 chunk 前失败，当前无 retry（需后续专项实现）。"""
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "unit-test-model")
+    monkeypatch.setattr(
+        "app.clients.llm_client.init_chat_model",
+        _StreamRetryableBeforeFirstChunkModel,
+    )
+    _StreamRetryableBeforeFirstChunkModel.call_count = 0
+
+    llm_client = LlmClient()
+
+    with pytest.raises(UpstreamServiceException) as exception_info:
+        async for _ in llm_client.stream_chat_completion(
+            messages=[LlmInputMessage(role="user", content="hello")],
+        ):
+            pass
+
+    assert exception_info.value.error_code == "llm_unavailable"
+    # 当前流式无重试，调用次数为 1
+    assert _StreamRetryableBeforeFirstChunkModel.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_stream_does_not_retry_after_first_chunk(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    """流式调用 yield chunk 后失败，不应重试（避免重复输出）。"""
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "unit-test-model")
+    monkeypatch.setattr(
+        "app.clients.llm_client.init_chat_model",
+        _StreamErrorAfterFirstChunkModel,
+    )
+    _StreamErrorAfterFirstChunkModel.call_count = 0
+
+    llm_client = LlmClient()
+    chunks = []
+
+    with pytest.raises(UpstreamServiceException) as exception_info:
+        async for chunk in llm_client.stream_chat_completion(
+            messages=[LlmInputMessage(role="user", content="hello")],
+        ):
+            chunks.append(chunk)
+
+    assert len(chunks) == 1
+    assert chunks[0].content == "first chunk"
+    assert exception_info.value.error_code == "llm_unavailable"
+    assert _StreamErrorAfterFirstChunkModel.call_count == 1
