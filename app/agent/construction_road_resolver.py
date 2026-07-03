@@ -9,6 +9,7 @@ from app.agent.state import AgentState, ExecutorResult, ResolvedArguments, get_e
 from app.tools.registry import ToolRegistry
 
 _ROAD_CODE_PATTERN = re.compile(r"^[GS]\d{1,4}$", re.IGNORECASE)
+_EMBEDDED_ROAD_CODE_PATTERN = re.compile(r"[GS]\d{1,4}", re.IGNORECASE)
 
 
 class ConstructionRoadResolver:
@@ -28,15 +29,30 @@ class ConstructionRoadResolver:
         """优先使用结构化编码，必要时通过路况接口解析道路名称。"""
 
         candidates = self._collect_candidates(state, step_id, arguments)
-        road_codes = [value.upper() for value in candidates if _ROAD_CODE_PATTERN.fullmatch(value)]
+        road_codes = self._extract_road_codes(candidates)
         unresolved_names = [
-            value for value in candidates if not _ROAD_CODE_PATTERN.fullmatch(value)
+            value
+            for value in candidates
+            if not _ROAD_CODE_PATTERN.fullmatch(value)
+            and _EMBEDDED_ROAD_CODE_PATTERN.search(value) is None
         ]
         for road_name in unresolved_names:
             road_codes.extend(await self._query_road_codes(road_name))
             if len(set(road_codes)) >= limit:
                 break
         return list(dict.fromkeys(road_codes))[:limit]
+
+    @staticmethod
+    def _extract_road_codes(candidates: list[str]) -> list[str]:
+        """从候选值中提取道路编码，兼容整句里夹带的小写高速编号。"""
+
+        road_codes: list[str] = []
+        for value in candidates:
+            for match in _EMBEDDED_ROAD_CODE_PATTERN.findall(value):
+                road_code = match.upper()
+                if road_code not in road_codes:
+                    road_codes.append(road_code)
+        return road_codes
 
     @staticmethod
     def _collect_candidates(
@@ -51,7 +67,7 @@ class ConstructionRoadResolver:
                 values.extend(field_value)
         values.extend(
             arguments.arguments.get(field_name)
-            for field_name in ("road_code", "road_name", "road")
+            for field_name in ("road_code", "road_name", "road", "target", "query")
         )
         current_step = get_execution_step(state, step_id=step_id)
         step_results = state.get("step_results", {})

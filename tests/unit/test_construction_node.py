@@ -175,6 +175,42 @@ async def test_construction_node_resolves_road_name_before_plan_query() -> None:
 
 
 @pytest.mark.asyncio
+async def test_construction_node_extracts_lowercase_embedded_road_code_without_event_lookup() -> None:
+    """小写道路编号夹在整句里时，也应直接查询施工计划接口。"""
+
+    registry = _ConstructionToolRegistry()
+    node = ConstructionNode(tool_registry=registry)
+    await node.run(
+        {
+            "current_step_id": "construction_1",
+            "execution_plan": ExecutionPlan(
+                primary_category="traffic_status",
+                execution_mode="single_step",
+                recommended_route="construction",
+                steps=[ExecutionStep("construction_1", "construction", "查询施工计划")],
+            ),
+            "step_arguments": {
+                "construction_1": ResolvedArguments(
+                    category="traffic_status",
+                    arguments={
+                        "target": "g60大前天有哪些施工计划",
+                        "query": "g60大前天有哪些施工计划",
+                        "time_range": resolve_construction_time_range("大前天"),
+                    },
+                )
+            },
+        }
+    )
+
+    assert registry.calls == [
+        {
+            "tool_name": "live_construction_plan_query",
+            "arguments": {"road_gb_code": "G60"},
+        }
+    ]
+
+
+@pytest.mark.asyncio
 async def test_construction_node_supports_envelope_payload_and_dirty_direction() -> None:
     """标准响应包和误带道路编号的方向参数都不应导致命中为空。"""
 
