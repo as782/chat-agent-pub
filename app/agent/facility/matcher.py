@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import time
 
-from app.agent.catalog.facility import (
+from app.agent.facility.index import _RecordPool, collect_candidate_ids
+from app.core.logger import get_logger
+from app.domain.facility import (
     MatchResult,
     RecordType,
     ServiceAreaRecord,
@@ -15,8 +17,6 @@ from app.agent.catalog.facility import (
     _normalize_text,
     _unique_strings,
 )
-from app.agent.facility.index import _RecordPool, collect_candidate_ids
-from app.core.logger import get_logger
 
 LOGGER = get_logger(__name__)
 

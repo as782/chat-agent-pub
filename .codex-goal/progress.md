@@ -2185,7 +2185,44 @@ audit 集成切片完成，等待用户确认下一轮方向。
 | 4 | planner.py 收敛 | ✅ |
 | 5 | tool_node.py 拆分 | ✅ |
 | 6 | facility 匹配统一 | ✅ |
-| 7 | domain/ 真实模块 | ❌ |
+| 7 | domain/ 真实模块 | ✅ |
+| 8-10 | guardrails/tests/ruff | ✅ |
+| 11 | 文档一致性 | ⚠️ |
+
+---
+
+## domain/ 承载真实领域模块（阻塞项 #7）✅
+
+**变更文件**：
+- `app/domain/facility.py`：12→368 行，容纳 3 个 dataclass + 9 个工具函数 + 3 个正则常量，成为设施领域的规范定义源
+- `app/agent/catalog/facility.py`：609→276 行（-55%），仅保留 FacilityCatalog 目录服务和收费站查询逻辑
+- `app/domain/__init__.py`：从 3 个 stub 重导出扩展为 13 个规范符号的导出
+- `app/agent/facility/matcher.py`：导入源从 catalog 改为 domain
+- `app/agent/facility/index.py`：导入源从 catalog 改为 domain
+- `tests/unit/test_facility_catalog.py`：适配导入路径
+- `tests/unit/test_structure_guardrails.py`：catalog budget 630→310，新增 domain/facility 400
+
+**设计决策**：
+- 将 ServiceAreaRecord、TollStationRecord、MatchResult 三个 dataclass 从 catalog 层下沉到 domain 层作为规范定义
+- 文本归一化工具函数（_normalize_text 等）与 dataclass 一同迁移，保持领域模型的完整性
+- catalog/facility.py 转为轻量目录服务，通过 import 从 domain 获取类型定义
+- 消除 facility/matcher.py → catalog/facility.py → domain/facility.py 的双向依赖，现在所有匹配逻辑从 domain 获取类型
+
+**验收**：
+- `tests/unit/test_structure_guardrails.py`：4 passed
+- `tests/unit/`：1920 passed
+- `ruff check`：clean
+
+**当前阻塞项进度**：
+| # | 阻塞项 | 状态 |
+|---|--------|------|
+| 1 | retry.py | ✅ |
+| 2 | audit.py | ✅ |
+| 3 | sensitive_filter.py | ✅ |
+| 4 | planner.py 收敛 | ✅ |
+| 5 | tool_node.py 拆分 | ✅ |
+| 6 | facility 匹配统一 | ✅ |
+| 7 | domain/ 真实模块 | ✅ |
 | 8-10 | guardrails/tests/ruff | ✅ |
 | 11 | 文档一致性 | ⚠️ |
 

@@ -12,10 +12,30 @@
 - 领域服务定义抽象接口；实现放在 infrastructure 或 application 层。
 """
 
-from app.domain.facility import MatchResult, ServiceAreaRecord, TollStationRecord
+from app.domain.facility import (  # noqa: F401
+    MatchResult,
+    RecordType,
+    ServiceAreaRecord,
+    TollStationRecord,
+    _build_search_terms,
+    _normalize_road_code,
+    _normalize_text,
+    _road_name_aliases,
+    _road_name_core,
+    _strip_parentheses,
+    _unique_strings,
+)
 
 __all__ = [
     "MatchResult",
+    "RecordType",
     "ServiceAreaRecord",
     "TollStationRecord",
+    "_build_search_terms",
+    "_normalize_road_code",
+    "_normalize_text",
+    "_road_name_aliases",
+    "_road_name_core",
+    "_strip_parentheses",
+    "_unique_strings",
 ]

@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from app.agent.catalog.facility import (
     FacilityCatalog,
+    _is_generic_toll_query,
+)
+from app.domain.facility import (
     MatchResult,
     ServiceAreaRecord,
     TollStationRecord,
     _build_search_terms,
     _infer_station_kind,
-    _is_generic_toll_query,
     _normalize_text,
     _road_name_core,
     _strip_toll_suffix,

@@ -209,7 +209,7 @@
 | ✅ 已完成 | **planner.py 关键词常量提取** | 815→505 行收敛 | ✅ 已交付（2026-07-03） | 提取到 planner_keyword_config.py，budget 850→520 |
 | ✅ 已完成 | **tool_node.py 流式校验拆分** | 532→473 行，职责分离 | ✅ 已交付（2026-07-03） | 提取到 tool_result_validation.py，budget 560→500 |
 | ✅ 已完成 | **facility 匹配/索引统一** | 680→609 行，死代码清理 | ✅ 已交付（2026-07-03） | 移除 7 个薄代理包装，budget 700→630 |
-| 第 6 轮 | 下沉 traffic 领域逻辑到 `domain/traffic/` | 让 domain/ 从 stub 变真实 | 中（涉及 traffic_node 等运行时代码） | 分层清晰 |
+| ✅ 已完成 | **domain/ 承载真实领域模块** | stub→368 行，设施领域规范定义 | ✅ 已交付（2026-07-03） | 下沉 dataclass+工具函数，catalog 仅保留 276 行目录服务 |
 
 ---
 
@@ -367,7 +367,7 @@
 | 4 | planner.py 阶段性收敛，目标 ≤500 行 | ✅ 已完成（815→505 行） | 提取关键词常量到 `planning/planner_keyword_config.py`，budget 850→520 | 核心编排逻辑再无可安全提取部分 |
 | 5 | tool_node.py 完成一个清晰边界拆分 | ✅ 已完成（532→473 行） | 提取 `validate_completion_result` 至 `tool_result_validation.py`，budget 560→500 | 流式结果校验职责独立 |
 | 6 | facility 匹配/索引职责统一 | ✅ 已完成（680→609 行） | 合并 `catalog/facility.py` 与 `facility/matcher.py` | 消除目录重组后的功能重复 |
-| 7 | domain/ 至少承载一个真实领域模块 | ❌ 仍是 stub | 至少一个领域（如 traffic/facility/route）的纯业务规则下沉到 `domain/` | 从 stub 变真实 |
+| 7 | domain/ 至少承载一个真实领域模块 | ✅ 已完成（stub→368 行） | 至少一个领域（如 traffic/facility/route）的纯业务规则下沉到 `domain/` | 从 stub 变真实 |
 | 8 | structure guardrails 全绿 | ✅ 4 passed | 保持 4 passed，不退化 | 每轮收紧 budget |
 | 9 | tests/unit/ 全绿 | ✅ 1903 passed | 保持全绿，不退化 | 每次修改后验证 |
 | 10 | ruff clean | ✅ clean | 涉及文件 ruff check 零告警 | 每次修改后验证 |
