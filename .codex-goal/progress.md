@@ -2079,3 +2079,50 @@ Phase 2 行为保护网已完整建立，Phase 3 facade 化拆分可安全推进
 ### 等待用户确认
 
 retry 集成切片完成，等待用户确认下一轮方向。
+
+### 2026-07-03：roadmap 增补完成标准章节（仅文档）
+
+**范围**：仅文档变更，不修改业务代码。
+
+**变更**：
+- `docs/architecture/refactor_roadmap.md`：新增第十一章"当前 refactor 主线完成标准"。
+  - 11 项完成阻塞项（✅ 4 项已完成，❌ 6 项未完成，⚠️ 1 项待确认）。
+  - 9 项不阻塞收口的后续专项。
+  - 6 步收口流程。
+- 保留 roadmap 原有全部内容，不重写已完成阶段，不删除长期方向。
+
+**不修改**：业务代码、.env、测试。
+
+**验证**：无需测试（纯文档变更）。
+
+### 等待用户确认
+
+roadmap 完成标准章节已增补，等待用户确认是否提交或继续下一轮。
+
+### 2026-07-03：audit 集成切片（✅ 完成）
+
+**commit**：`refactor(llm): 集成审计日志`
+
+**目标**：将 `app/core/audit.py` 接入 LLM 非流式调用链路。
+
+**变更文件**：
+- `app/clients/llm_client.py`：`create_chat_completion` 中用 `AuditContext` 包裹 LLM 调用，成功时写入 `set_result_info`。
+- `tests/unit/test_llm_client.py`：+3 audit 测试（成功审计、失败审计、result_info 字段验证）。
+- `tests/unit/test_structure_guardrails.py`：llm_client budget 700→710。
+
+**设计决策**：
+- `AuditContext` 作为最外层 async context manager，包裹 `execute_with_retry`。
+- `__aexit__` 自动捕获异常并记录 error 状态，不抑制异常传播。
+- 审计记录的异常类型是转换后的 `UpstreamServiceException`（因为 `_convert_openai_exception` 先于 `__aexit__` 执行）。
+
+**流式 audit 边界**：
+- 流式调用暂不接入 audit（与 retry 同理，异步生成器结构限制）。
+
+**验收**：
+- `tests/unit/test_structure_guardrails.py`：4 passed
+- `tests/unit/`：1906 passed
+- `ruff check`：clean
+
+### 等待用户确认
+
+audit 集成切片完成，等待用户确认下一轮方向。

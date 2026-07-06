@@ -346,3 +346,58 @@
 | 测试保护网 | 140+ 窄测试 + 4 golden test | 每个热点模块 ≥3 行为基线，核心链路 golden |
 | 结构守护 | 16 个文件在 budget 内 | 每轮收紧 budget，最终所有模块 ≤500 行 |
 | 目录治理 | agent/ 根目录 36 文件 → 9 子目录 | 全部通过 facade 兼容，无隐式跨子目录依赖 |
+
+---
+
+## 十一、当前 refactor 主线完成标准
+
+> 本章区分"本轮 refactor 收口阻塞项"和"后续专项优化"，
+> 确保 refactor 分支有明确的合入条件，避免无限期重构。
+
+### 本轮 refactor 完成阻塞项
+
+以下项目 **必须全部完成** 才能认为本轮 refactor 达到收口标准：
+
+| 序号 | 阻塞项 | 当前状态 | 目标 | 备注 |
+|------|--------|----------|------|------|
+| 1 | retry.py 接入 LLM 调用链路 | ✅ 已完成（非流式） | `execute_with_retry` 包裹 `runnable.ainvoke`，5 个 retry 测试通过 | 流式 retry 属后续专项 |
+| 2 | audit.py 至少接入一个真实外部调用链路 | ✅ 已完成（llm_client 非流式） | 在 `llm_client.py` 中引入 `AuditContext`，3 个 audit 测试通过 | 流式调用暂不接入 audit |
+| 3 | sensitive_filter.py 接入日志链路 | ❌ 未集成 | 注册 `SensitiveLogFilter` 到 app logger | 日志自动脱敏 |
+| 4 | planner.py 阶段性收敛，目标 ≤500 行 | ❌ 814 行 | 当前 814 → ≤500 行纯 facade；如做不到，登记明确例外 | 核心编排逻辑需继续提取 |
+| 5 | tool_node.py 完成一个清晰边界拆分 | ❌ 531 行（逼近 560 budget） | 不再逼近 budget，完成一次明确职责拆分 | 工具循环/单轮处理含较多编排逻辑 |
+| 6 | facility 匹配/索引职责统一 | ❌ 679 行 + 333 行分散 | 合并 `catalog/facility.py` 与 `facility/matcher.py` | 消除目录重组后的功能重复 |
+| 7 | domain/ 至少承载一个真实领域模块 | ❌ 仍是 stub | 至少一个领域（如 traffic/facility/route）的纯业务规则下沉到 `domain/` | 从 stub 变真实 |
+| 8 | structure guardrails 全绿 | ✅ 4 passed | 保持 4 passed，不退化 | 每轮收紧 budget |
+| 9 | tests/unit/ 全绿 | ✅ 1903 passed | 保持全绿，不退化 | 每次修改后验证 |
+| 10 | ruff clean | ✅ clean | 涉及文件 ruff check 零告警 | 每次修改后验证 |
+| 11 | progress.md / structure_baseline.md / refactor_roadmap.md 与代码事实一致 | ⚠️ 待终局复盘时确认 | 三文档反映最新状态 | structure_baseline.md 需更新热点文件行数 |
+
+### 不阻塞本轮 refactor 的后续专项
+
+以下项目 **不阻塞** 本轮 refactor 收口，可在 `refactor` 分支合入后再进行：
+
+| 序号 | 后续专项 | 原因 |
+|------|----------|------|
+| 1 | 完整鉴权和多租户权限体系 | 纯业务功能，与结构治理无关 |
+| 2 | 完整 OpenTelemetry 生产观测闭环 | telemetry.py 已定义接口，生产接入属运维/基础设施配置 |
+| 3 | 完整 RAG 质量评测系统 | 评测体系独立于结构治理 |
+| 4 | 完整性能优化和缓存体系 | 性能工作应在结构清晰之后进行 |
+| 5 | 完整数据库迁移体系（如 Alembic） | 独立于结构治理 |
+| 6 | 大规模重写 Planner / Traffic / Route / Service / Report 业务规则 | 行为变更与结构治理应分离 |
+| 7 | 大规模改动 SSE 或 OpenAI compatible streaming 协议 | 协议变更风险高，应独立专项 |
+| 8 | 流式 LLM 调用的 retry 支持 | 需要重构异步生成器结构，当前设计约束明确 |
+| 9 | telemetry.py 接入生产链路 | 基础设施对接，非结构治理 |
+
+### 收口流程
+
+当所有阻塞项完成后，按以下流程收口：
+
+1. **只读终局复盘**：全面检查所有已完成阶段，确认无遗漏。
+2. **生成 refactor 完成报告**：记录每项阻塞项的实际完成状态和残余风险。
+3. **验证**：
+   - `uv run pytest tests/unit/ -q` 全绿。
+   - `uv run pytest tests/unit/test_structure_guardrails.py -q` 全绿。
+   - `uv run ruff check` 涉及文件零告警。
+4. **确认 .env 未 staged**。
+5. **确认文档一致性**：`progress.md`、`structure_baseline.md`、`refactor_roadmap.md` 与代码事实一致。
+6. **停止继续重构**，等待用户决定是否 push / PR / merge。

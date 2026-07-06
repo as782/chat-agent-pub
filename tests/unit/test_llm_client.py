@@ -1141,3 +1141,89 @@ async def test_stream_does_not_retry_after_first_chunk(
     assert chunks[0].content == "first chunk"
     assert exception_info.value.error_code == "llm_unavailable"
     assert _StreamErrorAfterFirstChunkModel.call_count == 1
+
+
+# ---------------------------------------------------------------------------
+# Audit 集成测试 — 非流式
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_audit_log_produced_on_success(
+    monkeypatch: MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """成功 LLM 调用应产生审计日志，包含 service/operation/duration/status。"""
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "unit-test-model")
+    monkeypatch.setattr("app.clients.llm_client.init_chat_model", FakeChatModel)
+    caplog.set_level(logging.INFO, logger="app.core.audit")
+
+    llm_client = LlmClient()
+    await llm_client.create_chat_completion(
+        messages=[LlmInputMessage(role="user", content="hello")],
+    )
+
+    audit_records = [r for r in caplog.records if r.name == "app.core.audit"]
+    assert len(audit_records) == 1
+    record = audit_records[0]
+    assert record.audit_service == "llm"
+    assert record.audit_operation == "chat_completion"
+    assert record.audit_status == "success"
+    assert float(record.audit_duration_ms) >= 0
+
+
+@pytest.mark.asyncio
+async def test_audit_log_produced_on_error(
+    monkeypatch: MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """LLM 调用失败时审计日志应记录 error 状态和异常类型。"""
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "unit-test-model")
+    monkeypatch.setattr("app.clients.llm_client.init_chat_model", _NonRetryableModel)
+    _NonRetryableModel.call_count = 0
+    caplog.set_level(logging.WARNING, logger="app.core.audit")
+
+    llm_client = LlmClient()
+
+    with pytest.raises(UpstreamServiceException):
+        await llm_client.create_chat_completion(
+            messages=[LlmInputMessage(role="user", content="hello")],
+        )
+
+    audit_records = [r for r in caplog.records if r.name == "app.core.audit"]
+    assert len(audit_records) == 1
+    record = audit_records[0]
+    assert record.audit_service == "llm"
+    assert record.audit_operation == "chat_completion"
+    assert record.audit_status == "error"
+    assert record.audit_error_type == "UpstreamServiceException"
+
+
+@pytest.mark.asyncio
+async def test_audit_result_info_includes_model_and_retry(
+    monkeypatch: MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """审计日志应包含 set_result_info 写入的 model/retry_attempts/tool_call_count。"""
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "unit-test-model")
+    monkeypatch.setattr("app.clients.llm_client.init_chat_model", FakeChatModel)
+    caplog.set_level(logging.INFO, logger="app.core.audit")
+
+    llm_client = LlmClient()
+    await llm_client.create_chat_completion(
+        messages=[LlmInputMessage(role="user", content="hello")],
+        model_name="test-audit-model",
+    )
+
+    audit_records = [r for r in caplog.records if r.name == "app.core.audit"]
+    assert len(audit_records) == 1
+    record = audit_records[0]
+    assert record.audit_model == "test-audit-model"
+    assert record.audit_retry_attempts == 1
+    assert record.audit_tool_call_count == 0

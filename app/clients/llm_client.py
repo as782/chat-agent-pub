@@ -37,6 +37,7 @@ from openai import (
 )
 
 from app.agent.prompts import BASE_SINGLE_TURN_SYSTEM_PROMPT
+from app.core.audit import AuditContext
 from app.core.config import MONITOR_NETWORK_OPENAI_PROXY_PATH, get_settings
 from app.core.exceptions import AppException, ConfigurationException, UpstreamServiceException
 from app.core.logger import get_logger
@@ -559,45 +560,52 @@ class LlmClient:
         async def _invoke_llm() -> Any:
             return await runnable.ainvoke(llm_messages)
 
-        try:
-            completion_result, retry_state = await execute_with_retry(
-                _invoke_llm,
-                config=retry_config,
-                operation_name="llm_chat_completion",
-                extra_context={
-                    "model": model_name or self._settings.resolved_openai_model,
-                    "base_url": resolved_base_url or "default",
-                },
-            )
-        except AppException:
-            raise
-        except (
-            APIConnectionError,
-            APITimeoutError,
-            AuthenticationError,
-            BadRequestError,
-            InternalServerError,
-            NotFoundError,
-            PermissionDeniedError,
-            RateLimitError,
-            UnprocessableEntityError,
-        ) as exception:
-            LOGGER.warning(
-                (
-                    "LLM 璇锋眰澶辫触锛歮ode=non_stream model=%s duration_ms=%.2f "
-                    "base_url=%s connect_timeout_seconds=%.2f error_type=%s"
-                ),
-                model_name or self._settings.resolved_openai_model,
-                (perf_counter() - request_start_time) * 1000,
-                resolved_base_url or "default",
-                resolved_timeout_seconds,
-                type(exception).__name__,
-            )
-            raise self._convert_openai_exception(exception) from exception
+        async with AuditContext(service="llm", operation="chat_completion") as audit_ctx:
+            try:
+                completion_result, retry_state = await execute_with_retry(
+                    _invoke_llm,
+                    config=retry_config,
+                    operation_name="llm_chat_completion",
+                    extra_context={
+                        "model": model_name or self._settings.resolved_openai_model,
+                        "base_url": resolved_base_url or "default",
+                    },
+                )
+                audit_ctx.set_result_info(
+                    model=model_name or self._settings.resolved_openai_model,
+                    retry_attempts=retry_state.total_attempts,
+                    tool_call_count=len(completion_result.tool_calls),
+                )
+            except AppException:
+                raise
+            except (
+                APIConnectionError,
+                APITimeoutError,
+                AuthenticationError,
+                BadRequestError,
+                InternalServerError,
+                NotFoundError,
+                PermissionDeniedError,
+                RateLimitError,
+                UnprocessableEntityError,
+            ) as exception:
+                LOGGER.warning(
+                    (
+                        "LLM 璇锋眰澶辫触锛歮ode=non_stream model=%s duration_ms=%.2f "
+                        "base_url=%s connect_timeout_seconds=%.2f error_type=%s"
+                    ),
+                    model_name or self._settings.resolved_openai_model,
+                    (perf_counter() - request_start_time) * 1000,
+                    resolved_base_url or "default",
+                    resolved_timeout_seconds,
+                    type(exception).__name__,
+                )
+                raise self._convert_openai_exception(exception) from exception
 
         LOGGER.info(
             (
                 "LLM 请求完成：mode=non_stream model=%s duration_ms=%.2f "
+
                 "tool_call_count=%d retry_attempts=%d base_url=%s connect_timeout_seconds=%.2f"
             ),
             model_name or self._settings.resolved_openai_model,
