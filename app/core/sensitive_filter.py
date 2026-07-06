@@ -125,9 +125,10 @@ def mask_extra_fields(extra: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
     for key in list(extra.keys()):
-        key_lower = key.lower().replace("_", "")
-        if key_lower in sensitive_keys or any(
-            sensitive in key_lower for sensitive in sensitive_keys
+        key_normalized = key.lower().replace("_", "")
+        if any(
+            sensitive.replace("_", "") in key_normalized
+            for sensitive in sensitive_keys
         ):
             extra[key] = "***MASKED***"
 

@@ -2126,3 +2126,31 @@ roadmap 完成标准章节已增补，等待用户确认是否提交或继续下
 ### 等待用户确认
 
 audit 集成切片完成，等待用户确认下一轮方向。
+
+---
+
+## sensitive_filter 集成（阻塞项 #3）✅
+
+**变更文件**：
+- `app/core/logger.py`：+5 行，在 `configure_logging()` 中注册 `SensitiveLogFilter` 到根 logger
+- `app/core/sensitive_filter.py`：修复 `mask_extra_fields` 下划线归一化匹配逻辑
+- `tests/unit/test_sensitive_filter.py`：+14 测试（3 类 × 14 用例）
+
+**设计决策**：
+- `SensitiveLogFilter` 注册在根 logger，覆盖所有日志输出（包括控制台和文件）
+- filter 不丢弃日志记录（始终返回 True），只做内容脱敏
+- 修复 `mask_extra_fields` 中 `access_token` 等含下划线字段的匹配 bug：对 sensitive_keys 也做 `replace("_", "")` 归一化
+
+**验收**：
+- `tests/unit/test_structure_guardrails.py`：4 passed
+- `tests/unit/test_sensitive_filter.py`：14 passed
+- `ruff check`：clean
+
+**当前阻塞项进度**：
+| # | 阻塞项 | 状态 |
+|---|--------|------|
+| 1 | retry.py | ✅ |
+| 2 | audit.py | ✅ |
+| 3 | sensitive_filter.py | ✅ |
+| 4-7 | planner/tool_node/facility/domain | ❌ |
+| 8-10 | guardrails/tests/ruff | ✅ |

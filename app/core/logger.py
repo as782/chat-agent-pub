@@ -11,6 +11,8 @@ from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from app.core.sensitive_filter import SensitiveLogFilter
+
 DEFAULT_LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
 MCP_SSE_VERBOSE_MESSAGE_PREFIX = "Received server message:"
 MCP_SSE_TRUNCATED_MESSAGE_SUFFIX = " ...<truncated>"
@@ -165,6 +167,9 @@ def configure_logging(settings: Settings) -> None:
         logging.getLogger(logger_name).setLevel(logger_level)
 
     _configure_uvicorn_loggers()
+
+    # 注册敏感信息脱敏过滤器，防止密钥/token/隐私数据泄露到日志中。
+    root_logger.addFilter(SensitiveLogFilter())
 
     sse_logger = logging.getLogger("mcp.client.sse")
     sse_logger.filters = [
