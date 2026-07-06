@@ -362,19 +362,6 @@ def _build_term_index(records: list[ServiceAreaRecord | TollStationRecord]) -> d
     return build_term_index(records)
 
 
-def _collect_candidate_ids(query_norm: str, pool: _RecordPool) -> set[int]:
-    """Collect candidate IDs (delegated to facility.index)."""
-    from app.agent.facility.index import collect_candidate_ids
-
-    return collect_candidate_ids(query_norm, pool)
-
-
-def _score_keyword_hits(query_norm: str, terms: tuple[str, ...], *, base_score: int) -> tuple[int, tuple[str, ...]]:  # noqa: E501
-    """Score keyword hits (delegated to facility.matcher)."""
-    from app.agent.facility.matcher import score_keyword_hits
-
-    return score_keyword_hits(query_norm, terms, base_score=base_score)
-
 
 def _strip_toll_suffix(value: str) -> str:
     text = _strip_parentheses(value).strip()
@@ -483,7 +470,9 @@ class FacilityCatalog:
         return output_path
 
     def match_service_area(self, query: str, *, limit: int = 5) -> list[MatchResult]:
-        return self._match_records(
+        from app.agent.facility.matcher import match_records
+
+        return match_records(
             query=query,
             pool=self._service_pool,
             record_type="service_area",
@@ -491,7 +480,9 @@ class FacilityCatalog:
         )
 
     def match_toll_station(self, query: str, *, limit: int = 5) -> list[MatchResult]:
-        return self._match_records(
+        from app.agent.facility.matcher import match_records
+
+        return match_records(
             query=query,
             pool=self._toll_pool,
             record_type="toll_station",
@@ -499,11 +490,13 @@ class FacilityCatalog:
         )
 
     def best_service_keyword(self, query: str, *, source: str | None = None) -> str | None:
+        from app.agent.facility.matcher import is_strong_service_match, log_facility_lookup
+
         started_at = time.perf_counter()
         query_norm = _normalize_text(query)
         matches = self.match_service_area(query, limit=5)
         if not matches:
-            self._log_lookup(
+            log_facility_lookup(
                 lookup_type="service",
                 source=source,
                 query=query,
@@ -513,8 +506,8 @@ class FacilityCatalog:
             return None
 
         top_match = matches[0]
-        accepted = self._is_strong_service_match(query_norm, top_match)
-        self._log_lookup(
+        accepted = is_strong_service_match(query_norm, top_match)
+        log_facility_lookup(
             lookup_type="service",
             source=source,
             query=query,
@@ -531,10 +524,12 @@ class FacilityCatalog:
         return None
 
     def best_toll_station(self, query: str, *, source: str | None = None) -> TollStationRecord | None:  # noqa: E501
+        from app.agent.facility.matcher import log_facility_lookup
+
         started_at = time.perf_counter()
         query_norm = _normalize_text(query)
         if _is_generic_toll_query(query_norm):
-            self._log_lookup(
+            log_facility_lookup(
                 lookup_type="toll",
                 source=source,
                 query=query,
@@ -545,7 +540,7 @@ class FacilityCatalog:
             return None
         matches = self.match_toll_station(query, limit=3)
         if not matches:
-            self._log_lookup(
+            log_facility_lookup(
                 lookup_type="toll",
                 source=source,
                 query=query,
@@ -554,7 +549,7 @@ class FacilityCatalog:
             )
             return None
         record = matches[0].record
-        self._log_lookup(
+        log_facility_lookup(
             lookup_type="toll",
             source=source,
             query=query,
@@ -564,9 +559,11 @@ class FacilityCatalog:
         return record if isinstance(record, TollStationRecord) else None
 
     def resolve_service_query_terms(self, query: str, *, limit: int = 3) -> list[str]:
+        from app.agent.facility.matcher import is_strong_service_match
+
         query_norm = _normalize_text(query)
         matches = self.match_service_area(query, limit=limit)
-        strong_matches = [match for match in matches if self._is_strong_service_match(query_norm, match)]  # noqa: E501
+        strong_matches = [match for match in matches if is_strong_service_match(query_norm, match)]  # noqa: E501
         if not strong_matches:
             return []
         preferred_terms: list[str] = []
@@ -575,66 +572,6 @@ class FacilityCatalog:
             if isinstance(record, ServiceAreaRecord):
                 preferred_terms.extend(record.preferred_query_terms)
         return list(_unique_strings(preferred_terms))
-
-    @staticmethod
-    def _log_lookup(
-        *,
-        lookup_type: str,
-        source: str | None,
-        query: str,
-        matches: list[MatchResult],
-        started_at: float,
-        accepted: bool | None = None,
-    ) -> None:
-        """Log facility lookup (delegated to facility.matcher)."""
-        from app.agent.facility.matcher import log_facility_lookup
-
-        log_facility_lookup(
-            lookup_type=lookup_type,
-            source=source,
-            query=query,
-            matches=matches,
-            started_at=started_at,
-            accepted=accepted,
-        )
-
-    @staticmethod
-    def _is_strong_service_match(query_norm: str, match: MatchResult) -> bool:
-        """Check strong service match (delegated to facility.matcher)."""
-        from app.agent.facility.matcher import is_strong_service_match
-
-        return is_strong_service_match(query_norm, match)
-
-    def _match_records(
-        self,
-        *,
-        query: str,
-        pool: _RecordPool,
-        record_type: RecordType,
-        limit: int,
-    ) -> list[MatchResult]:
-        """Match facility records (delegated to facility.matcher)."""
-        from app.agent.facility.matcher import match_records
-
-        return match_records(
-            query=query,
-            pool=pool,
-            record_type=record_type,
-            limit=limit,
-        )
-
-    def _score_record(
-        self,
-        record: ServiceAreaRecord | TollStationRecord,
-        query_norm: str,
-        *,
-        record_type: RecordType,
-    ) -> tuple[int, int, tuple[str, ...]]:
-        """Score a record (delegated to facility.matcher)."""
-        from app.agent.facility.matcher import score_record
-
-        return score_record(record, query_norm, record_type=record_type)
-
 
 def _is_generic_toll_query(query_norm: str) -> bool:
     if not query_norm:
@@ -663,13 +600,6 @@ def _is_generic_toll_query(query_norm: str) -> bool:
         return True
 
     return False
-
-
-def _reason_specificity(reason: str) -> int:
-    """Extract specificity from reason (delegated to facility.matcher)."""
-    from app.agent.facility.matcher import reason_specificity
-
-    return reason_specificity(reason)
 
 
 @lru_cache(maxsize=1)

@@ -2184,26 +2184,28 @@ audit 集成切片完成，等待用户确认下一轮方向。
 | 3 | sensitive_filter.py | ✅ |
 | 4 | planner.py 收敛 | ✅ |
 | 5 | tool_node.py 拆分 | ✅ |
-| 6-7 | facility/domain | ❌ |
+| 6 | facility 匹配统一 | ✅ |
+| 7 | domain/ 真实模块 | ❌ |
 | 8-10 | guardrails/tests/ruff | ✅ |
 | 11 | 文档一致性 | ⚠️ |
 
 ---
 
-## tool_node.py 边界拆分（阻塞项 #5）✅
+## facility 匹配/索引职责统一（阻塞项 #6）✅
 
 **变更文件**：
-- `app/agent/nodes/tool_result_validation.py`：+95 行新文件，`validate_completion_result` 静态校验函数
-- `app/agent/nodes/tool_node.py`：532→473 行（-11%），移除 57 行静态方法
-- `tests/unit/test_structure_guardrails.py`：budget 560→500
+- `app/agent/catalog/facility.py`：680→609 行（-10%），移除死代码和 7 个薄代理包装
+- `app/agent/facility/matcher.py`：334→333 行（ruff import 排序）
+- `tests/unit/test_structure_guardrails.py`：budget 700→630
 
 **设计决策**：
-- 提取 `_ensure_valid_completion_result` 静态方法为独立函数 `validate_completion_result`
-- 该函数无 `self` 依赖、无副作用、仅一处内部调用，是最安全的提取边界
-- 职责边界：流式结果校验 vs 工具循环编排
+- 移除 4 个无引用的死代码代理函数（`_score_keyword_hits`、`_collect_candidate_ids`、`_reason_specificity`、`_score_record`）
+- 内联 3 个薄代理方法（`_match_records` → 直接调 `match_records`，`_log_lookup` → `log_facility_lookup`，`_is_strong_service_match` → `is_strong_service_match`）
+- 消除双向依赖的间接层，`FacilityCatalog` 方法直接在调用点导入 `facility/matcher.py` 函数
 
 **验收**：
 - `tests/unit/test_structure_guardrails.py`：4 passed
+- `tests/unit/test_facility_catalog.py`：34 passed
 - `tests/unit/`：1920 passed
 - `ruff check`：clean
 
@@ -2215,6 +2217,7 @@ audit 集成切片完成，等待用户确认下一轮方向。
 | 3 | sensitive_filter.py | ✅ |
 | 4 | planner.py 收敛 | ✅ |
 | 5 | tool_node.py 拆分 | ✅ |
-| 6-7 | facility/domain | ❌ |
+| 6 | facility 匹配统一 | ✅ |
+| 7 | domain/ 真实模块 | ❌ |
 | 8-10 | guardrails/tests/ruff | ✅ |
 | 11 | 文档一致性 | ⚠️ |
