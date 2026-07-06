@@ -29,7 +29,7 @@ HOTSPOT_FILE_LINE_BUDGETS = {
     "app/agent/network_report_renderer.py": 778,
     "app/services/chat_service.py": 220,
     "app/mcp/manager.py": 470,
-    "app/agent/nodes/tool_node.py": 560,
+    "app/agent/nodes/tool_node.py": 500,
     "app/agent/nodes/report_node.py": 150,
     "app/agent/context_builder.py": 530,
     "app/agent/nodes/service_node.py": 240,

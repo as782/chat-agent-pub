@@ -17,6 +17,7 @@ from app.agent.answering.message_utils import (
     truncate_tool_output_for_context,
 )
 from app.agent.nodes.answer_node import AnswerNode
+from app.agent.nodes.tool_result_validation import validate_completion_result
 from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
 from app.agent.state import (
     AgentState,
@@ -256,7 +257,7 @@ class ToolNode:
                     if reasoning:
                         accumulated_reasoning += reasoning
 
-        completion_result = self._ensure_valid_completion_result(
+        completion_result = validate_completion_result(
             completion_result=completion_result,
             received_any_chunk=received_any_chunk,
             accumulated_content=accumulated_content,
@@ -357,65 +358,6 @@ class ToolNode:
             completion_result=completion_result,
             executed_tool_calls=executed_tool_calls,
         )
-
-    @staticmethod
-    def _ensure_valid_completion_result(
-        *,
-        completion_result: AIMessageChunk | None,
-        received_any_chunk: bool,
-        accumulated_content: str,
-        accumulated_reasoning: str,
-        has_reasoning_field: bool,
-        tool_round: int,
-    ) -> AIMessageChunk:
-        """校验流式补全结果，统一处理空响应和纯 reasoning 场景。"""
-
-        has_content_or_reasoning = bool(
-            accumulated_content or accumulated_reasoning or has_reasoning_field
-        )
-        if completion_result is None:
-            if received_any_chunk:
-                LOGGER.warning(
-                    "tool_node 工具循环 %d：大模型返回了 chunks 但无法构建 completion_result。"
-                    "这可能是因为启用了 thinking 模式且模型只返回了思考内容。",
-                    tool_round + 1,
-                )
-                raise AppException(
-                    f"工具循环 {tool_round + 1}：大模型返回了响应但无法处理（可能是纯思考内容）。",
-                    error_code="invalid_llm_response",
-                )
-
-            raise AppException(
-                f"工具循环 {tool_round + 1}：大模型未返回任何响应内容。",
-                error_code="invalid_llm_response",
-            )
-
-        if has_content_or_reasoning:
-            return completion_result
-
-        if (
-            hasattr(completion_result, "additional_kwargs")
-            and completion_result.additional_kwargs
-            and completion_result.additional_kwargs.get("reasoning_content")
-        ):
-            return completion_result
-
-        invalid_completion_message = (
-            f"tool_node 工具循环 {tool_round + 1}：大模型返回的响应不包含有效内容（"
-            "content 或 reasoning_content 都为空，且没有 reasoning_content 字段）。"
-        )
-        LOGGER.warning(
-            "%s 累积内容: content='%s', reasoning='%s', has_reasoning_field=%s",
-            invalid_completion_message,
-            accumulated_content[:100],
-            accumulated_reasoning[:100],
-            has_reasoning_field,
-        )
-        raise AppException(
-            invalid_completion_message,
-            error_code="invalid_llm_response",
-        )
-
 
     async def _execute_requested_tools(
         self,

@@ -2183,6 +2183,38 @@ audit 集成切片完成，等待用户确认下一轮方向。
 | 2 | audit.py | ✅ |
 | 3 | sensitive_filter.py | ✅ |
 | 4 | planner.py 收敛 | ✅ |
-| 5-7 | tool_node/facility/domain | ❌ |
+| 5 | tool_node.py 拆分 | ✅ |
+| 6-7 | facility/domain | ❌ |
+| 8-10 | guardrails/tests/ruff | ✅ |
+| 11 | 文档一致性 | ⚠️ |
+
+---
+
+## tool_node.py 边界拆分（阻塞项 #5）✅
+
+**变更文件**：
+- `app/agent/nodes/tool_result_validation.py`：+95 行新文件，`validate_completion_result` 静态校验函数
+- `app/agent/nodes/tool_node.py`：532→473 行（-11%），移除 57 行静态方法
+- `tests/unit/test_structure_guardrails.py`：budget 560→500
+
+**设计决策**：
+- 提取 `_ensure_valid_completion_result` 静态方法为独立函数 `validate_completion_result`
+- 该函数无 `self` 依赖、无副作用、仅一处内部调用，是最安全的提取边界
+- 职责边界：流式结果校验 vs 工具循环编排
+
+**验收**：
+- `tests/unit/test_structure_guardrails.py`：4 passed
+- `tests/unit/`：1920 passed
+- `ruff check`：clean
+
+**当前阻塞项进度**：
+| # | 阻塞项 | 状态 |
+|---|--------|------|
+| 1 | retry.py | ✅ |
+| 2 | audit.py | ✅ |
+| 3 | sensitive_filter.py | ✅ |
+| 4 | planner.py 收敛 | ✅ |
+| 5 | tool_node.py 拆分 | ✅ |
+| 6-7 | facility/domain | ❌ |
 | 8-10 | guardrails/tests/ruff | ✅ |
 | 11 | 文档一致性 | ⚠️ |
