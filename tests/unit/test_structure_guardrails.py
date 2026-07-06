@@ -17,7 +17,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 OVERSIZED_MODULE_LIMIT = 500
 
 HOTSPOT_FILE_LINE_BUDGETS = {
-    "app/agent/core/planner.py": 850,
+    "app/agent/core/planner.py": 520,
+    "app/agent/planning/planner_keyword_config.py": 400,
     "app/agent/nodes/traffic_node.py": 240,
     "app/agent/nodes/answer_node.py": 550,
     "app/clients/llm_client.py": 710,

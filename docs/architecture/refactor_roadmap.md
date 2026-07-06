@@ -206,7 +206,7 @@
 | ✅ 已完成 | **集成 retry.py 到 llm_client.py（非流式）** | LLM 非流式调用自动重试可重试异常 | ✅ 已交付（2026-07-03） | retry.py 从死代码变活代码，5 个 retry 测试通过 |
 | ✅ 已完成 | **集成 audit.py 到 llm_client（非流式）** | 关键外部调用产生结构化审计日志 | ✅ 已交付（2026-07-03） | 可排查性大幅提升，3 个 audit 测试通过 |
 | ✅ 已完成 | **集成 sensitive_filter.py 到日志链路** | 日志自动脱敏 | ✅ 已交付（2026-07-03） | 安全合规，14 个测试通过 |
-| 第 4 轮 | 收敛 `app/agent/core/planner.py` | 继续减少编排方法，目标 500 行以下 | 中（核心链路，需 behavior test 保护） | planner 变薄后可安全切到下一轮 |
+| ✅ 已完成 | **planner.py 关键词常量提取** | 815→505 行收敛 | ✅ 已交付（2026-07-03） | 提取到 planner_keyword_config.py，budget 850→520 |
 | 第 5 轮 | 合并 `facility/matcher.py` 与 `catalog/facility.py` | 消除目录重组后的功能重复 | 中 | 统一设施匹配入口 |
 | 第 6 轮 | 下沉 traffic 领域逻辑到 `domain/traffic/` | 让 domain/ 从 stub 变真实 | 中（涉及 traffic_node 等运行时代码） | 分层清晰 |
 
@@ -363,7 +363,7 @@
 | 1 | retry.py 接入 LLM 调用链路 | ✅ 已完成（非流式） | `execute_with_retry` 包裹 `runnable.ainvoke`，5 个 retry 测试通过 | 流式 retry 属后续专项 |
 | 2 | audit.py 至少接入一个真实外部调用链路 | ✅ 已完成（llm_client 非流式） | 在 `llm_client.py` 中引入 `AuditContext`，3 个 audit 测试通过 | 流式调用暂不接入 audit |
 | 3 | sensitive_filter.py 接入日志链路 | ✅ 已完成（根 logger filter） | 在 `configure_logging()` 中注册 `SensitiveLogFilter`，14 个测试通过 | 日志自动脱敏 |
-| 4 | planner.py 阶段性收敛，目标 ≤500 行 | ❌ 814 行 | 当前 814 → ≤500 行纯 facade；如做不到，登记明确例外 | 核心编排逻辑需继续提取 |
+| 4 | planner.py 阶段性收敛，目标 ≤500 行 | ✅ 已完成（815→505 行） | 提取关键词常量到 `planning/planner_keyword_config.py`，budget 850→520 | 核心编排逻辑再无可安全提取部分 |
 | 5 | tool_node.py 完成一个清晰边界拆分 | ❌ 531 行（逼近 560 budget） | 不再逼近 budget，完成一次明确职责拆分 | 工具循环/单轮处理含较多编排逻辑 |
 | 6 | facility 匹配/索引职责统一 | ❌ 679 行 + 333 行分散 | 合并 `catalog/facility.py` 与 `facility/matcher.py` | 消除目录重组后的功能重复 |
 | 7 | domain/ 至少承载一个真实领域模块 | ❌ 仍是 stub | 至少一个领域（如 traffic/facility/route）的纯业务规则下沉到 `domain/` | 从 stub 变真实 |

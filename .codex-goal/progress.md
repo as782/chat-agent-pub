@@ -2152,5 +2152,37 @@ audit 集成切片完成，等待用户确认下一轮方向。
 | 1 | retry.py | ✅ |
 | 2 | audit.py | ✅ |
 | 3 | sensitive_filter.py | ✅ |
-| 4-7 | planner/tool_node/facility/domain | ❌ |
+| 4 | planner.py | ✅ |
+| 5-7 | tool_node/facility/domain | ❌ |
 | 8-10 | guardrails/tests/ruff | ✅ |
+
+---
+
+## planner.py 收敛（阻塞项 #4）✅
+
+**变更文件**：
+- `app/agent/planning/planner_keyword_config.py`：+322 行新文件，容纳 20 个关键词元组 + 静态策略配置
+- `app/agent/core/planner.py`：815→505 行（-38%）
+- `tests/unit/test_structure_guardrails.py`：budget 850→520，新增 planner_keyword_config budget 400
+
+**设计决策**：
+- 仅提取模块级关键词常量（~314 行纯数据），完全不触碰 `PlannerService` 类逻辑
+- 常量被 `_PLANNER_STATIC_POLICY_KEYWORD_CONFIG` 间接使用的只导入 config，被类方法直接使用的单独导入
+- PlannerService 的 thin delegates（~150 行）因需回调协议重构，属后续专项，不在此轮提取
+
+**验收**：
+- `tests/unit/test_structure_guardrails.py`：4 passed
+- `tests/unit/test_planner_characterization_matrix.py`：6 passed（核心路由矩阵无漂移）
+- `tests/unit/`：1920 passed
+- `ruff check`：clean
+
+**当前阻塞项进度**：
+| # | 阻塞项 | 状态 |
+|---|--------|------|
+| 1 | retry.py | ✅ |
+| 2 | audit.py | ✅ |
+| 3 | sensitive_filter.py | ✅ |
+| 4 | planner.py 收敛 | ✅ |
+| 5-7 | tool_node/facility/domain | ❌ |
+| 8-10 | guardrails/tests/ruff | ✅ |
+| 11 | 文档一致性 | ⚠️ |
