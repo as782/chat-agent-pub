@@ -217,12 +217,13 @@ FastAPI API
 
 当前位置：
 
-- 尚未形成独立 `app/domain/` 目录。
-- 领域逻辑分散在 `app/agent/*` 和 `app/agent/nodes/*`。
+- `app/domain/` 已建立，当前承载 facility 领域（368 行）。
+- 包含 ServiceAreaRecord、TollStationRecord、MatchResult dataclass 及文本归一化工具函数。
+- traffic、route、report 领域逻辑仍分散在 `app/agent/*` 和 `app/agent/nodes/*`。
 
 优先治理方向：
 
-- 先从 traffic、route、facility、report 四个领域切出 service / renderer / models。
+- 继续将 traffic、route、report 领域规则下沉到 domain 层。
 - 领域层不依赖 FastAPI、LangGraph、API schemas。
 
 ### Infrastructure 层

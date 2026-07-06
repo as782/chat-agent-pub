@@ -1,6 +1,6 @@
 # 结构治理长期路线图
 
-> 最后更新：2026-07-03 | 基于只读复盘 | 分支 `refactor` | commit `90fc5a7`
+> 最后更新：2026-07-03 | 终局复盘 | 分支 `refactor` | commit `e6dec2e`
 >
 > 本文档记录 Qoder 接手后已完成的结构治理阶段、当前未完成热点、后续推荐顺序和治理规则。
 > 每次完成一轮切片后应更新本文档。
@@ -124,15 +124,17 @@
 
 ---
 
-### Phase 4：domain/ 领域层目录（✅ 完成）
+### Phase 4：domain/ 领域层目录 → 承载真实领域模块（✅ 完成）
 
 | 交付物 | 行数 | 说明 |
 |--------|------|------|
-| `app/domain/__init__.py` | 21 | DDD 分层文档 + 类型 re-export |
-| `app/domain/facility.py` | 11 | 重导出 MatchResult、ServiceAreaRecord、TollStationRecord |
+| `app/domain/facility.py` | 368 | 设施领域规范定义源：3 个 dataclass + 9 个工具函数 + 3 个正则常量 |
+| `app/domain/__init__.py` | 41 | DDD 分层文档 + 13 个规范符号 re-export |
 | `app/domain/chat.py` | 7 | 重导出 AgentState |
 
-> ⚠️ 当前仅建立目录结构和类型重导出，尚未下沉真正的领域逻辑。
+> ✅ domain/ 已从 stub（39 行/3 文件）升级为承载真实领域逻辑（416 行/3 文件）。
+> 设施领域的 ServiceAreaRecord、TollStationRecord、MatchResult 及其归一化工具函数已全部下沉为 domain 规范定义。
+> catalog/facility.py 转为轻量目录服务（276 行），通过 import 从 domain 获取类型。
 
 ---
 
@@ -155,7 +157,7 @@
 | 交付物 | 行数 | 说明 |
 |--------|------|------|
 | `app/core/telemetry.py` | 187 | OpenTelemetry 可选集成 + NoOp 降级 |
-| `app/core/sensitive_filter.py` | 168 | 日志脱敏 + SensitiveLogFilter |
+| `app/core/sensitive_filter.py` | 169 | 日志脱敏 + SensitiveLogFilter |
 | `benchmarks/` | 244 | BenchmarkTimer + 3 设施匹配基准 |
 
 > ✅ sensitive_filter.py 已完成日志链路集成（2026-07-03）。telemetry 尚未集成。
@@ -175,19 +177,34 @@
 
 ---
 
-## 三、当前仍未完成的热点模块
+## 三、阻塞项完成总览（7/7）
 
-按治理紧迫度排序：
+所有 7 个业务阻塞项已在 2026-07-03 全部完成：
 
-| 优先级 | 模块 | 当前行数 | budget | 剩余问题 |
-|--------|------|----------|--------|----------|
-| 🔴 高 | `app/agent/core/planner.py` | 814 | 850 | 仍含 `_parse_llm_plan` / `_call_llm_planner` 等核心编排方法，需继续收敛为 facade |
-| 🔴 高 | Phase 5/6 横切能力集成 | — | — | retry / audit / telemetry / sensitive_filter 代码已写但无人使用 |
-| 🟡 中 | `app/agent/catalog/facility.py` | 679 | 700 | 匹配/索引逻辑分散在 catalog/facility.py 和 facility/matcher.py，需统一 |
-| 🟡 中 | `app/agent/nodes/tool_node.py` | 531 | 560 | 工具循环/单轮处理仍含较多编排逻辑 |
-| 🟡 中 | `domain/` 目录 | 39 (3 files) | — | 仍是 stub，无真正的领域逻辑 |
-| 🟢 低 | `app/clients/llm_client.py` | 680 | 700 | 接近 budget 上限，尚有 provider 选择、fallback 逻辑可拆 |
-| 🟢 低 | `app/agent/planning/` | 30 文件 | — | 部分文件偏小（如 clarification_policy.py 36 行、planner_payload_policy.py 31 行），需评估是否需合并 |
+| # | 阻塞项 | 完成状态 | 最终行数 | 说明 |
+|---|--------|----------|----------|------|
+| 1 | retry.py 集成 | ✅ | llm_client 703 | 非流式 LLM 调用自动重试 |
+| 2 | audit.py 集成 | ✅ | llm_client 703 | LLM 调用结构化审计日志 |
+| 3 | sensitive_filter 集成 | ✅ | logger.py 186 | 根 logger 注册脱敏 filter |
+| 4 | planner.py 收敛 | ✅ | 505（-38%） | 关键词常量提取，budget 520 |
+| 5 | tool_node.py 拆分 | ✅ | 473（-11%） | 流式校验独立，budget 500 |
+| 6 | facility 匹配统一 | ✅ | 276（-55%） | 死代码+薄代理清理，budget 310 |
+| 7 | domain/ 真实模块 | ✅ | 368 | 设施领域规范定义下沉 |
+
+**剩余后续专项**（不阻塞本轮收口）：流式 retry、telemetry 集成、PlannerService thin delegates 回调协议重构、traffic/route/report 领域下沉。
+
+### 当前仍在 budget 内的热点文件
+
+| 模块 | 行数 | budget | 状态 |
+|------|------|--------|------|
+| `app/agent/core/planner.py` | 505 | 520 | ✅ |
+| `app/agent/planning/planner_keyword_config.py` | 328 | 400 | ✅ |
+| `app/agent/catalog/facility.py` | 276 | 310 | ✅ |
+| `app/domain/facility.py` | 368 | 400 | ✅ |
+| `app/agent/nodes/tool_node.py` | 473 | 500 | ✅ |
+| `app/agent/nodes/tool_result_validation.py` | 94 | — | ✅ |
+| `app/clients/llm_client.py` | 703 | 710 | ✅ |
+| `app/mcp/manager.py` | 443 | 470 | ✅ |
 
 ---
 
@@ -261,9 +278,9 @@
 | 模块 | 文件 | 状态 | 集成目标 | 验证方式 |
 |------|------|------|----------|----------|
 | 重试 | `app/core/retry.py` | ✅ 已接入 LLM 非流式调用链路 | `llm_client.py` 的 `create_chat_completion` | ✅ 5 个 retry 测试通过（含非流式重试成功/耗尽/不可重试/流式首chunk前/后边界） |
-| 审计 | `app/core/audit.py` | 已写未用 | `llm_client.py`、`mcp/executor.py`、RAG 调用 | 在单元测试中验证 AuditContext 的 duration/status 输出 |
+| 审计 | `app/core/audit.py` | ✅ 已接入 LLM 非流式调用链路 | `llm_client.py` 的 `create_chat_completion` | ✅ 3 个 audit 测试通过 |
 | 遥测 | `app/core/telemetry.py` | 已写未用 | `llm_client.py`、MCP executor | 验证 OTEL_ENABLED=false 时 NoOp 不报错 |
-| 脱敏 | `app/core/sensitive_filter.py` | 已写未用 | app logger 配置 | 验证 SensitiveLogFilter 正确掩码 API Key / JWT / password |
+| 脱敏 | `app/core/sensitive_filter.py` | ✅ 已接入日志链路 | app logger 配置 | ✅ 14 个 sensitive_filter 测试通过，自动脱敏 API Key/JWT/password |
 | 超时异常 | `app/core/exceptions.py` (TimeoutException) | 已定义未抛 | HTTP client 层 | 确认超时场景抛出 TimeoutException 而非裸异常 |
 
 ---
@@ -283,31 +300,12 @@
 - 4 guardrails passed
 - ruff clean
 
+> audit.py 集成已在后续切片中完成（commit `ec1a9d5`），不再作为推荐项。
+
 **流式 retry 边界说明**：
 - 流式调用（`_iterate_stream_chunks`）使用异步生成器，`execute_with_retry` 无法直接包裹而不破坏流式语义。
 - 当前流式调用遇到异常时保持原有异常路径，不触发重试。
 - 4 个流式 retry 测试已写入并标记当前行为（call_count=1 无重试），作为后续流式 retry 专项实现的基线。
-
-### 🎯 下一轮推荐：集成 `audit.py` 到 `llm_client.py` / `mcp/executor.py`
-
-**目标**：关键外部调用产生结构化审计日志。
-
-**范围**：
-- 在 `llm_client.py` 的 LLM 调用路径中引入 `AuditContext`。
-- 在 `mcp/executor.py` 的工具执行路径中引入 `AuditContext`。
-
-**不改动**：
-- 不修改业务代码。
-- 不修改 LLM prompt 或模型选择逻辑。
-- 不修改任何节点或 service。
-
-**前置条件**：audit.py 代码已就绪，仅需集成。
-
-**验收标准**：
-- LLM stub 测试中验证审计日志包含 duration / status / operation_name。
-- MCP executor 测试中验证工具调用产生审计记录。
-- 结构守护 4 passed 不退化。
-- 全量单元测试不退化。
 
 ---
 
@@ -322,18 +320,18 @@
 | callbacks | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — |
 | Phase 2 | — | ✅✅ | ✅ | — | ✅✅ | — | — | — | — |
 | Phase 3 | ✅ | ✅ | ✅✅ | ✅✅ | ✅ | ✅✅ | — | — | — |
-| Phase 4 | ✅ | — | — | — | — | — | ⚠️ stub | — | — |
-| Phase 5 | ✅ | ✅ | — | — | — | — | — | ⚠️ 未集成 | — |
-| Phase 6 | ✅ | ✅ | — | — | ✅ | — | — | ⚠️ 未集成 | — |
+| Phase 4 | ✅ | ✅ | ✅✅ | ✅✅ | ✅ | ✅✅ | — | — | — |
+| Phase 5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Phase 6 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Extra | ✅✅ | ✅✅ | ✅✅ | ✅✅ | ✅✅ | ✅✅ | — | — | — |
 
-**关键发现**：
+**关键发现（终局复盘）**：
 
 1. **Phase 3 和 Extra（agent 目录重组）是治理效果最显著的两轮**，大幅降低复杂度且有测试保护。
-2. **Phase 4/5/6 存在"先建目录/先写代码再集成"的趋势**，domain/ 仍是 stub，retry/audit/telemetry 代码存在但未生效。
-3. **callbacks/ 子模块的 Protocol / DTO 规范化** 提升了 planner_callback_factory 的可读性，但部分新模块（如 `_protocols.py`）的调用方接入面可能尚未完整。
-4. **不存在新产生的大文件**（所有新增模块均 ≤400 行），但存在超小文件（`clarification_policy.py` 36 行、`planner_payload_policy.py` 31 行、`execution_policy.py` 15 行），需在后续轮次评估是否需合并。
-5. **所有 16 个热点文件均在 budget 内**，结构守护 4 passed，全量 1898 tests passed。
+2. **Phase 4/5/6 的横切能力集成和领域下沉已全部完成**：domain/ 从 stub 升级为真实领域模块（368 行），retry/audit/sensitive_filter 已全部接入生产链路。
+3. **7/7 业务阻塞项全部交付**，当前仅剩 telemetry 集成和流式 retry/audit 为后续专项。
+4. **所有热点文件均在 budget 内**，结构守护 4 passed，全量 1920 unit tests passed。
+5. **不存在新产生的大文件**（所有新增模块均 ≤400 行），但存在超小文件（`clarification_policy.py` 36 行、`planner_payload_policy.py` 31 行、`execution_policy.py` 15 行），可在后续轮次评估是否需合并。
 
 ---
 
@@ -341,11 +339,11 @@
 
 | 方向 | 当前状态 | 目标 |
 |------|----------|------|
-| Planner 治理 | core/planner.py 814 行，仍有 LLM 编排逻辑 | ≤500 行纯 facade |
-| 领域层充实 | domain/ 3 个 stub 文件 | traffic/route/report/facility 四领域逻辑下沉 |
-| 横切能力生效 | 5 个模块已写未用 | 全部集成到生产链路 |
-| 测试保护网 | 140+ 窄测试 + 4 golden test | 每个热点模块 ≥3 行为基线，核心链路 golden |
-| 结构守护 | 16 个文件在 budget 内 | 每轮收紧 budget，最终所有模块 ≤500 行 |
+| Planner 治理 | core/planner.py 505 行，关键词常量已提取，thin delegates 待回调协议重构 | ≤500 行纯 facade |
+| 领域层充实 | domain/ 已承载 facility 领域（368 行），traffic/route/report 待下沉 | traffic/route/report/facility 四领域逻辑下沉 |
+| 横切能力生效 | retry/audit/sensitive_filter 已集成，telemetry 待集成 | 全部集成到生产链路 |
+| 测试保护网 | 140+ 窄测试 + 1920 unit tests | 每个热点模块 ≥3 行为基线，核心链路 golden |
+| 结构守护 | hotspot budgets 全部收紧，4 passed | 每轮收紧 budget，最终所有模块 ≤500 行 |
 | 目录治理 | agent/ 根目录 36 文件 → 9 子目录 | 全部通过 facade 兼容，无隐式跨子目录依赖 |
 
 ---
@@ -366,12 +364,12 @@
 | 3 | sensitive_filter.py 接入日志链路 | ✅ 已完成（根 logger filter） | 在 `configure_logging()` 中注册 `SensitiveLogFilter`，14 个测试通过 | 日志自动脱敏 |
 | 4 | planner.py 阶段性收敛，目标 ≤500 行 | ✅ 已完成（815→505 行） | 提取关键词常量到 `planning/planner_keyword_config.py`，budget 850→520 | 核心编排逻辑再无可安全提取部分 |
 | 5 | tool_node.py 完成一个清晰边界拆分 | ✅ 已完成（532→473 行） | 提取 `validate_completion_result` 至 `tool_result_validation.py`，budget 560→500 | 流式结果校验职责独立 |
-| 6 | facility 匹配/索引职责统一 | ✅ 已完成（680→609 行） | 合并 `catalog/facility.py` 与 `facility/matcher.py` | 消除目录重组后的功能重复 |
+| 6 | facility 匹配/索引职责统一 | ✅ 已完成（680→276 行） | 消除目录重组后的功能重复，budget 700→310 | 死代码+薄代理清理，catalog 仅保留目录服务 |
 | 7 | domain/ 至少承载一个真实领域模块 | ✅ 已完成（stub→368 行） | 至少一个领域（如 traffic/facility/route）的纯业务规则下沉到 `domain/` | 从 stub 变真实 |
 | 8 | structure guardrails 全绿 | ✅ 4 passed | 保持 4 passed，不退化 | 每轮收紧 budget |
-| 9 | tests/unit/ 全绿 | ✅ 1903 passed | 保持全绿，不退化 | 每次修改后验证 |
+| 9 | tests/unit/ 全绿 | ✅ 1920 passed | 保持全绿，不退化 | 每次修改后验证 |
 | 10 | ruff clean | ✅ clean | 涉及文件 ruff check 零告警 | 每次修改后验证 |
-| 11 | progress.md / structure_baseline.md / refactor_roadmap.md 与代码事实一致 | ⚠️ 待终局复盘时确认 | 三文档反映最新状态 | structure_baseline.md 需更新热点文件行数 |
+| 11 | progress.md / structure_baseline.md / refactor_roadmap.md 与代码事实一致 | ✅ 已完成（2026-07-03 终局复盘） | 三文档反映最新状态 | 阻塞项全部完成后的终局一致性检查 |
 
 ### 不阻塞本轮 refactor 的后续专项
 

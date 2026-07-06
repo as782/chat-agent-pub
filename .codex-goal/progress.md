@@ -2255,6 +2255,37 @@ audit 集成切片完成，等待用户确认下一轮方向。
 | 4 | planner.py 收敛 | ✅ |
 | 5 | tool_node.py 拆分 | ✅ |
 | 6 | facility 匹配统一 | ✅ |
-| 7 | domain/ 真实模块 | ❌ |
+| 7 | domain/ 真实模块 | ✅ |
 | 8-10 | guardrails/tests/ruff | ✅ |
-| 11 | 文档一致性 | ⚠️ |
+| 11 | 文档一致性 | ✅ |
+
+---
+
+## 文档一致性终局复盘（阻塞项 #11）✅
+
+**变更文件**：
+- `docs/architecture/refactor_roadmap.md`：更新 commit 引用、Phase 4/5/6 状态、Section 三（替换为完成总览）、Section 七（集成状态）、Section 八（移除过时推荐）、Section 九（复盘检查清单）、Section 十（长期方向行数）、Section 十一（测试数+阻塞项 #11）
+- `docs/architecture/structure_baseline.md`：更新 Domain 层描述（从"尚未形成独立目录"到"已承载 facility 领域 368 行"）
+- `.codex-goal/progress.md`：修复 facility 段 status table（domain ❌→✅，文档一致性 ⚠️→✅）
+
+**比对检查清单**：
+
+| 检查项 | 状态 |
+|--------|------|
+| roadmap 引用 commit 更新为 HEAD (e6dec2e) | ✅ |
+| Phase 4 domain/ 行数同步（368/41/7 vs 旧 11/21/7） | ✅ |
+| Phase 6 sensitive_filter 行数同步（169 vs 168） | ✅ |
+| Section 三 替换为 7/7 完成总览 | ✅ |
+| Section 七 audit/sensitive_filter 状态从"已写未用"→"已接入" | ✅ |
+| Section 八 移除"下一轮推荐 audit"（已交付） | ✅ |
+| Section 九 Phase 4/5/6 状态 + 关键发现更新 | ✅ |
+| Section 九 测试数 1898→1920 | ✅ |
+| Section 十 热点模块行数更新（814→505 等） | ✅ |
+| Section 十一 测试数 1903→1920，阻塞项 #11 ⚠️→✅ | ✅ |
+| structure_baseline Domain 层更新 | ✅ |
+| progress.md facility 段 status table 修复 | ✅ |
+
+**验收**：
+- `tests/unit/test_structure_guardrails.py`：4 passed
+- `tests/unit/`：1920 passed
+- `ruff check`：clean
