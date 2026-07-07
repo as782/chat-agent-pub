@@ -331,9 +331,7 @@ class ToolNode:
             requested_tool_names=requested_tool_names,
         )
         builtin_tools = (
-            self._tool_registry.get_tools(builtin_tool_names)
-            if builtin_tool_names
-            else []
+            self._tool_registry.get_tools(builtin_tool_names) if builtin_tool_names else []
         )
         mcp_tools = [runtime_tool.to_openai_tool() for runtime_tool in runtime_mcp_tools]
         available_tools = [*builtin_tools, *mcp_tools]

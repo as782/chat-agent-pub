@@ -29,9 +29,7 @@ def test_build_tool_arguments_prefers_route_dependency_outputs() -> None:
                 normalized_result={
                     "origin": "宁波",
                     "destination": "杭州",
-                    "route_summaries": [
-                        {"route_index": 1, "road_names": ["杭甬高速", "沪昆高速"]}
-                    ],
+                    "route_summaries": [{"route_index": 1, "road_names": ["杭甬高速", "沪昆高速"]}],
                 },
             )
         },

@@ -55,10 +55,7 @@ def build_empty_traffic_fallback_message(state: AgentState) -> AIMessage | None:
             "请提供更标准的道路名称、收费站名称或明确的道路编号后再查询。"
         )
     else:
-        content = (
-            "暂未查询到相关路况信息。"
-            "请提供更标准的道路名称、收费站名称、方向或位置后再查询。"
-        )
+        content = "暂未查询到相关路况信息。请提供更标准的道路名称、收费站名称、方向或位置后再查询。"
     return AIMessage(
         content=content,
         response_metadata={"finish_reason": "stop"},

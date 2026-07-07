@@ -101,8 +101,7 @@ class FakeNotFoundModel(FakeChatModel):
             body={
                 "error": {
                     "message": (
-                        "The model `Qwen3-32B` does not exist or you do not have access "
-                        "to it."
+                        "The model `Qwen3-32B` does not exist or you do not have access to it."
                     ),
                     "code": "model_not_found",
                 }

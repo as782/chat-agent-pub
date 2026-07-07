@@ -141,9 +141,7 @@ def test_normalize_message_content_handles_content_list() -> None:
 
 
 def test_remove_none_values_strips_none_from_dict() -> None:
-    result = OpenAICompatService._remove_none_values(
-        {"a": 1, "b": None, "c": {"d": None, "e": 2}}
-    )
+    result = OpenAICompatService._remove_none_values({"a": 1, "b": None, "c": {"d": None, "e": 2}})
 
     assert result == {"a": 1, "c": {"e": 2}}
 

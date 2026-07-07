@@ -213,9 +213,7 @@ class TestShouldApplyRoutePolicyFeeGuardrail:
                 ]
             },
         )
-        state = self._make_state(
-            "从杭州到北京过路费多少", execution_plan=plan()
-        )
+        state = self._make_state("从杭州到北京过路费多少", execution_plan=plan())
         assert (
             should_apply_route_policy_fee_guardrail(
                 state,
@@ -239,9 +237,7 @@ class TestShouldApplyRoutePolicyFeeGuardrail:
                 ]
             },
         )
-        state = self._make_state(
-            "从杭州到北京过路费多少", execution_plan=plan()
-        )
+        state = self._make_state("从杭州到北京过路费多少", execution_plan=plan())
         assert (
             should_apply_route_policy_fee_guardrail(
                 state,

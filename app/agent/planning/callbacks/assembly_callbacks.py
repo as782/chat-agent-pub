@@ -118,11 +118,13 @@ def build_planner_should_rebuild_steps_for_primary_category(
         Callable: 判定闭包，
         签名 (*, steps, primary_category, latest_user_message) -> bool。
     """
-    return lambda *, steps, primary_category, latest_user_message="": should_rebuild_steps_for_primary_category(  # noqa: E501
-        steps=steps,
-        primary_category=primary_category,
-        latest_user_message=latest_user_message,
-        looks_like_od_policy_query=service_cls._looks_like_od_policy_query,
+    return lambda *, steps, primary_category, latest_user_message="": (
+        should_rebuild_steps_for_primary_category(  # noqa: E501
+            steps=steps,
+            primary_category=primary_category,
+            latest_user_message=latest_user_message,
+            looks_like_od_policy_query=service_cls._looks_like_od_policy_query,
+        )
     )
 
 
@@ -155,18 +157,23 @@ def build_planner_llm_plan_assembly_callbacks(
                 latest_user_message=latest_user_message,
             )
         ),
-        build_steps=lambda primary_category, has_requested_tools, general_tool_name, latest_user_message, answer_metadata: dto.build_steps(  # noqa: E501
+        build_steps=lambda primary_category, has_requested_tools, general_tool_name,
+        latest_user_message, answer_metadata: (
+            dto.build_steps(  # noqa: E501
                 primary_category=primary_category,
                 has_requested_tools=has_requested_tools,
                 general_tool_name=general_tool_name,
                 latest_user_message=latest_user_message,
                 answer_metadata=answer_metadata,
+            )
         ),
-        enrich_answer_metadata=lambda metadata, latest_user_message, primary_category: dto.enrich_step_metadata(  # noqa: E501
-            executor="answer",
-            metadata=metadata,
-            latest_user_message=latest_user_message,
-            primary_category=primary_category,
+        enrich_answer_metadata=lambda metadata, latest_user_message, primary_category: (
+            dto.enrich_step_metadata(  # noqa: E501
+                executor="answer",
+                metadata=metadata,
+                latest_user_message=latest_user_message,
+                primary_category=primary_category,
+            )
         ),
         should_ignore_llm_clarification=lambda latest_user_message, primary_category: (
             dto.should_ignore_llm_clarification(
@@ -206,4 +213,3 @@ def build_llm_plan_assembly_callbacks(
         coerce_bool=dto.coerce_bool,
         finalization_callbacks=dto.finalization_callbacks,
     )
-

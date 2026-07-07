@@ -310,7 +310,8 @@ def build_llm_plan_assembly_callbacks(
         list[ExecutionStep],
     ],
     enrich_answer_metadata: Callable[
-        [dict[str, object], str, ProblemCategory], dict[str, object],
+        [dict[str, object], str, ProblemCategory],
+        dict[str, object],
     ],
     should_ignore_llm_clarification: Callable[[str, ProblemCategory], bool],
     coerce_bool: Callable[[object], bool],

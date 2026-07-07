@@ -119,8 +119,9 @@ def test_context_builder_merges_session_history_and_explicit_messages_when_sessi
     ]
 
 
-def test_context_builder_moves_explicit_system_messages_before_history_when_session_exists(
-) -> None:
+def test_context_builder_moves_explicit_system_messages_before_history_when_session_exists() -> (
+    None
+):
     """验证带会话记忆时，显式 system 消息会被提升到所有非 system 消息之前。"""
 
     builder = ContextBuilder()

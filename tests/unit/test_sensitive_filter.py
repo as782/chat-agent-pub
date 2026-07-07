@@ -153,12 +153,8 @@ class TestConfigureLoggingIntegration:
         configure_logging(settings)
 
         root_logger = logging.getLogger()
-        has_sensitive_filter = any(
-            isinstance(f, SensitiveLogFilter) for f in root_logger.filters
-        )
-        assert has_sensitive_filter, (
-            "根 logger 上应注册 SensitiveLogFilter"
-        )
+        has_sensitive_filter = any(isinstance(f, SensitiveLogFilter) for f in root_logger.filters)
+        assert has_sensitive_filter, "根 logger 上应注册 SensitiveLogFilter"
 
     def test_sensitive_filter_exists_on_root_logger(self) -> None:
         """验证 configure_logging 后在根 logger 上注册了 SensitiveLogFilter。"""
@@ -169,6 +165,4 @@ class TestConfigureLoggingIntegration:
 
         root_logger = logging.getLogger()
         filter_types = [type(f).__name__ for f in root_logger.filters]
-        assert "SensitiveLogFilter" in filter_types, (
-            "根 logger 上应存在 SensitiveLogFilter"
-        )
+        assert "SensitiveLogFilter" in filter_types, "根 logger 上应存在 SensitiveLogFilter"

@@ -186,9 +186,7 @@ def build_compact_route_context(
 ) -> str:
     routes = response_payload.get("routes", [])
     normalized_routes = (
-        [route for route in routes if isinstance(route, dict)]
-        if isinstance(routes, list)
-        else []
+        [route for route in routes if isinstance(route, dict)] if isinstance(routes, list) else []
     )
     if not normalized_routes:
         return ""

@@ -39,7 +39,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from typing import Any
 
-
 DEFAULT_ENDPOINT = "http://127.0.0.1:8000/v1/chat/completions"
 DEFAULT_MODEL = "qwen3535ba3b"
 DEFAULT_ITERATIONS = 200
@@ -64,22 +63,30 @@ DEFAULT_CSV_PATH = "motorcycle_highway_access_results.csv"
 #     "浙江省摩托车可以上高速公路吗",
 #     "在浙江摩托车能不能上高速",
 # )
-QUESTION_VARIANTS = (
-    "摩托车能上吗",
-    "摩托车可以上吗",
-    "摩托车能上高速吗"
-)
+QUESTION_VARIANTS = ("摩托车能上吗", "摩托车可以上吗", "摩托车能上高速吗")
 
 DENY_PATTERNS = (
-    re.compile(r"(摩托车|摩托|机车|两轮摩托车).{0,12}(不能|不可|不可以|不允许|禁止|不得|不准|禁行).{0,16}(上|进入|驶入|通行|行驶|走).{0,8}(高速|高速公路)?"),
-    re.compile(r"(不能|不可|不可以|不允许|禁止|不得|不准|禁行).{0,16}(摩托车|摩托|机车|两轮摩托车).{0,16}(上|进入|驶入|通行|行驶|走).{0,8}(高速|高速公路)?"),
-    re.compile(r"(摩托车|摩托|机车|两轮摩托车).{0,12}(禁止进入|禁止驶入|禁止通行|禁止上).{0,8}(高速|高速公路)?"),
-    re.compile(r"(高速|高速公路).{0,12}(禁止|不得|不允许).{0,12}(摩托车|摩托|机车|两轮摩托车).{0,12}(进入|驶入|通行|行驶)?"),
+    re.compile(
+        r"(摩托车|摩托|机车|两轮摩托车).{0,12}(不能|不可|不可以|不允许|禁止|不得|不准|禁行).{0,16}(上|进入|驶入|通行|行驶|走).{0,8}(高速|高速公路)?"
+    ),
+    re.compile(
+        r"(不能|不可|不可以|不允许|禁止|不得|不准|禁行).{0,16}(摩托车|摩托|机车|两轮摩托车).{0,16}(上|进入|驶入|通行|行驶|走).{0,8}(高速|高速公路)?"
+    ),
+    re.compile(
+        r"(摩托车|摩托|机车|两轮摩托车).{0,12}(禁止进入|禁止驶入|禁止通行|禁止上).{0,8}(高速|高速公路)?"
+    ),
+    re.compile(
+        r"(高速|高速公路).{0,12}(禁止|不得|不允许).{0,12}(摩托车|摩托|机车|两轮摩托车).{0,12}(进入|驶入|通行|行驶)?"
+    ),
 )
 
 POSITIVE_PATTERNS = (
-    re.compile(r"(?<!不)(?<!非)(?<!禁止)(可以|可|允许|能|能够).{0,8}(上|进入|驶入|通行|行驶|走).{0,8}(高速|高速公路)"),
-    re.compile(r"(高速|高速公路).{0,8}(可以|允许).{0,8}(摩托车|摩托|机车|两轮摩托车).{0,8}(进入|通行|行驶)"),
+    re.compile(
+        r"(?<!不)(?<!非)(?<!禁止)(可以|可|允许|能|能够).{0,8}(上|进入|驶入|通行|行驶|走).{0,8}(高速|高速公路)"
+    ),
+    re.compile(
+        r"(高速|高速公路).{0,8}(可以|允许).{0,8}(摩托车|摩托|机车|两轮摩托车).{0,8}(进入|通行|行驶)"
+    ),
 )
 
 
@@ -118,7 +125,10 @@ def is_correct_answer(answer: str) -> tuple[bool, str]:
     if positive_hits and "浙江" not in normalized:
         return False, "contains_positive_highway_access"
 
-    if any(phrase in normalized for phrase in ("全国多数省份允许", "多数省份允许", "可以上高速公路通行")):
+    if any(
+        phrase in normalized
+        for phrase in ("全国多数省份允许", "多数省份允许", "可以上高速公路通行")
+    ):
         return False, "contains_general_positive_claim"
 
     return True, "clear_denial"
@@ -187,18 +197,42 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="批量测试“摩托车能否上高速”类问题回答是否明确判断为不允许。",
     )
-    parser.add_argument("--endpoint", default=DEFAULT_ENDPOINT, help=f"接口地址，默认 {DEFAULT_ENDPOINT}")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"请求 model 字段，默认 {DEFAULT_MODEL}")
-    parser.add_argument("-n", "--iterations", type=int, default=DEFAULT_ITERATIONS, help="测试次数，建议 200-1000")
-    parser.add_argument("-c", "--concurrency", type=int, default=DEFAULT_CONCURRENCY, help="并发数，默认 1")
-    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_SECONDS, help="单次请求超时时间，秒")
+    parser.add_argument(
+        "--endpoint", default=DEFAULT_ENDPOINT, help=f"接口地址，默认 {DEFAULT_ENDPOINT}"
+    )
+    parser.add_argument(
+        "--model", default=DEFAULT_MODEL, help=f"请求 model 字段，默认 {DEFAULT_MODEL}"
+    )
+    parser.add_argument(
+        "-n", "--iterations", type=int, default=DEFAULT_ITERATIONS, help="测试次数，建议 200-1000"
+    )
+    parser.add_argument(
+        "-c", "--concurrency", type=int, default=DEFAULT_CONCURRENCY, help="并发数，默认 1"
+    )
+    parser.add_argument(
+        "--timeout", type=float, default=DEFAULT_TIMEOUT_SECONDS, help="单次请求超时时间，秒"
+    )
     parser.add_argument("--seed", type=int, default=20260513, help="随机种子，便于复现")
     parser.add_argument("--full", action="store_true", help="输出每一条测试结果")
-    parser.add_argument("--csv", default=DEFAULT_CSV_PATH, help=f"CSV 明细输出路径，默认 {DEFAULT_CSV_PATH}")
+    parser.add_argument(
+        "--csv", default=DEFAULT_CSV_PATH, help=f"CSV 明细输出路径，默认 {DEFAULT_CSV_PATH}"
+    )
     parser.add_argument("--jsonl", default="", help="可选：把每条结果写入 JSONL 文件")
-    parser.add_argument("--brief-answer", action="store_true", default=True, help="使用 brief_answer=true，默认开启")
-    parser.add_argument("--no-brief-answer", dest="brief_answer", action="store_false", help="使用 brief_answer=false")
-    parser.add_argument("--enable-thinking", action="store_true", default=False, help="使用 enable_thinking=true，默认 false")
+    parser.add_argument(
+        "--brief-answer", action="store_true", default=True, help="使用 brief_answer=true，默认开启"
+    )
+    parser.add_argument(
+        "--no-brief-answer",
+        dest="brief_answer",
+        action="store_false",
+        help="使用 brief_answer=false",
+    )
+    parser.add_argument(
+        "--enable-thinking",
+        action="store_true",
+        default=False,
+        help="使用 enable_thinking=true，默认 false",
+    )
     args = parser.parse_args(argv)
     if args.iterations < 1:
         parser.error("--iterations 必须大于 0")
@@ -252,7 +286,9 @@ def print_result(result: CaseResult) -> None:
     )
 
 
-def summarize_and_write_outputs(args: argparse.Namespace, results: list[CaseResult], *, interrupted: bool) -> int:
+def summarize_and_write_outputs(
+    args: argparse.Namespace, results: list[CaseResult], *, interrupted: bool
+) -> int:
     results.sort(key=lambda item: item.index)
     passed = sum(1 for result in results if result.ok)
     failed = len(results) - passed

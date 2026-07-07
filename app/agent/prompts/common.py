@@ -4,46 +4,33 @@
 这些常量以"稳定、可读、便于调优"为目标，避免在业务代码里散落硬编码提示词。
 """
 
-
 from __future__ import annotations
 
-BASE_SINGLE_TURN_SYSTEM_PROMPT = (
-    "你是当前项目中的基础问答助手，回答要简洁、准确、自然。"
-)
+BASE_SINGLE_TURN_SYSTEM_PROMPT = "你是当前项目中的基础问答助手，回答要简洁、准确、自然。"
 
 UPSTREAM_SERVICE_ERROR_REPLY = "上游接口报错，请稍后重试。"
 
-MEMORY_SUMMARY_PROMPT_PREFIX = (
-    "以下是当前会话的历史摘要，仅在不与本轮用户输入冲突时参考：\n"
-)
+MEMORY_SUMMARY_PROMPT_PREFIX = "以下是当前会话的历史摘要，仅在不与本轮用户输入冲突时参考：\n"
 
 KNOWLEDGE_CONTEXT_PROMPT_PREFIX = (
     "以下是知识库检索结果，请优先基于这些内容回答；如果资料不足，请明确说明。"
 )
 
-ROUTE_CONTEXT_PROMPT_PREFIX = (
-    "以下是路线规划任务的结构化结果，请结合这些信息回答：\n"
-)
+ROUTE_CONTEXT_PROMPT_PREFIX = "以下是路线规划任务的结构化结果，请结合这些信息回答：\n"
 
 MCP_CONTEXT_PROMPT_PREFIX = (
     "以下是当前系统可用的 MCP 服务与工具信息，需要时可优先选用合适工具完成查询。"
 )
 
-TRAFFIC_CONTEXT_PROMPT_PREFIX = (
-    "以下是路况查询任务的结构化结果，请结合这些信息回答: \n"
-)
+TRAFFIC_CONTEXT_PROMPT_PREFIX = "以下是路况查询任务的结构化结果，请结合这些信息回答: \n"
 
-SERVICE_CONTEXT_PROMPT_PREFIX = (
-    "以下是服务区查询任务的结构化结果，请结合这些信息回答: \n"
-)
+SERVICE_CONTEXT_PROMPT_PREFIX = "以下是服务区查询任务的结构化结果，请结合这些信息回答: \n"
 
 REPORT_CONTEXT_PROMPT_PREFIX = (
     "以下是路网汇总任务的结构化结果，请按用户要求组织输出，并严格遵守固定表格列及字段规则。\n"
 )
 
-CURRENT_DATETIME_CONTEXT_PROMPT_PREFIX = (
-    "以下是当前系统时间信息，仅用于时间判断和日期换算：\n"
-)
+CURRENT_DATETIME_CONTEXT_PROMPT_PREFIX = "以下是当前系统时间信息，仅用于时间判断和日期换算：\n"
 
 PLANNER_PROMPT = """你是对话系统的任务编排器，不是最终回答器。
 你的职责是根据用户问题判断问题类型，并输出完整的执行步骤链。
@@ -146,5 +133,3 @@ metadata 约定：
 - 如果问题需要前置步骤，必须在 steps 中体现依赖关系。
 - 最后一个 answer 步骤必须依赖所有需要汇总的前置步骤。
 - 如果问题只需要单步执行，也要显式补上 answer 步骤。"""
-
-

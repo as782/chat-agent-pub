@@ -574,9 +574,7 @@ def test_chat_api_stream_hides_tool_node_reasoning_text(
             if tools and not latest_tool_output and ("1+1" in latest_user_message):
                 # 模拟模型在工具调用前输出“规划 JSON + 解释文本”。
                 yield AIMessageChunk(
-                    content=(
-                        '{"primary_category":"route_planning","steps":[{"executor":"tool"}]}'
-                    )
+                    content=('{"primary_category":"route_planning","steps":[{"executor":"tool"}]}')
                 )
                 yield AIMessageChunk(content="先调用工具获取结果。")
                 yield AIMessageChunk(
@@ -866,7 +864,17 @@ def test_chat_api_stream_returns_json_error_when_first_chunk_fails(
     ) -> AsyncIterator[AIMessageChunk]:
         """模拟首个流式块生成前发生限流错误。"""
 
-        del self, messages, model_name, api_key, base_url, timeout_seconds, tools, tool_choice, enable_thinking
+        del (
+            self,
+            messages,
+            model_name,
+            api_key,
+            base_url,
+            timeout_seconds,
+            tools,
+            tool_choice,
+            enable_thinking,
+        )
 
         async def iterator() -> AsyncIterator[AIMessageChunk]:
             raise UpstreamServiceException(

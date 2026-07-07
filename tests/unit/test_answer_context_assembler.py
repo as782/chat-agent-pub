@@ -108,7 +108,9 @@ async def test_answer_context_assembler_prepare_context_state_loads_recent_histo
     assert result.prepared_context.messages[-1].content == "上一轮回答"
 
 
-def test_answer_context_assembler_build_executor_results_context_matches_current_compaction() -> None:
+def test_answer_context_assembler_build_executor_results_context_matches_current_compaction() -> (
+    None
+):
     context = AnswerContextAssembler.build_executor_results_context(
         {
             "traffic_1": ExecutorResult(

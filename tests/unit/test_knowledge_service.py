@@ -29,7 +29,7 @@ class _MixedModelFallbackRetrievalClient:
                     "path": "/api/v1/retrieval",
                     "response": {
                         "code": 102,
-                        "message": "Datasets use different embedding models.\"",
+                        "message": 'Datasets use different embedding models."',
                     },
                 },
             )

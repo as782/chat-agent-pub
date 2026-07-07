@@ -37,7 +37,9 @@ async def test_answer_node_uses_llm_for_report_summary_and_keeps_table_stable(
 
     def fail_create_runnable(*args, **kwargs) -> None:
         del args, kwargs
-        raise AssertionError("network_report summary path should not enter generic streaming LLM flow")
+        raise AssertionError(
+            "network_report summary path should not enter generic streaming LLM flow"
+        )
 
     monkeypatch.setattr(
         "app.clients.llm_client.LlmClient.create_chat_completion",
@@ -190,7 +192,9 @@ async def test_answer_node_ignores_placeholder_report_reference_answer(
 
     def fail_create_runnable(*args, **kwargs) -> None:
         del args, kwargs
-        raise AssertionError("placeholder reference_answer should not disable network report rendering")
+        raise AssertionError(
+            "placeholder reference_answer should not disable network report rendering"
+        )
 
     monkeypatch.setattr(
         "app.clients.llm_client.LlmClient.create_chat_completion",
@@ -258,9 +262,10 @@ async def test_answer_node_ignores_placeholder_report_reference_answer(
         assert isinstance(llm_messages, list)
         assert len(llm_messages) == 3
         assert "路网播报总结助手" in llm_messages[0].content
-        assert "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |" in result[
-            "final_result"
-        ].content
+        assert (
+            "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |"
+            in result["final_result"].content
+        )
         assert "G1512" in result["final_result"].content
 
     await engine.dispose()
@@ -284,7 +289,9 @@ async def test_answer_node_keeps_renderer_even_with_reference_answer_from_histor
 
     def fail_create_runnable(*args, **kwargs) -> None:
         del args, kwargs
-        raise AssertionError("report summary route should not fall back to generic streaming LLM flow")
+        raise AssertionError(
+            "report summary route should not fall back to generic streaming LLM flow"
+        )
 
     monkeypatch.setattr(
         "app.clients.llm_client.LlmClient.create_chat_completion",
@@ -374,12 +381,14 @@ async def test_answer_node_keeps_renderer_even_with_reference_answer_from_histor
         assert isinstance(llm_messages, list)
         assert len(llm_messages) == 3
         assert "路网播报总结助手" in llm_messages[0].content
-        assert "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |" in result[
-            "final_result"
-        ].content
-        assert "| G1512 | 甬金高速 | 金华段 | 佛堂收费站，宁波方向入口关闭 | 无 |" in result[
-            "final_result"
-        ].content
+        assert (
+            "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |"
+            in result["final_result"].content
+        )
+        assert (
+            "| G1512 | 甬金高速 | 金华段 | 佛堂收费站，宁波方向入口关闭 | 无 |"
+            in result["final_result"].content
+        )
 
     await engine.dispose()
 
@@ -399,7 +408,9 @@ async def test_answer_node_skips_generic_context_preparation_for_network_report_
 
     async def fail_prepare_context_state(self: object, state: object) -> dict[str, object]:
         del self, state
-        raise AssertionError("network_report renderer path should not prepare generic answer context")
+        raise AssertionError(
+            "network_report renderer path should not prepare generic answer context"
+        )
 
     monkeypatch.setattr(
         "app.clients.llm_client.LlmClient.create_chat_completion",
@@ -468,9 +479,10 @@ async def test_answer_node_skips_generic_context_preparation_for_network_report_
             }
         )
 
-    assert "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |" in result[
-        "final_result"
-    ].content
+    assert (
+        "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |"
+        in result["final_result"].content
+    )
     await engine.dispose()
 
 
@@ -596,9 +608,10 @@ async def test_answer_node_keeps_network_report_table_even_when_user_only_reques
         assert result["final_result"].content.startswith(
             "当前全网以局部管控为主，甬金高速金华段需重点关注。"
         )
-        assert "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |" in result[
-            "final_result"
-        ].content
+        assert (
+            "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |"
+            in result["final_result"].content
+        )
     assert "G1512" in result["final_result"].content
 
     await engine.dispose()

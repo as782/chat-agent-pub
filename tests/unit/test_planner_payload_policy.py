@@ -20,7 +20,7 @@ def test_extract_json_payload_supports_fenced_json() -> None:
 
 
 def test_extract_json_payload_supports_embedded_json_object() -> None:
-    payload = extract_json_payload("before {\"primary_category\": \"policy\"} after")
+    payload = extract_json_payload('before {"primary_category": "policy"} after')
 
     assert payload == {"primary_category": "policy"}
 

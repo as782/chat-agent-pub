@@ -54,7 +54,9 @@ def test_network_report_policy_build_render_result_skips_non_report_topic() -> N
 
 
 @pytest.mark.asyncio
-async def test_network_report_policy_build_completion_result_uses_renderer_when_summary_missing() -> None:
+async def test_network_report_policy_build_completion_result_uses_renderer_when_summary_missing() -> (
+    None
+):
     policy = NetworkReportPolicy(llm_client=_FakeLlmClient(response=None), settings=_FakeSettings())
     render_result = RenderedNetworkReport(
         summary="当前路网整体平稳。",
@@ -118,6 +120,9 @@ async def test_network_report_policy_build_completion_result_merges_summary_and_
         build_execution_request_from_state=_build_execution_request_from_state,
     )
 
-    assert result.content == "当前路网整体平稳。\n\n| 道路编号 | 高速名称 |\n| --- | --- |\n| G25 | 长深高速 |"
+    assert (
+        result.content
+        == "当前路网整体平稳。\n\n| 道路编号 | 高速名称 |\n| --- | --- |\n| G25 | 长深高速 |"
+    )
     assert result.response_metadata["model_name"] == "test-model"
     assert len(llm_client.calls) == 1

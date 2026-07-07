@@ -93,7 +93,10 @@ async def test_ragflow_node_uses_query_and_keywords_for_retrieval() -> None:
         "跨天",
         "收费规则",
     ]
-    assert result["step_results"]["rag_1"].normalized_result["query"] == "今天上高速到明天下高速要过路费吗"
+    assert (
+        result["step_results"]["rag_1"].normalized_result["query"]
+        == "今天上高速到明天下高速要过路费吗"
+    )
     assert result["step_results"]["rag_1"].normalized_result["queries"] == [
         "今天上高速到明天下高速要过路费吗",
         "高速过路费",
@@ -105,7 +108,9 @@ async def test_ragflow_node_uses_query_and_keywords_for_retrieval() -> None:
         "跨天",
         "收费规则",
     ]
-    assert result["step_results"]["rag_1"].normalized_result["query_type"] == "policy_interpretation"
+    assert (
+        result["step_results"]["rag_1"].normalized_result["query_type"] == "policy_interpretation"
+    )
     assert result["step_results"]["rag_1"].normalized_result["result_count"] == 3
 
 

@@ -67,7 +67,7 @@ def build_service_scope_miss_context(*, service_name: str) -> str:
     return "\n".join(
         [
             SERVICE_CONTEXT_PROMPT_PREFIX.rstrip(),
-            f'目录匹配结果：未查询到与“{service_name}”语义一致的集团服务区。',
+            f"目录匹配结果：未查询到与“{service_name}”语义一致的集团服务区。",
             "请直接回答：查询不到相关服务区，可能该服务区不在集团管辖范围内。",
             "不要推荐附近服务区，不要做地理位置上的替代推断。",
         ]

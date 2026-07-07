@@ -81,16 +81,14 @@ class OpenAICompatService:
         )
 
         prompt_tokens = int(
-            usage_metadata.get("input_tokens")
-            or getattr(completion_result, "prompt_tokens", 0)
+            usage_metadata.get("input_tokens") or getattr(completion_result, "prompt_tokens", 0)
         )
         completion_tokens = int(
             usage_metadata.get("output_tokens")
             or getattr(completion_result, "completion_tokens", 0)
         )
         total_tokens = int(
-            usage_metadata.get("total_tokens")
-            or getattr(completion_result, "total_tokens", 0)
+            usage_metadata.get("total_tokens") or getattr(completion_result, "total_tokens", 0)
         )
 
         return OpenAIChatCompletionResponse(

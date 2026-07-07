@@ -122,7 +122,8 @@ class AnswerContextAssembler:
             context_inputs.current_step_id,
         )
         LOGGER.info(
-            "Prepared context estimate: model=%s estimated_prompt_tokens=%s message_count=%s used_session_memory=%s",
+            "Prepared context estimate: model=%s estimated_prompt_tokens=%s "
+            "message_count=%s used_session_memory=%s",
             context_inputs.execution_request.model_name or self._default_model_name,
             prepared_context.estimated_prompt_tokens,
             len(prepared_context.messages),

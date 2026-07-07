@@ -160,10 +160,7 @@ class PlannerService:
         try:
             plan = await self._runtime_facade.build_plan_with_llm(state)
         except Exception as exception:  # noqa: BLE001
-            LOGGER.warning(
-                "LLM planner 规划失败, error=%s",
-                str(exception)
-            )
+            LOGGER.warning("LLM planner 规划失败, error=%s", str(exception))
             plan = self._runtime_facade.build_fallback_plan(state)
 
         LOGGER.info(format_execution_plan_log(plan))

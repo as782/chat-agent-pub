@@ -41,8 +41,7 @@ class KnowledgeSupportEntry:
             intents=_normalize_terms(payload.get("intents")),
             query_type=str(payload.get("query_type") or "knowledge_query").strip()
             or "knowledge_query",
-            focus=str(payload.get("focus") or "业务办理与处置流程").strip()
-            or "业务办理与处置流程",
+            focus=str(payload.get("focus") or "业务办理与处置流程").strip() or "业务办理与处置流程",
             keywords=_normalize_terms(payload.get("keywords")),
         )
 
@@ -97,9 +96,7 @@ class KnowledgeSupportCatalog:
 
         if not DEFAULT_KNOWLEDGE_SUPPORT_CATALOG_PATH.exists():
             return cls.empty()
-        payload = json.loads(
-            DEFAULT_KNOWLEDGE_SUPPORT_CATALOG_PATH.read_text(encoding="utf-8")
-        )
+        payload = json.loads(DEFAULT_KNOWLEDGE_SUPPORT_CATALOG_PATH.read_text(encoding="utf-8"))
         return cls.from_json_payload(payload if isinstance(payload, dict) else {})
 
     def match(self, message: str) -> KnowledgeSupportMatch | None:

@@ -253,7 +253,9 @@ async def test_planner_falls_back_to_main_api_key_when_dedicated_key_blank(monke
     assert fake_llm_client.last_kwargs["api_key"] == "unit-test-key"
 
 
-async def test_planner_falls_back_to_main_timeout_when_dedicated_timeout_missing(monkeypatch) -> None:
+async def test_planner_falls_back_to_main_timeout_when_dedicated_timeout_missing(
+    monkeypatch,
+) -> None:
     """Planner should fall back to main timeout when dedicated timeout is missing."""
 
     fake_llm_client = _FakePlannerLlmClient(
@@ -547,9 +549,7 @@ async def test_planner_routes_expression_with_chinese_symbols_to_builtin_tool() 
         )
     )
 
-    plan = await planner.build_plan_async(
-        AgentState(latest_user_message="120—4+44*73*12=？")
-    )
+    plan = await planner.build_plan_async(AgentState(latest_user_message="120—4+44*73*12=？"))
 
     assert plan.primary_category == "general"
     assert plan.recommended_route == "answer"
@@ -585,9 +585,7 @@ async def test_planner_logs_formatted_execution_plan_once(caplog) -> None:
     await planner.build_plan_async(AgentState(latest_user_message="hello"))
 
     planner_log_messages = [
-        record.getMessage()
-        for record in caplog.records
-        if record.name == "app.agent.core.planner"
+        record.getMessage() for record in caplog.records if record.name == "app.agent.core.planner"
     ]
     assert len(planner_log_messages) == 1
     assert planner_log_messages[0].startswith("Planner execution plan:\n")
@@ -762,7 +760,9 @@ async def test_planner_fallback_routes_network_report_question_to_report() -> No
 
     planner = PlannerService(llm_client=_FakePlannerLlmClient("error"))
 
-    plan = await planner.build_plan_async(AgentState(latest_user_message="浙江全省今天路况对比报表"))
+    plan = await planner.build_plan_async(
+        AgentState(latest_user_message="浙江全省今天路况对比报表")
+    )
 
     assert plan.primary_category == "network_report"
     assert plan.recommended_route == "report"
@@ -1124,9 +1124,7 @@ async def test_planner_rebuilds_general_plan_for_subject_free_policy_questions()
         )
     )
 
-    plan = await planner.build_plan_async(
-        AgentState(latest_user_message="甲鱼能免费吗")
-    )
+    plan = await planner.build_plan_async(AgentState(latest_user_message="甲鱼能免费吗"))
 
     assert plan.primary_category == "policy"
     assert plan.need_clarification is False
@@ -1138,9 +1136,7 @@ async def test_planner_rebuilds_general_plan_for_subject_free_policy_questions()
 async def test_planner_routes_motorcycle_highway_access_to_policy_with_zhejiang_keywords() -> None:
     planner = PlannerService(llm_client=None)
 
-    plan = await planner.build_plan_async(
-        AgentState(latest_user_message="摩托车能上吗")
-    )
+    plan = await planner.build_plan_async(AgentState(latest_user_message="摩托车能上吗"))
 
     assert plan.primary_category == "policy"
     assert [step.executor for step in plan.steps] == ["rag", "answer"]
@@ -1180,9 +1176,7 @@ async def test_planner_rebuilds_llm_traffic_plan_for_motorcycle_highway_access()
         )
     )
 
-    plan = await planner.build_plan_async(
-        AgentState(latest_user_message="摩托车能上高速吗")
-    )
+    plan = await planner.build_plan_async(AgentState(latest_user_message="摩托车能上高速吗"))
 
     assert plan.primary_category == "policy"
     assert [step.executor for step in plan.steps] == ["rag", "answer"]

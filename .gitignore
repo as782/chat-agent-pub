@@ -18,3 +18,4 @@ server.log
 test_prompt.py
 repaired_tests.py
 .idea/
+.gitnexus/

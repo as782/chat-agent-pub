@@ -145,9 +145,7 @@ class AuditContext:
             log_payload["audit_error_type"] = record.error_type
             log_payload["audit_error_message"] = record.error_message
         if record.result_info:
-            log_payload.update(
-                {f"audit_{key}": value for key, value in record.result_info.items()}
-            )
+            log_payload.update({f"audit_{key}": value for key, value in record.result_info.items()})
         log_payload.update(self._extra)
 
         if record.status == "error":

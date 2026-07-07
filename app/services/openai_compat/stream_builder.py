@@ -18,9 +18,7 @@ def _remove_none_values(payload: object) -> object:
 
     if isinstance(payload, dict):
         return {
-            key: _remove_none_values(value)
-            for key, value in payload.items()
-            if value is not None
+            key: _remove_none_values(value) for key, value in payload.items() if value is not None
         }
     if isinstance(payload, list):
         return [_remove_none_values(item) for item in payload]
@@ -97,7 +95,7 @@ class _OpenAIStreamChunkBuilder:
 
         finish_reason = response_metadata.get("finish_reason")
         if finish_reason is None and chunk.tool_calls:
-             finish_reason = "tool_calls"
+            finish_reason = "tool_calls"
 
         rendered_content_delta = self._build_rendered_content_delta(
             reasoning_delta=reasoning_delta,

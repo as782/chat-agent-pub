@@ -3,6 +3,7 @@
 实际逻辑已迁移至 app.agent.context 子目录。
 本文件保留为 thin re-export 以兼容现有导入路径。
 """
+
 from app.agent.answering.message_utils import (
     truncate_text_to_token_budget,  # noqa: F401 - facade re-export
 )

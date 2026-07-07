@@ -69,9 +69,7 @@ def load_server_definitions(settings: Any = None) -> list[McpServerDefinition]:
 
         transport = _resolve_transport(server_payload, raw_endpoint)
         if transport is None:
-            LOGGER.warning(
-                "检测到未知 MCP 传输方式，已忽略。", extra={"payload": server_payload}
-            )
+            LOGGER.warning("检测到未知 MCP 传输方式，已忽略。", extra={"payload": server_payload})
             continue
 
         server_name = str(server_payload.get("name", "")).strip()
@@ -97,9 +95,7 @@ def load_server_definitions(settings: Any = None) -> list[McpServerDefinition]:
                 args=[str(argument) for argument in args_payload]
                 if isinstance(args_payload, list)
                 else [],
-                cwd=str(server_payload["cwd"])
-                if server_payload.get("cwd") is not None
-                else None,
+                cwd=str(server_payload["cwd"]) if server_payload.get("cwd") is not None else None,
                 env=(
                     {str(key): str(value) for key, value in env_payload.items()}
                     if isinstance(env_payload, dict)

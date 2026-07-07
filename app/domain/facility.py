@@ -18,7 +18,9 @@ from typing import Literal
 
 RecordType = Literal["service_area", "toll_station"]
 
-_NORMALIZE_PATTERN = re.compile(r"[\s\-_—–,，。\.、;；:：/\\|·`'\"\u201c\u201d\u2018\u2019（）()【】\[\]{}<>《》]+")  # noqa: E501
+_NORMALIZE_PATTERN = re.compile(
+    r"[\s\-_—–,，。\.、;；:：/\\|·`'\"\u201c\u201d\u2018\u2019（）()【】\[\]{}<>《》]+"
+)  # noqa: E501
 _PAREN_PATTERN = re.compile(r"[（(][^（）()]*[）)]")
 _ROAD_CODE_PATTERN = re.compile(r"^[GS]\d{1,4}$", re.IGNORECASE)
 
@@ -65,7 +67,7 @@ def _road_name_core(value: object | None, road_code: str | None = None) -> str:
         return ""
     normalized_code = _normalize_road_code(road_code)
     if normalized_code and text.upper().startswith(normalized_code):
-        text = text[len(normalized_code):].strip()
+        text = text[len(normalized_code) :].strip()
     text = text.lstrip("：:").strip()
     return text
 
@@ -109,7 +111,7 @@ def _strip_toll_suffix(value: str) -> str:
     text = _strip_parentheses(value).strip()
     for suffix in ("收费主站", "收费副站", "收费站", "收费口", "主站", "副站"):
         if text.endswith(suffix):
-            return text[:-len(suffix)].strip()
+            return text[: -len(suffix)].strip()
     return text
 
 
@@ -155,7 +157,9 @@ class ServiceAreaRecord:
     group_key: str
 
     @classmethod
-    def from_mapping(cls, mapping: dict[str, object], *, record_id: str | None = None) -> ServiceAreaRecord:  # noqa: E501
+    def from_mapping(
+        cls, mapping: dict[str, object], *, record_id: str | None = None
+    ) -> ServiceAreaRecord:  # noqa: E501
         name = str(
             mapping.get("canonical_name")
             or mapping.get("name")
@@ -166,7 +170,9 @@ class ServiceAreaRecord:
         road_code = _normalize_road_code(mapping.get("road_code") or mapping.get("road_gb_code"))
         road_name_raw = str(mapping.get("road_name_raw") or mapping.get("road_name") or "").strip()
         road_name_core = _road_name_core(road_name_raw, road_code=road_code)
-        geographical_zone = str(mapping.get("geographical_zone") or mapping.get("zone") or "").strip()  # noqa: E501
+        geographical_zone = str(
+            mapping.get("geographical_zone") or mapping.get("zone") or ""
+        ).strip()  # noqa: E501
         direction_type = str(mapping.get("direction_type") or "").strip()
         direction = str(mapping.get("direction") or "").strip()
         direction_name = str(mapping.get("direction_name") or "").strip()
@@ -210,7 +216,8 @@ class ServiceAreaRecord:
         )
         group_key = f"{group_name}|{road_code or road_name_core}"
         return cls(
-            record_id=record_id or str(mapping.get("record_id") or mapping.get("id") or len(group_name)),  # noqa: E501
+            record_id=record_id
+            or str(mapping.get("record_id") or mapping.get("id") or len(group_name)),  # noqa: E501
             canonical_name=name,
             group_name=group_name,
             road_id=str(mapping.get("road_id") or "").strip(),
@@ -272,8 +279,15 @@ class TollStationRecord:
     group_key: str
 
     @classmethod
-    def from_mapping(cls, mapping: dict[str, object], *, record_id: str | None = None) -> TollStationRecord:  # noqa: E501
-        name = str(mapping.get("canonical_name") or mapping.get("name") or mapping.get("station_name") or "").strip()  # noqa: E501
+    def from_mapping(
+        cls, mapping: dict[str, object], *, record_id: str | None = None
+    ) -> TollStationRecord:  # noqa: E501
+        name = str(
+            mapping.get("canonical_name")
+            or mapping.get("name")
+            or mapping.get("station_name")
+            or ""
+        ).strip()  # noqa: E501
         group_name = _strip_toll_suffix(name)
         road_code = _normalize_road_code(mapping.get("road_code") or mapping.get("road_gb_code"))
         road_name_raw = str(mapping.get("road_name_raw") or mapping.get("road_name") or "").strip()
@@ -313,7 +327,8 @@ class TollStationRecord:
         )
         group_key = f"{group_name}|{road_code or road_name_core}"
         return cls(
-            record_id=record_id or str(mapping.get("record_id") or mapping.get("facility_id") or len(group_name)),  # noqa: E501
+            record_id=record_id
+            or str(mapping.get("record_id") or mapping.get("facility_id") or len(group_name)),  # noqa: E501
             facility_id=str(mapping.get("facility_id") or mapping.get("id") or "").strip(),
             canonical_name=name,
             group_name=group_name,

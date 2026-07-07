@@ -20,8 +20,7 @@ def _fake_looks_like_road_code(value: str) -> bool:
     """简化道路编号判断：仅 G/S+数字 返回 True。"""
     stripped_value = value.strip()
     return any(
-        stripped_value.startswith(prefix) and stripped_value[1:].isdigit()
-        for prefix in ("G", "S")
+        stripped_value.startswith(prefix) and stripped_value[1:].isdigit() for prefix in ("G", "S")
     )
 
 

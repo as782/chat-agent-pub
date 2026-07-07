@@ -329,9 +329,7 @@ async def test_send_message_runs_non_stream_turn_and_saves_checkpoint() -> None:
     service._prepare_chat_execution.assert_awaited_once()
     service._session_repository.update_timestamp.assert_awaited_once_with("session-001")
     db_session.commit.assert_awaited_once()
-    service._save_checkpoint_safely.assert_awaited_once_with(
-        {"checkpoint_id": "cp-non-stream-001"}
-    )
+    service._save_checkpoint_safely.assert_awaited_once_with({"checkpoint_id": "cp-non-stream-001"})
 
 
 @pytest.mark.asyncio
@@ -657,8 +655,7 @@ async def test_consume_graph_events_emits_table_suffix_when_summary_is_unprefixe
     service._save_checkpoint_safely = AsyncMock()  # type: ignore[method-assign]
 
     streamed_summary = (
-        "当前全路网监测到12处收费站管控、11处主线管制、3处缓行事件，"
-        "整体以局部异常为主。"
+        "当前全路网监测到12处收费站管控、11处主线管制、3处缓行事件，整体以局部异常为主。"
     )
     final_text = (
         f"{streamed_summary}\n\n"

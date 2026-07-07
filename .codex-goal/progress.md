@@ -2213,6 +2213,26 @@ audit 集成切片完成，等待用户确认下一轮方向。
 - `tests/unit/`：1920 passed
 - `ruff check`：clean
 
+---
+
+## Ruff 门禁最终收口 ✅
+
+**背景**：
+- 用户确认 `.gitignore` 中 `.gitnexus/` 是 gitnexus MCP 工具产物，可不提交。
+- 用户确认 `.env` 是当前开发环境所需，可不处理。
+
+**变更**：
+- 执行 Ruff 自动修复和格式化，消除 import 排序、未用导入、多余括号和可安全格式化的长行。
+- 在 `pyproject.toml` 中对以下文件范围局部豁免 `E501`：
+  - `app/agent/prompts/*.py`：保留长中文 prompt 模板语义，避免为换行改动提示词内容。
+  - `tests/**/*.py`：保留 golden / 断言字符串语义，避免测试文本为 lint 被改写。
+- 对非 prompt / 非 test 的业务代码长日志、长返回字符串做语义不变换行。
+- 将离线脚本 `app/agent/tool_traffic_intent_test.py` 移到 `scripts/tool_traffic_intent_eval.py`，避免运行时代码目录出现未登记超大模块。
+
+**验收**：
+- `.venv/Scripts/python.exe -m ruff check`：clean
+- `.venv/Scripts/python.exe -m pytest tests/unit -q`：1920 passed
+
 **当前阻塞项进度**：
 | # | 阻塞项 | 状态 |
 |---|--------|------|

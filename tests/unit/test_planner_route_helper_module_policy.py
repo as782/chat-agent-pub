@@ -25,7 +25,9 @@ class _FakeTrafficContext:
 def _build_callbacks(**overrides) -> RouteHelperPolicyCallbacks:
     defaults = {
         "looks_like_knowledge_support_query": lambda message: "发票" in message,
-        "normalize_traffic_target": lambda message: message.replace("今天", "").replace("堵不堵", "").strip(),
+        "normalize_traffic_target": lambda message: (
+            message.replace("今天", "").replace("堵不堵", "").strip()
+        ),
         "extract_explicit_road_targets": lambda message: (
             ["G25"] if "G25" in message else (["G25", "G60"] if "G60" in message else [])
         ),
@@ -37,7 +39,9 @@ def _build_callbacks(**overrides) -> RouteHelperPolicyCallbacks:
         "looks_like_soft_traffic_status_query": lambda message: any(
             keyword in message for keyword in ("怎么样", "正常吗", "堵不堵", "天气")
         ),
-        "looks_like_od_query": lambda message: "到" in message or "去" in message or "回" in message,
+        "looks_like_od_query": lambda message: (
+            "到" in message or "去" in message or "回" in message
+        ),
         "normalize_traffic_road_candidate": lambda value: value if value else None,
         "looks_like_generic_highway_report_query": lambda message: message == "请提供高速实时路况",
     }
@@ -81,13 +85,23 @@ def test_route_helper_policy_detects_direct_traffic_and_explicit_route_queries()
     callbacks = _build_callbacks()
     config = _build_config()
 
-    assert looks_like_direct_traffic_query("G25今天堵不堵", callbacks=callbacks, config=config) is True
-    assert looks_like_direct_traffic_query("南庄兜收费站进口正常吗", callbacks=callbacks, config=config) is True
-    assert looks_like_explicit_route_query(
-        "从杭州到宁波怎么走",
-        looks_like_od_query=callbacks.looks_like_od_query,
-        config=config,
-    ) is True
+    assert (
+        looks_like_direct_traffic_query("G25今天堵不堵", callbacks=callbacks, config=config) is True
+    )
+    assert (
+        looks_like_direct_traffic_query(
+            "南庄兜收费站进口正常吗", callbacks=callbacks, config=config
+        )
+        is True
+    )
+    assert (
+        looks_like_explicit_route_query(
+            "从杭州到宁波怎么走",
+            looks_like_od_query=callbacks.looks_like_od_query,
+            config=config,
+        )
+        is True
+    )
 
 
 def test_route_helper_policy_detects_toll_station_attribution_query() -> None:

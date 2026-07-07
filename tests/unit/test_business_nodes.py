@@ -25,35 +25,35 @@ class _FakeToolRegistry:
                             "duration": 120,
                             "toll": 85,
                             "sections": [
-                            {
-                                "roadName": "杭金衢高速",
-                                "exitInfos": [
-                                    {
-                                        "tollName": "杭州南收费站",
-                                        "entranceStatus": 0,
-                                        "exportStatus": 10203,
-                                    }
-                                ],
-                                "trafficCongestions": [
-                                    {
-                                        "id": "cg-1",
-                                        "beginMilestone": 120,
-                                        "endMilestone": 128,
-                                        "directionType": "1",
-                                        "des": "金华方向缓行",
-                                        "beginTime": "2026-04-15 08:00:00",
-                                        "controlMeasures": "借道通行",
-                                        "eventType": "congestion",
-                                    }
-                                ],
-                                "trafficControls": [{"id": "tc-1"}],
-                                "serviceAreas": [{"serviceName": "诸暨服务区"}],
-                            },
-                            {
-                                "roadName": "沪昆高速",
+                                {
+                                    "roadName": "杭金衢高速",
+                                    "exitInfos": [
+                                        {
+                                            "tollName": "杭州南收费站",
+                                            "entranceStatus": 0,
+                                            "exportStatus": 10203,
+                                        }
+                                    ],
+                                    "trafficCongestions": [
+                                        {
+                                            "id": "cg-1",
+                                            "beginMilestone": 120,
+                                            "endMilestone": 128,
+                                            "directionType": "1",
+                                            "des": "金华方向缓行",
+                                            "beginTime": "2026-04-15 08:00:00",
+                                            "controlMeasures": "借道通行",
+                                            "eventType": "congestion",
+                                        }
+                                    ],
+                                    "trafficControls": [{"id": "tc-1"}],
+                                    "serviceAreas": [{"serviceName": "诸暨服务区"}],
+                                },
+                                {
+                                    "roadName": "沪昆高速",
                                     "trafficControls": [{"id": "tc-2"}],
                                     "serviceAreas": [{"serviceName": "金华服务区"}],
-                                }
+                                },
                             ],
                         }
                     ],
@@ -165,9 +165,18 @@ async def test_route_node_builds_business_context() -> None:
     ]
     assert result["step_results"]["route_1"].normalized_result["exit_count"] == 1
     assert result["step_results"]["route_1"].normalized_result["congestion_count"] == 1
-    assert result["step_results"]["route_1"].normalized_result["exit_items"][0]["toll_name"] == "杭州南收费站"
-    assert result["step_results"]["route_1"].normalized_result["congestion_items"][0]["description"] == "金华方向缓行"
-    assert result["step_results"]["route_1"].normalized_result["traffic_controls"][0]["control_id"] == "tc-1"
+    assert (
+        result["step_results"]["route_1"].normalized_result["exit_items"][0]["toll_name"]
+        == "杭州南收费站"
+    )
+    assert (
+        result["step_results"]["route_1"].normalized_result["congestion_items"][0]["description"]
+        == "金华方向缓行"
+    )
+    assert (
+        result["step_results"]["route_1"].normalized_result["traffic_controls"][0]["control_id"]
+        == "tc-1"
+    )
 
 
 @pytest.mark.asyncio
@@ -230,8 +239,13 @@ async def test_traffic_node_builds_business_context() -> None:
     assert result["step_results"]["traffic_1"].executor == "traffic"
     assert result["step_results"]["traffic_1"].normalized_result["road"] == "杭金衢高速"
     assert result["step_results"]["traffic_1"].normalized_result["has_congestion"] is True
-    assert result["step_results"]["traffic_1"].normalized_result["matched_road_names"] == ["杭金衢高速"]
-    assert result["step_results"]["traffic_1"].normalized_result["exit_items"][0]["toll_name"] == "杭州南"
+    assert result["step_results"]["traffic_1"].normalized_result["matched_road_names"] == [
+        "杭金衢高速"
+    ]
+    assert (
+        result["step_results"]["traffic_1"].normalized_result["exit_items"][0]["toll_name"]
+        == "杭州南"
+    )
 
 
 @pytest.mark.asyncio
@@ -314,8 +328,13 @@ async def test_service_node_builds_business_context() -> None:
     assert result["step_results"]["service_1"].executor == "service"
     assert result["step_results"]["service_1"].normalized_result["service_name"] == "杭州东服务区"
     assert result["step_results"]["service_1"].normalized_result["has_charging"] is True
-    assert result["step_results"]["service_1"].normalized_result["charge_items"][0]["brand"] == "国网"
-    assert result["step_results"]["service_1"].normalized_result["commercial_items"][0]["name"] == "便利店"
+    assert (
+        result["step_results"]["service_1"].normalized_result["charge_items"][0]["brand"] == "国网"
+    )
+    assert (
+        result["step_results"]["service_1"].normalized_result["commercial_items"][0]["name"]
+        == "便利店"
+    )
     assert result["step_results"]["service_1"].normalized_result["tags"] == ["餐饮", "休息区"]
 
 
@@ -473,6 +492,8 @@ async def test_report_node_builds_business_context() -> None:
     assert report_result["control_top_items"][0]["roadName"] == "长深高速"
     assert report_result["exit_top_count"] == 1
     assert report_result["exit_top_items"][0]["tollName"] == "萧山收费站"
+
+
 class _MultiRouteToolRegistry:
     async def execute_named_tool(self, *, tool_name: str, arguments: dict[str, object]) -> str:
         if tool_name == "live_driving_query":
@@ -485,7 +506,11 @@ class _MultiRouteToolRegistry:
                             "duration": 120,
                             "toll": 85,
                             "sections": [
-                                {"roadName": "杭金衢高速", "trafficControls": [], "serviceAreas": []},
+                                {
+                                    "roadName": "杭金衢高速",
+                                    "trafficControls": [],
+                                    "serviceAreas": [],
+                                },
                                 {"roadName": "沪昆高速", "trafficControls": [], "serviceAreas": []},
                             ],
                         },
@@ -494,7 +519,11 @@ class _MultiRouteToolRegistry:
                             "duration": 135,
                             "toll": 78,
                             "sections": [
-                                {"roadName": "杭州绕城高速", "trafficControls": [], "serviceAreas": []},
+                                {
+                                    "roadName": "杭州绕城高速",
+                                    "trafficControls": [],
+                                    "serviceAreas": [],
+                                },
                                 {"roadName": "长深高速", "trafficControls": [], "serviceAreas": []},
                             ],
                         },
@@ -652,8 +681,7 @@ class _DirectionalFilterToolRegistry:
                                             "id": "tc-hz",
                                             "directionType": "02",
                                             "des": (
-                                                "G60沪昆高速-杭州方向，"
-                                                "过直埠枢纽5.4公里抛锚占道"
+                                                "G60沪昆高速-杭州方向，过直埠枢纽5.4公里抛锚占道"
                                             ),
                                             "beginMilestone": 212711,
                                             "endMilestone": 212711,
@@ -663,8 +691,7 @@ class _DirectionalFilterToolRegistry:
                                             "id": "tc-jx",
                                             "directionType": "01",
                                             "des": (
-                                                "G60沪昆高速-江西方向，"
-                                                "过后宅枢纽0.9公里事故占道"
+                                                "G60沪昆高速-江西方向，过后宅枢纽0.9公里事故占道"
                                             ),
                                             "beginMilestone": 271600,
                                             "endMilestone": 271600,
@@ -874,12 +901,22 @@ async def test_traffic_node_builds_route_level_event_and_control_details() -> No
     assert first_route["traffic_control_count"] == 1
     assert first_route["road_details"][0]["congestion_items"][0]["description"] == "金华方向缓行"
     assert first_route["road_details"][0]["traffic_control_items"][0]["description"] == "施工占道"
-    assert first_route["road_details"][0]["congestion_items"][0]["start_time"] == "2026-04-15 08:00:00"
-    assert first_route["road_details"][0]["congestion_items"][0]["end_time"] == "2026-04-15 10:30:00"
+    assert (
+        first_route["road_details"][0]["congestion_items"][0]["start_time"] == "2026-04-15 08:00:00"
+    )
+    assert (
+        first_route["road_details"][0]["congestion_items"][0]["end_time"] == "2026-04-15 10:30:00"
+    )
     assert first_route["road_details"][0]["congestion_items"][0]["control_measures"] == "借道通行"
     assert first_route["road_details"][0]["congestion_items"][0]["direction_label"] == "上行"
-    assert first_route["road_details"][0]["congestion_items"][0]["location_description"] == "方向:上行 桩号:120-128"
-    assert first_route["road_details"][0]["traffic_control_items"][0]["control_measures"] == "封闭第一车道"
+    assert (
+        first_route["road_details"][0]["congestion_items"][0]["location_description"]
+        == "方向:上行 桩号:120-128"
+    )
+    assert (
+        first_route["road_details"][0]["traffic_control_items"][0]["control_measures"]
+        == "封闭第一车道"
+    )
     assert first_route["road_details"][0]["event_items"][0]["event_label"] == "拥堵"
     assert first_route["road_details"][0]["event_items"][1]["event_label"] == "施工"
     assert first_route["road_details"][1]["exit_items"][0]["toll_name"] == "诸暨北收费站"
@@ -895,7 +932,10 @@ async def test_traffic_node_builds_route_level_event_and_control_details() -> No
     assert second_route["road_details"][0]["congestion_items"][0]["description"] == "北向拥堵"
     assert second_route["road_details"][0]["congestion_items"][0]["direction_label"] == "上行"
     assert second_route["road_details"][1]["traffic_control_items"][0]["description"] == "入口限流"
-    assert second_route["road_details"][1]["traffic_control_items"][0]["control_measures"] == "货车分批放行"
+    assert (
+        second_route["road_details"][1]["traffic_control_items"][0]["control_measures"]
+        == "货车分批放行"
+    )
     assert second_route["road_details"][1]["event_items"][0]["event_label"] == "管制"
 
 
@@ -921,9 +961,7 @@ async def test_route_node_filters_opposite_direction_events_for_od_queries() -> 
     congestion_descriptions = [
         item["description"] for item in normalized_result["congestion_items"]
     ]
-    control_descriptions = [
-        item["description"] for item in normalized_result["traffic_controls"]
-    ]
+    control_descriptions = [item["description"] for item in normalized_result["traffic_controls"]]
 
     assert "G60沪昆高速-杭州方向，过直埠枢纽5.4公里缓行" not in congestion_descriptions
     assert "G60沪昆高速-江西方向，过后宅枢纽1.9公里缓行" in congestion_descriptions
@@ -1005,7 +1043,9 @@ async def test_traffic_node_filters_opposite_direction_events_for_od_queries() -
         "G60沪昆高速（杭金衢）-江西方向，过后宅枢纽0.9公里发生交通事故（追尾）"
         in control_descriptions
     )
-    assert "G60沪昆高速（杭金衢）-双向，在次坞收费站和直埠枢纽之间发生道路施工" in control_descriptions
+    assert (
+        "G60沪昆高速（杭金衢）-双向，在次坞收费站和直埠枢纽之间发生道路施工" in control_descriptions
+    )
 
 
 def test_route_extractors_filter_vehicle_fault_events() -> None:

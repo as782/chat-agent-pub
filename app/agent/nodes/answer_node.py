@@ -126,16 +126,22 @@ class AnswerNode:
         network_report_render = self._build_network_report_render_result(state)
         self._log_network_report_probe(state, network_report_render)
         if network_report_render is not None:
-            prepared_context_state, prepared_context, completion_result, executed_tool_calls = (
-                await self._prepare_network_report_turn(
-                    state=state,
-                    network_report_render=network_report_render,
-                )
+            (
+                prepared_context_state,
+                prepared_context,
+                completion_result,
+                executed_tool_calls,
+            ) = await self._prepare_network_report_turn(
+                state=state,
+                network_report_render=network_report_render,
             )
         else:
-            prepared_context_state, prepared_context, completion_result, executed_tool_calls = (
-                await self._prepare_standard_turn(state=state, config=config)
-            )
+            (
+                prepared_context_state,
+                prepared_context,
+                completion_result,
+                executed_tool_calls,
+            ) = await self._prepare_standard_turn(state=state, config=config)
 
         final_result = await self.persist_completion_result(
             session_id=str(state["session_id"]),

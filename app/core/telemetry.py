@@ -107,7 +107,9 @@ def get_tracer() -> Any:
 
     class _NoOpTracer:
         def start_as_current_span(
-            self, name: str, **kwargs: Any  # noqa: ARG002
+            self,
+            name: str,
+            **kwargs: Any,  # noqa: ARG002
         ) -> _NoOpSpan:
             return _NoOpSpan()
 

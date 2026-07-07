@@ -9,13 +9,11 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
-import sys
 import time
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
-
 
 DEFAULT_URL = "http://127.0.0.1:8000/v1/chat/completions"
 DEFAULT_MODEL = "qwen3535ba3b"
@@ -194,7 +192,9 @@ def main() -> int:
     results: list[ProbeResult] = []
     with httpx.Client(timeout=timeout) as client:
         for index in range(1, args.iterations + 1):
-            result = _probe_once(client, url=args.url, payload=payload, stream=args.stream, index=index)
+            result = _probe_once(
+                client, url=args.url, payload=payload, stream=args.stream, index=index
+            )
             results.append(result)
             if args.sleep > 0 and index < args.iterations:
                 time.sleep(args.sleep)

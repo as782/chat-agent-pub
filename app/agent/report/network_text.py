@@ -21,10 +21,13 @@ def first_non_empty(*values: object | None) -> str | None:
 
 
 def build_exit_action(item: dict[str, object], *, entrance_label: str) -> str:
-    control_result = first_non_empty(
-        item.get("controlTypeName"),
-        map_control_type(item.get("controlType")),
-    ) or "无"
+    control_result = (
+        first_non_empty(
+            item.get("controlTypeName"),
+            map_control_type(item.get("controlType")),
+        )
+        or "无"
+    )
     measure = first_non_empty(item.get("limitMeasureTypeName"), item.get("controlMeasures"))
     if measure and measure not in control_result and measure != "无":
         control_result = f"{control_result}（{measure}）"

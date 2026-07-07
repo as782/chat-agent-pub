@@ -29,9 +29,7 @@ def build_internal_system_messages(
     if current_datetime_context:
         system_messages.append(LlmInputMessage(role="system", content=current_datetime_context))
     if executor_results_context:
-        system_messages.append(
-            LlmInputMessage(role="system", content=executor_results_context)
-        )
+        system_messages.append(LlmInputMessage(role="system", content=executor_results_context))
     if memory_summary:
         system_messages.append(
             LlmInputMessage(

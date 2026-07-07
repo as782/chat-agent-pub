@@ -100,8 +100,7 @@ def test_build_llm_plan_assembly_callbacks_and_finalization_callbacks_delegate()
     assert llm_callbacks.extract_answer_metadata([]) == {"focus": "summary"}
     assert finalization_callbacks.resolve_execution_mode(steps) == "multi_step"
     assert (
-        finalization_callbacks.derive_recommended_route(steps, "route_planning", False)
-        == "route"
+        finalization_callbacks.derive_recommended_route(steps, "route_planning", False) == "route"
     )
 
 
@@ -109,17 +108,16 @@ def test_build_planner_llm_plan_assembly_callbacks_wraps_keyword_only_methods() 
     calls: list[dict[str, object]] = []
     callbacks = build_planner_llm_plan_assembly_callbacks(
         extract_step_metadata=lambda **kwargs: {"focus": kwargs["executor"]},
-        should_rebuild_steps_for_primary_category=lambda **kwargs: calls.append(
-            {"kind": "rebuild", **kwargs}
-        )
-        or False,
+        should_rebuild_steps_for_primary_category=lambda **kwargs: (
+            calls.append({"kind": "rebuild", **kwargs}) or False
+        ),
         build_steps=lambda **kwargs: calls.append({"kind": "build_steps", **kwargs}) or [],
-        enrich_step_metadata=lambda **kwargs: calls.append({"kind": "enrich", **kwargs})
-        or kwargs["metadata"],
-        should_ignore_llm_clarification=lambda **kwargs: calls.append(
-            {"kind": "clarification", **kwargs}
-        )
-        or False,
+        enrich_step_metadata=lambda **kwargs: (
+            calls.append({"kind": "enrich", **kwargs}) or kwargs["metadata"]
+        ),
+        should_ignore_llm_clarification=lambda **kwargs: (
+            calls.append({"kind": "clarification", **kwargs}) or False
+        ),
         coerce_bool=bool,
         finalization_callbacks=ExecutionPlanFinalizationCallbacks(
             resolve_execution_mode=lambda steps: "single_step",
@@ -130,10 +128,9 @@ def test_build_planner_llm_plan_assembly_callbacks_wraps_keyword_only_methods() 
     assert callbacks.extract_answer_metadata([]) == {"focus": "answer"}
     assert callbacks.should_rebuild_steps([], "route_planning", "杭州到宁波") is False
     assert callbacks.build_steps("route_planning", False, None, "杭州到宁波", None) == []
-    assert (
-        callbacks.enrich_answer_metadata({"focus": "summary"}, "杭州到宁波", "route_planning")
-        == {"focus": "summary"}
-    )
+    assert callbacks.enrich_answer_metadata(
+        {"focus": "summary"}, "杭州到宁波", "route_planning"
+    ) == {"focus": "summary"}
     assert callbacks.should_ignore_llm_clarification("杭州到宁波", "route_planning") is False
     assert calls == [
         {
@@ -305,10 +302,7 @@ def test_build_planner_should_ignore_llm_clarification_reads_service_class_metho
         _looks_like_od_policy_query = staticmethod(lambda message: False)
         _infer_policy_subject = staticmethod(lambda message: "鲜花")
         _looks_like_green_channel_free_query = staticmethod(
-            lambda message, subject: calls.append(
-                {"message": message, "subject": subject}
-            )
-            or True
+            lambda message, subject: calls.append({"message": message, "subject": subject}) or True
         )
         _looks_like_od_query = staticmethod(lambda message: False)
 
@@ -317,10 +311,13 @@ def test_build_planner_should_ignore_llm_clarification_reads_service_class_metho
         policy_scope_keywords=("绿通", "绿色通道"),
     )
 
-    assert should_ignore(
-        latest_user_message="鲜花可以走绿通吗",
-        primary_category="policy",
-    ) is True
+    assert (
+        should_ignore(
+            latest_user_message="鲜花可以走绿通吗",
+            primary_category="policy",
+        )
+        is True
+    )
     assert calls == [{"message": "鲜花可以走绿通吗", "subject": "鲜花"}]
 
 
@@ -328,9 +325,7 @@ def test_planner_should_rebuild_steps_reads_service_class_methods() -> None:
     calls: list[str] = []
 
     class _FakePlannerService:
-        _looks_like_od_policy_query = staticmethod(
-            lambda message: calls.append(message) or False
-        )
+        _looks_like_od_policy_query = staticmethod(lambda message: calls.append(message) or False)
 
     should_rebuild = build_planner_should_rebuild_steps_for_primary_category(
         service_cls=_FakePlannerService,
@@ -381,8 +376,9 @@ def test_build_planner_steps_uses_service_class_step_callbacks() -> None:
 def test_build_planner_coerce_steps_wraps_enrich_step_metadata() -> None:
     calls: list[dict[str, object]] = []
     coerce = build_planner_coerce_steps(
-        enrich_step_metadata=lambda **kwargs: calls.append(kwargs)
-        or {"normalized": True, **kwargs["metadata"]},
+        enrich_step_metadata=lambda **kwargs: (
+            calls.append(kwargs) or {"normalized": True, **kwargs["metadata"]}
+        ),
     )
 
     steps = coerce(

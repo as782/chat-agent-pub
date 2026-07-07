@@ -63,7 +63,10 @@ def infer_policy_query_type(
         return "policy_scope_check"
     if callbacks.looks_like_od_policy_query(message):
         return "policy_interpretation"
-    if any(keyword in message for keyword in ("收费", "过路费", "通行费", "免费", "节假日", "跨天", "收费规则")):
+    if any(
+        keyword in message
+        for keyword in ("收费", "过路费", "通行费", "免费", "节假日", "跨天", "收费规则")
+    ):
         return "policy_interpretation"
     if any(keyword in message for keyword in ("标准", "规范", "口径", "办法", "规定")):
         return "policy_interpretation"
@@ -147,18 +150,23 @@ def infer_policy_focus(
         return knowledge_support_match.focus
     if infer_policy_subject(message) is not None and any(
         keyword in message
-        for keyword in ("绿通", "绿色通道", "鲜活农产品", "目录", "范围", "属于", "算不算", "适不适用")
+        for keyword in (
+            "绿通",
+            "绿色通道",
+            "鲜活农产品",
+            "目录",
+            "范围",
+            "属于",
+            "算不算",
+            "适不适用",
+        )
     ):
         return "政策适用范围判断"
-    if (
-        infer_od_policy_subject(
-            message,
-            config=config,
-            callbacks=callbacks,
-        )
-        is not None
-        and callbacks.looks_like_od_fee_or_free_query(message)
-    ):
+    if infer_od_policy_subject(
+        message,
+        config=config,
+        callbacks=callbacks,
+    ) is not None and callbacks.looks_like_od_fee_or_free_query(message):
         return "政策资格判断与路线收费说明"
     if callbacks.looks_like_od_policy_query(message):
         return "路线费用与通行政策规则"
@@ -239,13 +247,23 @@ def normalize_policy_subject(value: str) -> str | None:
     """规整政策范围判断中的主体对象。"""
 
     candidate = value.strip("：:，,。？? ")
-    for prefix in ("请问", "请教", "咨询", "我想问", "我想咨询", "帮我看看", "帮我查下", "帮我查一下", "问下"):
+    for prefix in (
+        "请问",
+        "请教",
+        "咨询",
+        "我想问",
+        "我想咨询",
+        "帮我看看",
+        "帮我查下",
+        "帮我查一下",
+        "问下",
+    ):
         if candidate.startswith(prefix):
             candidate = candidate[len(prefix) :].strip("：:，,。？? ")
             break
-    candidate = re_sub(r"(还能?|仍能|仍可|还可|还适用|仍适用|还适不适用|是否)$", "", candidate).strip(
-        "：:，,。？? "
-    )
+    candidate = re_sub(
+        r"(还能?|仍能|仍可|还可|还适用|仍适用|还适不适用|是否)$", "", candidate
+    ).strip("：:，,。？? ")
     if not candidate or len(candidate) > 40:
         return None
     if any(keyword in candidate for keyword in ("收费站", "服务区", "路线")):
@@ -310,9 +328,7 @@ def normalize_od_policy_subject(
         candidate = trimmed
 
     candidate = re_sub(r"^(把|将)", "", candidate).strip("：:，,。？? ")
-    candidate = re_sub(r"(上高速|走高速|跑高速|通行|过路)$", "", candidate).strip(
-        "：:，,。？? "
-    )
+    candidate = re_sub(r"(上高速|走高速|跑高速|通行|过路)$", "", candidate).strip("：:，,。？? ")
     if not candidate or len(candidate) > 40:
         return None
     if candidate in config.od_policy_generic_subjects:
@@ -402,6 +418,8 @@ def looks_like_green_channel_free_query(message: str, *, subject: str) -> bool:
         )
     ):
         return False
-    if any(keyword in normalized_subject for keyword in ("客车", "货车", "高速", "收费站", "服务区")):
+    if any(
+        keyword in normalized_subject for keyword in ("客车", "货车", "高速", "收费站", "服务区")
+    ):
         return False
     return True

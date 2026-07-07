@@ -43,7 +43,10 @@ def test_answer_node_builds_executor_results_context() -> None:
                 step_id="report_1",
                 executor="report",
                 is_success=True,
-                normalized_result={"query_time": "2026-03-31 09:00:00", "congestion_total_mile": 12.5},
+                normalized_result={
+                    "query_time": "2026-03-31 09:00:00",
+                    "congestion_total_mile": 12.5,
+                },
                 summary="已整理路网报告任务参数。",
             ),
         }
@@ -374,15 +377,26 @@ def test_network_report_prompt_requires_strict_table_column_rules() -> None:
     assert "数据来源仅限“收费站管制”" in NETWORK_REPORT_SUMMARY_PROMPT
     assert "写表前先按“收费站名称 + 道路方向”分组" in NETWORK_REPORT_SUMMARY_PROMPT
     assert "每条记录必须包含：" in NETWORK_REPORT_SUMMARY_PROMPT
-    assert "同一收费站、同一道路方向下，多个出入口或多个管控结果必须合并为一行。" in NETWORK_REPORT_SUMMARY_PROMPT
+    assert (
+        "同一收费站、同一道路方向下，多个出入口或多个管控结果必须合并为一行。"
+        in NETWORK_REPORT_SUMMARY_PROMPT
+    )
     assert "不得写拥堵、缓行、施工、事故或主线管制措施。" in NETWORK_REPORT_SUMMARY_PROMPT
     assert "数据来源仅限“主线管制”和“拥堵汇总”" in NETWORK_REPORT_SUMMARY_PROMPT
     assert "写表前先按“道路方向 + 具体路段”分组" in NETWORK_REPORT_SUMMARY_PROMPT
-    assert "同一具体路段上的多条独立拥堵/缓行记录也必须逐条拆成多行。" in NETWORK_REPORT_SUMMARY_PROMPT
-    assert "不得为了减少行数，把多个收费站、多个方向、多个路段或多个缓行点塞进同一个单元格。" in NETWORK_REPORT_SUMMARY_PROMPT
+    assert (
+        "同一具体路段上的多条独立拥堵/缓行记录也必须逐条拆成多行。" in NETWORK_REPORT_SUMMARY_PROMPT
+    )
+    assert (
+        "不得为了减少行数，把多个收费站、多个方向、多个路段或多个缓行点塞进同一个单元格。"
+        in NETWORK_REPORT_SUMMARY_PROMPT
+    )
     assert "最新结果包含三类数据：" in NETWORK_REPORT_SUMMARY_PROMPT
     assert "【拥堵汇总】" in NETWORK_REPORT_SUMMARY_PROMPT
-    assert "事件分类, 管制措施, 现场情况, 占道情况, 开始时间, 预期结束时间, 事件描述" in NETWORK_REPORT_SUMMARY_PROMPT
+    assert (
+        "事件分类, 管制措施, 现场情况, 占道情况, 开始时间, 预期结束时间, 事件描述"
+        in NETWORK_REPORT_SUMMARY_PROMPT
+    )
     assert "【主线管制】" in NETWORK_REPORT_SUMMARY_PROMPT
     assert "收费站名称, 出入口" in NETWORK_REPORT_SUMMARY_PROMPT
     assert "管制类型, 措施, 开始时间, 结束时间, 事件描述" in NETWORK_REPORT_SUMMARY_PROMPT
@@ -655,6 +669,7 @@ async def test_answer_node_reuses_tool_completion_result_without_new_llm_call(
 
     await engine.dispose()
 
+
 async def test_answer_node_regenerates_summary_for_multi_step_answer(
     tmp_path: Path,
     monkeypatch: MonkeyPatch,
@@ -887,7 +902,9 @@ async def test_answer_node_renders_network_report_with_llm_summary_and_stable_ta
             }
         )
 
-        assert result["final_result"].content.startswith("当前全网以局部管控为主，甬金高速金华段需重点关注。")
+        assert result["final_result"].content.startswith(
+            "当前全网以局部管控为主，甬金高速金华段需重点关注。"
+        )
         assert (
             "| G1512 | 甬金高速 | 金华段 | 佛堂收费站，宁波方向入口关闭、出口分流 | 无 |"
             in result["final_result"].content

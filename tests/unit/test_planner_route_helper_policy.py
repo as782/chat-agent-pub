@@ -58,11 +58,14 @@ def test_extract_od_pair_current_behavior(
 ) -> None:
     """固定当前 OD 提取规则，便于删除被覆盖旧定义。"""
 
-    assert extract_od_pair(
-        message,
-        callbacks=_ROUTE_HELPER_CALLBACKS,
-        config=_ROUTE_HELPER_CONFIG,
-    ) == expected_od_pair
+    assert (
+        extract_od_pair(
+            message,
+            callbacks=_ROUTE_HELPER_CALLBACKS,
+            config=_ROUTE_HELPER_CONFIG,
+        )
+        == expected_od_pair
+    )
     assert looks_like_od_query(
         message,
         callbacks=_ROUTE_HELPER_CALLBACKS,
@@ -86,11 +89,14 @@ def test_looks_like_explicit_route_query_current_behavior(
 ) -> None:
     """固定当前显式路线问题判断规则。"""
 
-    assert looks_like_explicit_route_query(
-        message,
-        looks_like_od_query=_ROUTE_HELPER_CALLBACKS.looks_like_od_query,
-        config=_ROUTE_HELPER_CONFIG,
-    ) is expected_result
+    assert (
+        looks_like_explicit_route_query(
+            message,
+            looks_like_od_query=_ROUTE_HELPER_CALLBACKS.looks_like_od_query,
+            config=_ROUTE_HELPER_CONFIG,
+        )
+        is expected_result
+    )
 
 
 @pytest.mark.parametrize(
@@ -111,8 +117,11 @@ def test_looks_like_direct_traffic_query_current_behavior(
 ) -> None:
     """固定当前直达路况判断规则。"""
 
-    assert looks_like_direct_traffic_query(
-        message,
-        callbacks=_ROUTE_HELPER_CALLBACKS,
-        config=_ROUTE_HELPER_CONFIG,
-    ) is expected_result
+    assert (
+        looks_like_direct_traffic_query(
+            message,
+            callbacks=_ROUTE_HELPER_CALLBACKS,
+            config=_ROUTE_HELPER_CONFIG,
+        )
+        is expected_result
+    )

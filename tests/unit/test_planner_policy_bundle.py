@@ -28,8 +28,9 @@ def test_build_planner_static_policy_bundle_assembles_configs_and_callbacks() ->
         looks_like_od_fee_or_free_query=lambda message: False,
         deduplicate_strings=lambda values: list(dict.fromkeys(values)),
         normalize_traffic_target=lambda message: message,
-        infer_traffic_context=lambda **kwargs: calls.append({"kind": "traffic", **kwargs})
-        or {"road": "G60"},
+        infer_traffic_context=lambda **kwargs: (
+            calls.append({"kind": "traffic", **kwargs}) or {"road": "G60"}
+        ),
         looks_like_soft_traffic_status_query=lambda message: False,
         normalize_traffic_road_candidate=lambda value: value,
         looks_like_generic_highway_report_query=lambda message: False,
@@ -64,14 +65,11 @@ def test_build_planner_static_policy_bundle_assembles_configs_and_callbacks() ->
         )
         is True
     )
-    assert (
-        bundle.query_intent_callbacks.infer_traffic_context(
-            "G60堵不堵",
-            "G60堵不堵",
-            ["G60"],
-        )
-        == {"road": "G60"}
-    )
+    assert bundle.query_intent_callbacks.infer_traffic_context(
+        "G60堵不堵",
+        "G60堵不堵",
+        ["G60"],
+    ) == {"road": "G60"}
     assert calls == [
         {
             "kind": "green",
@@ -97,10 +95,9 @@ def test_build_planner_service_static_policy_bundle_reads_service_class_methods(
         _looks_like_traffic_status_query = staticmethod(lambda message: True)
         _infer_policy_subject = staticmethod(lambda message: "鲜花")
         _looks_like_green_channel_free_query = staticmethod(
-            lambda message, subject: calls.append(
-                {"kind": "green", "message": message, "subject": subject}
+            lambda message, subject: (
+                calls.append({"kind": "green", "message": message, "subject": subject}) or True
             )
-            or True
         )
         _looks_like_knowledge_support_query = staticmethod(lambda message: False)
         _looks_like_explicit_route_query = staticmethod(lambda message: True)
@@ -138,8 +135,9 @@ def test_build_planner_service_static_policy_bundle_reads_service_class_methods(
 
     bundle = build_planner_service_static_policy_bundle(
         service_cls=_FakePlannerService,
-        infer_traffic_context=lambda **kwargs: calls.append({"kind": "traffic", **kwargs})
-        or {"road": "G60"},
+        infer_traffic_context=lambda **kwargs: (
+            calls.append({"kind": "traffic", **kwargs}) or {"road": "G60"}
+        ),
         looks_like_traffic_query_v1=lambda message: False,
         keyword_config=keyword_config,
     )
@@ -152,14 +150,11 @@ def test_build_planner_service_static_policy_bundle_reads_service_class_methods(
         )
         is True
     )
-    assert (
-        bundle.query_intent_callbacks.infer_traffic_context(
-            "G60堵不堵",
-            "G60堵不堵",
-            ["G60"],
-        )
-        == {"road": "G60"}
-    )
+    assert bundle.query_intent_callbacks.infer_traffic_context(
+        "G60堵不堵",
+        "G60堵不堵",
+        ["G60"],
+    ) == {"road": "G60"}
     assert calls == [
         {
             "kind": "green",

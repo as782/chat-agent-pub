@@ -40,7 +40,9 @@ class PlannerServiceProtocol(Protocol):
     def _infer_report_compare_mode(self, message: str) -> str | None: ...
     def _resolve_general_tool_name(self, latest_user_message: str) -> str | None: ...
     def _infer_answer_focus(
-        self, message: str, primary_category: ProblemCategory,
+        self,
+        message: str,
+        primary_category: ProblemCategory,
     ) -> str | None: ...
 
     # ── 查询判定相关 ──
@@ -49,5 +51,8 @@ class PlannerServiceProtocol(Protocol):
     def _looks_like_od_policy_query(self, latest_user_message: str) -> bool: ...
     def _looks_like_od_toll_query(self, latest_user_message: str) -> bool: ...
     def _looks_like_green_channel_free_query(
-        self, message: str, *, subject: str,
+        self,
+        message: str,
+        *,
+        subject: str,
     ) -> bool: ...

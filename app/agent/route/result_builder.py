@@ -23,9 +23,7 @@ def build_normalized_result(
     """提取路线查询结果中的完整业务字段。"""
     routes = response_payload.get("routes", [])
     normalized_routes = (
-        [route for route in routes if isinstance(route, dict)]
-        if isinstance(routes, list)
-        else []
+        [route for route in routes if isinstance(route, dict)] if isinstance(routes, list) else []
     )
     first_route = normalized_routes[0] if normalized_routes else {}
     route_summaries = build_route_summaries(
@@ -233,8 +231,8 @@ def extract_congestion_items(sections: list[dict[str, object]]) -> list[dict[str
         for congestion in raw_congestions:
             if not isinstance(congestion, dict) or should_filter_live_event(congestion):
                 continue
-            begin_milestone = (
-                congestion.get("beginMilestoneStr") or congestion.get("beginMilestone")
+            begin_milestone = congestion.get("beginMilestoneStr") or congestion.get(
+                "beginMilestone"
             )
             end_milestone = congestion.get("endMilestoneStr") or congestion.get("endMilestone")
             congestion_items.append(

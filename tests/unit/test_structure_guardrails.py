@@ -55,8 +55,7 @@ AGENT_NODE_CONTRACTS = {
     "app/agent/nodes/memory_node.py": "MemoryNode",
 }
 
-KNOWN_DUPLICATE_METHOD_BUDGETS = {
-}
+KNOWN_DUPLICATE_METHOD_BUDGETS = {}
 
 
 def _line_count(relative_path: str) -> int:
@@ -129,8 +128,7 @@ def test_no_new_untracked_oversized_python_modules() -> None:
             oversized_modules.append(f"{relative_path}: {actual_lines}")
 
     assert not oversized_modules, (
-        "发现未登记的超大 Python 模块；请拆分职责或更新结构治理基线："
-        f"{oversized_modules}"
+        f"发现未登记的超大 Python 模块；请拆分职责或更新结构治理基线：{oversized_modules}"
     )
 
 
@@ -184,9 +182,9 @@ def test_no_new_duplicate_methods_in_planner_hotspots() -> None:
                     method_counts[node.name] = method_counts.get(node.name, 0) + 1
             for method_name, count in method_counts.items():
                 if count > 1:
-                    duplicate_method_counts[
-                        f"{relative_path}::{class_node.name}.{method_name}"
-                    ] = count
+                    duplicate_method_counts[f"{relative_path}::{class_node.name}.{method_name}"] = (
+                        count
+                    )
 
     unexpected_duplicates = sorted(
         set(duplicate_method_counts) - set(KNOWN_DUPLICATE_METHOD_BUDGETS)
@@ -198,10 +196,8 @@ def test_no_new_duplicate_methods_in_planner_hotspots() -> None:
     )
 
     assert not unexpected_duplicates, (
-        "发现新的重复方法定义；请提取策略/工具函数，不要继续覆盖同名方法："
-        f"{unexpected_duplicates}"
+        f"发现新的重复方法定义；请提取策略/工具函数，不要继续覆盖同名方法：{unexpected_duplicates}"
     )
     assert not over_budget_duplicates, (
-        "重复方法定义数量增加；当前阶段只允许减少重复定义："
-        f"{over_budget_duplicates}"
+        f"重复方法定义数量增加；当前阶段只允许减少重复定义：{over_budget_duplicates}"
     )

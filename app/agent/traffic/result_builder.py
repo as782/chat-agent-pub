@@ -91,6 +91,7 @@ def build_traffic_context(
         ]
     )
 
+
 __all__ = [
     "build_compact_traffic_context",
     "build_compact_traffic_context_blocks",

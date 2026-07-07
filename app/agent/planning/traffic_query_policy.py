@@ -187,11 +187,15 @@ def normalize_traffic_road_candidate(
     }:
         return None
     if (
-        any(keyword in candidate for keyword in ("收费站", "收费口", "入口", "出口", "枢纽", "互通"))
+        any(
+            keyword in candidate for keyword in ("收费站", "收费口", "入口", "出口", "枢纽", "互通")
+        )
         and looks_like_road_code(candidate) is False
     ):
         return None
-    if any(keyword in candidate for keyword in ("所属高速", "所属高速公路", "哪条高速", "哪个高速")):
+    if any(
+        keyword in candidate for keyword in ("所属高速", "所属高速公路", "哪条高速", "哪个高速")
+    ):
         return None
     return candidate
 
@@ -222,7 +226,9 @@ def should_force_multi_road_traffic(
     if has_explicit_report_intent(latest_user_message):
         return False
 
-    traffic_or_compare_keywords = tuple(network_traffic_keywords) + tuple(multi_road_compare_keywords)
+    traffic_or_compare_keywords = tuple(network_traffic_keywords) + tuple(
+        multi_road_compare_keywords
+    )
     return any(keyword in latest_user_message for keyword in traffic_or_compare_keywords)
 
 

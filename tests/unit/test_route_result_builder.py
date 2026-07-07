@@ -215,8 +215,7 @@ def test_build_compact_route_block_uses_placeholders_and_formatting() -> None:
     assert "途经路段：杭金衢高速" in route_block
     assert "诸暨服务区（上行）" in route_block
     assert (
-        "K120+0-K128+0（上行）：施工占道 | 2026-04-15 08:00:00-2026-04-15 09:00:00 | "
-        "管制措施：暂无"
+        "K120+0-K128+0（上行）：施工占道 | 2026-04-15 08:00:00-2026-04-15 09:00:00 | 管制措施：暂无"
     ) in route_block
     assert "未知收费站（入口未知 / 出口关闭）" in route_block
     assert "K120+0-K128+0（上行）：暂无描述 | 开始时间：未知 | 管制措施：暂无" in route_block
@@ -238,8 +237,11 @@ def test_build_compact_route_context_and_success_summary_use_fallback_values() -
 
     assert "查询参数：起点：未知，终点：未知，共查询路线方案（共 1 条）：" in compact_context
     assert "方案 1 [未标注]：路线共1km | 预计耗时10分 | 费用过路费0元" in compact_context
-    assert build_compact_route_context(
-        resolved_arguments=ResolvedArguments(category="route_planning", arguments={}),
-        response_payload={"routes": []},
-    ) == ""
+    assert (
+        build_compact_route_context(
+            resolved_arguments=ResolvedArguments(category="route_planning", arguments={}),
+            response_payload={"routes": []},
+        )
+        == ""
+    )
     assert build_success_summary({"routes": [{}, {}]}) == "路线查询成功，命中 2 条路线方案。"

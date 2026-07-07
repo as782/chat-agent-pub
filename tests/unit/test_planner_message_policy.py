@@ -16,4 +16,7 @@ def test_build_planner_messages_uses_trimmed_latest_user_message() -> None:
     assert messages[0].role == "system"
     assert messages[0].content == "system prompt\n\njson prompt"
     assert messages[1].role == "user"
-    assert messages[1].content == "请根据下面的用户问题生成分类与执行计划。\nlatest_user_message: 杭州到宁波怎么走"
+    assert (
+        messages[1].content
+        == "请根据下面的用户问题生成分类与执行计划。\nlatest_user_message: 杭州到宁波怎么走"
+    )

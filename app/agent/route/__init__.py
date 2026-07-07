@@ -2,6 +2,7 @@
 
 包含路线上下文格式化、结果构建、道路推断等功能。
 """
+
 from app.agent.route.context_formatter import (
     deduplicate_strings,
     format_distance_km,

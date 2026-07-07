@@ -1,4 +1,5 @@
 """OpenAI 兼容适配子包 —— SSE 流式构建、工具调用格式转换。"""
+
 from app.services.openai_compat.stream_builder import (  # noqa: F401
     _OpenAIStreamChunkBuilder,
     build_stream_error_payload,

@@ -290,19 +290,21 @@ def test_service_area_record_from_mapping_minimal_fields() -> None:
 
 
 def test_service_area_record_from_mapping_with_all_fields() -> None:
-    record = ServiceAreaRecord.from_mapping({
-        "name": "嵊州服务区(常台)",
-        "geographical_zone": "东区",
-        "road_id": "33161",
-        "road_gb_code": "G1522",
-        "road_name": "G1522常台高速（上三）",
-        "direction_type": "02",
-        "direction": "下行",
-        "direction_name": "绍兴方向",
-        "direction_aliasname": "绍向",
-        "start_site": "台州",
-        "end_site": "绍兴",
-    })
+    record = ServiceAreaRecord.from_mapping(
+        {
+            "name": "嵊州服务区(常台)",
+            "geographical_zone": "东区",
+            "road_id": "33161",
+            "road_gb_code": "G1522",
+            "road_name": "G1522常台高速（上三）",
+            "direction_type": "02",
+            "direction": "下行",
+            "direction_name": "绍兴方向",
+            "direction_aliasname": "绍向",
+            "start_site": "台州",
+            "end_site": "绍兴",
+        }
+    )
 
     assert record.canonical_name == "嵊州服务区(常台)"
     assert record.group_name == "嵊州服务区"

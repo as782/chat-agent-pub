@@ -29,9 +29,7 @@ _GENERIC_ROAD_PATTERN = re.compile(
     r"(?P<name>(?:[GS]\d{1,4})?[\u4e00-\u9fffA-Za-z0-9·\-（）()]{1,20}?"
     r"(?:高速|快速路|西线|东线|南线|北线))"
 )
-_LEADING_RELATION_PATTERN = re.compile(
-    r"^(?:从|由|到|至|开到|开往|前往|去往|往|去|回|在|位于)+"
-)
+_LEADING_RELATION_PATTERN = re.compile(r"^(?:从|由|到|至|开到|开往|前往|去往|往|去|回|在|位于)+")
 _RELATION_PATTERN = re.compile(r"(?:去往|前往|开往|开到|从|由|到|至|往|去|回|在|位于)")
 _REGION_TRANSPORT_SUFFIXES = ("东", "南", "西", "北", "站", "虹桥")
 

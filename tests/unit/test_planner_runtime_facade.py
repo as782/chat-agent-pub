@@ -146,23 +146,25 @@ def test_planner_runtime_facade_parse_llm_plan_rebuilds_steps_and_ignores_clarif
         build_llm_plan_assembly_callbacks=lambda: LlmPlanAssemblyCallbacks(
             extract_answer_metadata=lambda steps: {"focus": "summary"},
             should_rebuild_steps=lambda steps, primary_category, latest_user_message: True,
-            build_steps=lambda *args: captured_build_steps.append(
-                {
-                    "primary_category": args[0],
-                    "has_requested_tools": args[1],
-                    "general_tool_name": args[2],
-                    "latest_user_message": args[3],
-                    "answer_metadata": args[4],
-                }
-            )
-            or [
-                ExecutionStep(
-                    step_id="route_1",
-                    executor="route",
-                    goal="查询路线",
-                    metadata={},
+            build_steps=lambda *args: (
+                captured_build_steps.append(
+                    {
+                        "primary_category": args[0],
+                        "has_requested_tools": args[1],
+                        "general_tool_name": args[2],
+                        "latest_user_message": args[3],
+                        "answer_metadata": args[4],
+                    }
                 )
-            ],
+                or [
+                    ExecutionStep(
+                        step_id="route_1",
+                        executor="route",
+                        goal="查询路线",
+                        metadata={},
+                    )
+                ]
+            ),
             enrich_answer_metadata=lambda metadata, latest_user_message, primary_category: metadata,
             should_ignore_llm_clarification=lambda latest_user_message, primary_category: True,
             coerce_bool=bool,
@@ -207,20 +209,24 @@ def test_planner_runtime_facade_build_fallback_plan_uses_classification_and_step
     captured_classification_calls: list[dict[str, object]] = []
     captured_build_steps_calls: list[dict[str, object]] = []
     facade = _build_runtime_facade(
-        resolve_planner_classification=lambda **kwargs: captured_classification_calls.append(kwargs)
-        or PlannerClassificationContext(
-            primary_category="traffic_status",
-            general_tool_name=None,
-        ),
-        build_steps=lambda **kwargs: captured_build_steps_calls.append(kwargs)
-        or [
-            ExecutionStep(
-                step_id="traffic_1",
-                executor="traffic",
-                goal="查询路况",
-                metadata={},
+        resolve_planner_classification=lambda **kwargs: (
+            captured_classification_calls.append(kwargs)
+            or PlannerClassificationContext(
+                primary_category="traffic_status",
+                general_tool_name=None,
             )
-        ],
+        ),
+        build_steps=lambda **kwargs: (
+            captured_build_steps_calls.append(kwargs)
+            or [
+                ExecutionStep(
+                    step_id="traffic_1",
+                    executor="traffic",
+                    goal="查询路况",
+                    metadata={},
+                )
+            ]
+        ),
     )
 
     plan = facade.build_fallback_plan(
@@ -292,9 +298,7 @@ def test_build_planner_runtime_facade_wires_service_callables() -> None:
 
         _looks_like_od_policy_query = staticmethod(lambda message: False)
         _infer_policy_subject = staticmethod(lambda message: None)
-        _looks_like_green_channel_free_query = staticmethod(
-            lambda message, subject=None: False
-        )
+        _looks_like_green_channel_free_query = staticmethod(lambda message, subject=None: False)
         _looks_like_od_query = staticmethod(lambda message: False)
         _looks_like_od_toll_query = staticmethod(lambda message: False)
 
@@ -304,20 +308,19 @@ def test_build_planner_runtime_facade_wires_service_callables() -> None:
                 "_FakeStaticPolicyBundle",
                 (),
                 {
-                        "primary_category_callbacks": PrimaryCategoryPolicyCallbacks(
-                            extract_explicit_road_targets=lambda message: [],
-                            looks_like_od_query=lambda message: False,
-                            has_direct_traffic_target=lambda message: calls.append(
-                                {"kind": "classify", "message": message}
-                            )
-                            or True,
-                            looks_like_traffic_status_query=lambda message: calls.append(
-                                {"kind": "status_query", "message": message}
-                            )
-                            or ("堵" in message),
-                            infer_policy_subject=lambda message: None,
-                            looks_like_green_channel_free_query=lambda message, subject: False,
-                            looks_like_knowledge_support_query=lambda message: False,
+                    "primary_category_callbacks": PrimaryCategoryPolicyCallbacks(
+                        extract_explicit_road_targets=lambda message: [],
+                        looks_like_od_query=lambda message: False,
+                        has_direct_traffic_target=lambda message: (
+                            calls.append({"kind": "classify", "message": message}) or True
+                        ),
+                        looks_like_traffic_status_query=lambda message: (
+                            calls.append({"kind": "status_query", "message": message})
+                            or ("堵" in message)
+                        ),
+                        infer_policy_subject=lambda message: None,
+                        looks_like_green_channel_free_query=lambda message, subject: False,
+                        looks_like_knowledge_support_query=lambda message: False,
                         looks_like_explicit_route_query=lambda message: False,
                         looks_like_od_toll_query=lambda message: False,
                         looks_like_od_policy_query=lambda message: False,

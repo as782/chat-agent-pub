@@ -8,8 +8,9 @@ from langchain_core.messages import AIMessage, AIMessageChunk
 
 
 def test_llm_client_patches_langchain_openai_to_keep_reasoning_content() -> None:
-    import app.clients.llm_client as llm_client_module
     import langchain_openai.chat_models.base as langchain_openai_base
+
+    import app.clients.llm_client as llm_client_module
 
     importlib.reload(llm_client_module)
 
@@ -26,8 +27,9 @@ def test_llm_client_patches_langchain_openai_to_keep_reasoning_content() -> None
 
 
 def test_llm_client_patches_langchain_openai_stream_chunks_to_keep_reasoning_content() -> None:
-    import app.clients.llm_client as llm_client_module
     import langchain_openai.chat_models.base as langchain_openai_base
+
+    import app.clients.llm_client as llm_client_module
 
     importlib.reload(llm_client_module)
 

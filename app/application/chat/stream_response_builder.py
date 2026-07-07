@@ -117,9 +117,7 @@ class StreamResponseBuilder:
             chunks_to_emit = [
                 filtered_chunk
                 for buffered_chunk in stream_state.tool_round_chunks
-                if (
-                    filtered_chunk := self.filter_tool_round_chunk_for_tool_calls(buffered_chunk)
-                )
+                if (filtered_chunk := self.filter_tool_round_chunk_for_tool_calls(buffered_chunk))
                 is not None
             ]
         else:
@@ -324,9 +322,7 @@ class StreamResponseBuilder:
             return
 
         if stream_state.first_payload_duration_ms is None:
-            stream_state.first_payload_duration_ms = (
-                perf_counter() - request_start_time
-            ) * 1000
+            stream_state.first_payload_duration_ms = (perf_counter() - request_start_time) * 1000
         stream_state.has_emitted_payload = True
         yield chunk_builder._build_content_payload(payload_content)
 

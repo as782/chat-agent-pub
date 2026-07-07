@@ -30,7 +30,9 @@ def test_normalize_network_report_summary_text_stops_before_table() -> None:
     text = "AI播报总结：当前路网整体平稳。\n\n| 道路编号 | 高速名称 |\n| --- | --- |"
 
     assert normalize_network_report_summary_text(text) == "当前路网整体平稳。"
-    assert strip_network_report_summary_prefix("播报总结：当前路网整体平稳。") == "当前路网整体平稳。"
+    assert (
+        strip_network_report_summary_prefix("播报总结：当前路网整体平稳。") == "当前路网整体平稳。"
+    )
 
 
 def test_extract_reasoning_text_and_serialize_tool_calls() -> None:
@@ -67,4 +69,6 @@ def test_normalize_tool_message_content_supports_list_payloads() -> None:
         name="calculator",
     )
 
-    assert normalize_tool_message_content(message) == "执行结果：{'type': 'metadata', 'value': 1}完成"
+    assert (
+        normalize_tool_message_content(message) == "执行结果：{'type': 'metadata', 'value': 1}完成"
+    )

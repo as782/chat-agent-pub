@@ -187,9 +187,7 @@ def should_use_composite_prompt(state: AgentState) -> bool:
     execution_plan = state.get("execution_plan")
     if isinstance(execution_plan, object) and hasattr(execution_plan, "steps"):
         planned_executors = {
-            step.executor
-            for step in execution_plan.steps
-            if step.executor != "answer"
+            step.executor for step in execution_plan.steps if step.executor != "answer"
         }
         if len(planned_executors) >= 2:
             return True
@@ -229,9 +227,7 @@ def build_composite_answer_instruction(
     focus = resolve_planner_focus(state) or resolve_answer_focus(state)
     executed_executors = sorted(collect_executed_executors(state))
 
-    instruction_parts = [
-        BRIEF_COMPOSITE_ANSWER_PROMPT if brief_answer else COMPOSITE_ANSWER_PROMPT
-    ]
+    instruction_parts = [BRIEF_COMPOSITE_ANSWER_PROMPT if brief_answer else COMPOSITE_ANSWER_PROMPT]
     if focus:
         instruction_parts.append(f"本轮回答焦点：{focus}")
     if executed_executors:
@@ -302,9 +298,7 @@ def resolve_route_summary_focus(state: AgentState) -> str | None:
     planned_executors: set[str] = set()
     if isinstance(execution_plan, object) and hasattr(execution_plan, "steps"):
         planned_executors = {
-            step.executor
-            for step in execution_plan.steps
-            if step.executor != "answer"
+            step.executor for step in execution_plan.steps if step.executor != "answer"
         }
     has_route_context = "route" in executed_executors or "route" in planned_executors
 
@@ -312,7 +306,10 @@ def resolve_route_summary_focus(state: AgentState) -> str | None:
         return "收费判断。优先回答是否收费、免费时间窗口、按什么时间规则判定，以及还缺哪些条件。"
     if has_route_context:
         if looks_like_route_query(message):
-            return "路线推荐与关键路况。优先按“推荐路线 -> 预计时长 -> 关键路况 -> 口述式总结”组织回答。"
+            return (
+                "路线推荐与关键路况。优先按“推荐路线 -> 预计时长 -> 关键路况 "
+                "-> 口述式总结”组织回答。"
+            )
         return "路况与管制。优先给整体通行判断，再补充关键路段、收费站、匝道和必要的路线补充。"
     if looks_like_traffic_query(message):
         return "路况与管制。"
@@ -369,9 +366,7 @@ def should_apply_route_policy_fee_guardrail(
         if not (isinstance(execution_plan, object) and hasattr(execution_plan, "steps")):
             return False
         planned_executors = {
-            step.executor
-            for step in execution_plan.steps
-            if step.executor != "answer"
+            step.executor for step in execution_plan.steps if step.executor != "answer"
         }
         if not {"route", "rag"}.issubset(planned_executors):
             return False
@@ -400,9 +395,7 @@ def has_route_and_traffic_context(state: AgentState) -> bool:
     execution_plan = state.get("execution_plan")
     if isinstance(execution_plan, object) and hasattr(execution_plan, "steps"):
         planned_executors = {
-            step.executor
-            for step in execution_plan.steps
-            if step.executor != "answer"
+            step.executor for step in execution_plan.steps if step.executor != "answer"
         }
         return {"route", "traffic"}.issubset(planned_executors)
     return False
@@ -417,9 +410,7 @@ def resolve_answer_focus(state: AgentState) -> str:
     planned_executors: set[str] = set()
     if isinstance(execution_plan, object) and hasattr(execution_plan, "steps"):
         planned_executors = {
-            step.executor
-            for step in execution_plan.steps
-            if step.executor != "answer"
+            step.executor for step in execution_plan.steps if step.executor != "answer"
         }
     has_route_context = "route" in executed_executors or "route" in planned_executors
 
@@ -427,7 +418,10 @@ def resolve_answer_focus(state: AgentState) -> str:
         return "收费判断。优先回答是否收费、免费时间窗口、按什么时间规则判定，以及还缺哪些条件。"
     if has_route_context:
         if looks_like_route_query(message):
-            return "路线推荐与关键路况。优先按“推荐路线 -> 预计时长 -> 关键路况 -> 口述式总结”组织回答。"
+            return (
+                "路线推荐与关键路况。优先按“推荐路线 -> 预计时长 -> 关键路况 "
+                "-> 口述式总结”组织回答。"
+            )
         return "路况与管制。优先给整体通行判断，再补充关键路段、收费站、匝道和必要的路线补充。"
     if looks_like_route_query(message):
         return "出行方案。优先回答推荐路线、预计时长和关键提醒。"

@@ -62,12 +62,14 @@ def test_planner_step_metadata_facade_normalizes_traffic_metadata_after_merge() 
             "road": "沪昆高速",
             "target": "杭州方向",
         },
-        normalize_traffic_metadata=lambda **kwargs: captured_calls.append(kwargs)
-        or {
-            **kwargs["metadata"],
-            "road": "G60",
-            "road_code": "G60",
-        },
+        normalize_traffic_metadata=lambda **kwargs: (
+            captured_calls.append(kwargs)
+            or {
+                **kwargs["metadata"],
+                "road": "G60",
+                "road_code": "G60",
+            }
+        ),
     )
 
     metadata = facade.enrich_step_metadata(
@@ -94,10 +96,12 @@ def test_planner_step_metadata_facade_normalizes_traffic_metadata_after_merge() 
 def test_build_planner_step_metadata_facade_wires_injected_callables() -> None:
     calls: list[dict[str, object]] = []
     facade = build_planner_step_metadata_facade(
-        infer_step_metadata=lambda **kwargs: calls.append({"kind": "infer", **kwargs})
-        or {"query": kwargs["latest_user_message"]},
-        normalize_traffic_metadata=lambda **kwargs: calls.append({"kind": "normalize", **kwargs})
-        or kwargs["metadata"],
+        infer_step_metadata=lambda **kwargs: (
+            calls.append({"kind": "infer", **kwargs}) or {"query": kwargs["latest_user_message"]}
+        ),
+        normalize_traffic_metadata=lambda **kwargs: (
+            calls.append({"kind": "normalize", **kwargs}) or kwargs["metadata"]
+        ),
     )
 
     metadata = facade.enrich_step_metadata(

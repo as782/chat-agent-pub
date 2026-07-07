@@ -38,7 +38,9 @@ def _build_callbacks() -> LlmPlanAssemblyCallbacks:
             **metadata,
             "enriched": True,
         },
-        should_ignore_llm_clarification=lambda latest_user_message, primary_category: "到" in latest_user_message,
+        should_ignore_llm_clarification=lambda latest_user_message, primary_category: (
+            "到" in latest_user_message
+        ),
         coerce_bool=lambda value: value is True,
         finalization_callbacks=ExecutionPlanFinalizationCallbacks(
             resolve_execution_mode=lambda steps: "single_step",

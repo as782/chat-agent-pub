@@ -245,9 +245,7 @@ def match_records(
         if sc <= 0:
             continue
         query_term = (
-            record.preferred_query_terms[0]
-            if record.preferred_query_terms
-            else record.group_name
+            record.preferred_query_terms[0] if record.preferred_query_terms else record.group_name
         )
         ranked.append(
             MatchResult(

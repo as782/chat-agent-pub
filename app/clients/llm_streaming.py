@@ -145,9 +145,7 @@ class LLMStreamHandler:
         final_prompt_tokens = 0
         final_completion_tokens = 0
         final_total_tokens = 0
-        resolved_model_name = (
-            requested_model_name or self._client._settings.resolved_openai_model
-        )
+        resolved_model_name = requested_model_name or self._client._settings.resolved_openai_model
 
         try:
             async for llm_chunk in runnable.astream(llm_messages):

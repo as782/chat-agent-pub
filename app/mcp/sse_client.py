@@ -61,7 +61,8 @@ class McpSseClient:
         except Exception:
             LOGGER.warning(
                 (
-                    "MCP SSE list_tools failed: endpoint=%s duration_ms=%.2f connect_timeout_seconds=%.2f "
+                    "MCP SSE list_tools failed: endpoint=%s duration_ms=%.2f "
+                    "connect_timeout_seconds=%.2f "
                     "read_timeout_seconds=%.2f"
                 ),
                 endpoint,
@@ -82,7 +83,8 @@ class McpSseClient:
         ]
         LOGGER.info(
             (
-                    "MCP SSE list_tools completed: endpoint=%s duration_ms=%.2f connect_timeout_seconds=%.2f "
+                "MCP SSE list_tools completed: endpoint=%s duration_ms=%.2f "
+                "connect_timeout_seconds=%.2f "
                 "read_timeout_seconds=%.2f tool_count=%s"
             ),
             endpoint,

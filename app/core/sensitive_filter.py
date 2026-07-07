@@ -119,17 +119,22 @@ def mask_extra_fields(extra: dict[str, Any] | None) -> dict[str, Any] | None:
         return None
 
     sensitive_keys = {
-        "api_key", "apikey", "secret_key", "access_token",
-        "auth_token", "bearer_token", "password", "passwd",
-        "messages", "prompt", "tool_output",
+        "api_key",
+        "apikey",
+        "secret_key",
+        "access_token",
+        "auth_token",
+        "bearer_token",
+        "password",
+        "passwd",
+        "messages",
+        "prompt",
+        "tool_output",
     }
 
     for key in list(extra.keys()):
         key_normalized = key.lower().replace("_", "")
-        if any(
-            sensitive.replace("_", "") in key_normalized
-            for sensitive in sensitive_keys
-        ):
+        if any(sensitive.replace("_", "") in key_normalized for sensitive in sensitive_keys):
             extra[key] = "***MASKED***"
 
     return extra

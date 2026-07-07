@@ -3,6 +3,7 @@
 实际逻辑已迁移至 app.agent.route 子目录。
 本文件保留为 thin re-export 以兼容现有导入路径。
 """
+
 from app.agent.route.result_builder import (  # noqa: F401 - facade re-export
     build_normalized_result,
     build_route_summaries,

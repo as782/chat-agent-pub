@@ -91,11 +91,13 @@ def should_force_network_report(
 ) -> bool:
     """识别更适合走全路网报表分支的问题。"""
 
-    has_network_scope = any(keyword in latest_user_message for keyword in config.network_scope_keywords)
-    has_network_traffic = any(keyword in latest_user_message for keyword in config.network_traffic_keywords)
-    return (
-        has_network_scope and has_network_traffic
-    ) or looks_like_generic_highway_report_query(
+    has_network_scope = any(
+        keyword in latest_user_message for keyword in config.network_scope_keywords
+    )
+    has_network_traffic = any(
+        keyword in latest_user_message for keyword in config.network_traffic_keywords
+    )
+    return (has_network_scope and has_network_traffic) or looks_like_generic_highway_report_query(
         latest_user_message=latest_user_message,
         callbacks=callbacks,
         config=config,
@@ -120,7 +122,9 @@ def infer_primary_category(
         latest_user_message.startswith("知识库:")
         or normalized_message.startswith("knowledge:")
         or normalized_message.startswith("konwledge:")
-        or any(keyword in latest_user_message for keyword in ("政策", "制度", "标准", "规范", "口径"))
+        or any(
+            keyword in latest_user_message for keyword in ("政策", "制度", "标准", "规范", "口径")
+        )
         or callbacks.looks_like_knowledge_support_query(latest_user_message)
         or (
             inferred_policy_subject is not None
@@ -131,7 +135,15 @@ def infer_primary_category(
                 )
                 or any(
                     keyword in latest_user_message
-                    for keyword in ("绿通", "绿色通道", "鲜活农产品", "目录", "范围", "属于", "算不算")
+                    for keyword in (
+                        "绿通",
+                        "绿色通道",
+                        "鲜活农产品",
+                        "目录",
+                        "范围",
+                        "属于",
+                        "算不算",
+                    )
                 )
             )
         )

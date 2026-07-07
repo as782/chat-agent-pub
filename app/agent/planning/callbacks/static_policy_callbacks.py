@@ -167,20 +167,16 @@ def build_route_helper_policy_callbacks(
         normalize_traffic_target=dto.normalize_traffic_target,
         extract_explicit_road_targets=dto.extract_explicit_road_targets,
         infer_traffic_context=(
-            lambda message, normalized_target, explicit_roads: (
-                dto.infer_traffic_context(
-                    message=message,
-                    normalized_target=normalized_target,
-                    explicit_roads=explicit_roads,
-                )
+            lambda message, normalized_target, explicit_roads: dto.infer_traffic_context(
+                message=message,
+                normalized_target=normalized_target,
+                explicit_roads=explicit_roads,
             )
         ),
         looks_like_soft_traffic_status_query=dto.looks_like_soft_traffic_status_query,
         looks_like_od_query=dto.looks_like_od_query,
         normalize_traffic_road_candidate=dto.normalize_traffic_road_candidate,
-        looks_like_generic_highway_report_query=(
-            dto.looks_like_generic_highway_report_query
-        ),
+        looks_like_generic_highway_report_query=(dto.looks_like_generic_highway_report_query),
     )
 
 
@@ -227,24 +223,18 @@ def build_query_intent_policy_callbacks(
         extract_explicit_road_targets=dto.extract_explicit_road_targets,
         normalize_traffic_target=dto.normalize_traffic_target,
         infer_traffic_context=(
-            lambda message, normalized_target, explicit_roads: (
-                dto.infer_traffic_context(
-                    message=message,
-                    normalized_target=normalized_target,
-                    explicit_roads=explicit_roads,
-                )
+            lambda message, normalized_target, explicit_roads: dto.infer_traffic_context(
+                message=message,
+                normalized_target=normalized_target,
+                explicit_roads=explicit_roads,
             )
         ),
         looks_like_soft_traffic_status_query=dto.looks_like_soft_traffic_status_query,
         looks_like_od_query=dto.looks_like_od_query,
         normalize_traffic_road_candidate=dto.normalize_traffic_road_candidate,
-        looks_like_generic_highway_report_query=(
-            dto.looks_like_generic_highway_report_query
-        ),
+        looks_like_generic_highway_report_query=(dto.looks_like_generic_highway_report_query),
         looks_like_explicit_route_query=dto.looks_like_explicit_route_query,
-        looks_like_toll_station_attribution_query=(
-            dto.looks_like_toll_station_attribution_query
-        ),
+        looks_like_toll_station_attribution_query=(dto.looks_like_toll_station_attribution_query),
         match_knowledge_support_query=dto.match_knowledge_support_query,
         infer_od_policy_subject=dto.infer_od_policy_subject,
         looks_like_traffic_query_v1=dto.looks_like_traffic_query_v1,
@@ -278,4 +268,3 @@ def build_query_intent_policy_config(
         direct_traffic_alias_pattern=dto.direct_traffic_alias_pattern,
         side_location_pattern=dto.side_location_pattern,
     )
-

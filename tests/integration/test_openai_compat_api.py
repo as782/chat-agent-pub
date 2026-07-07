@@ -247,6 +247,7 @@ def test_openai_compat_chat_completions_streams_wrapped_reasoning_content(
     assert '"reasoning_content"' not in response_body
     assert "[DONE]" in response_body
 
+
 def test_openai_compat_chat_completions_rejects_unsupported_tool(app_client: TestClient) -> None:
     """验证兼容接口会拒绝未注册的工具名称。"""
 
@@ -290,7 +291,17 @@ def test_openai_compat_stream_returns_json_error_when_first_chunk_fails(
     ) -> AsyncIterator[AIMessageChunk]:
         """模拟在第一个流式块之前就发生上游限流错误。"""
 
-        del self, messages, model_name, api_key, base_url, timeout_seconds, tools, tool_choice, enable_thinking
+        del (
+            self,
+            messages,
+            model_name,
+            api_key,
+            base_url,
+            timeout_seconds,
+            tools,
+            tool_choice,
+            enable_thinking,
+        )
 
         async def iterator() -> AsyncIterator[AIMessageChunk]:
             raise UpstreamServiceException(

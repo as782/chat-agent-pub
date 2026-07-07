@@ -133,9 +133,10 @@ def has_direct_traffic_target(
         normalized_target,
         callbacks.extract_explicit_road_targets(latest_user_message),
     )
-    if getattr(inferred_context, "toll_station", None) is not None or getattr(
-        inferred_context, "direction", None
-    ) is not None:
+    if (
+        getattr(inferred_context, "toll_station", None) is not None
+        or getattr(inferred_context, "direction", None) is not None
+    ):
         return True
     alias_match = config.direct_traffic_alias_pattern.search(normalized_target)
     if alias_match is None:
@@ -243,7 +244,10 @@ def infer_traffic_focus(
         return "congestion"
     if any(keyword in message for keyword in ("事故",)):
         return "accident"
-    if any(keyword in message for keyword in ("施工", "封闭", "管制", "关闭", "正常通行", "正常吗", "可以上吗")):
+    if any(
+        keyword in message
+        for keyword in ("施工", "封闭", "管制", "关闭", "正常通行", "正常吗", "可以上吗")
+    ):
         return "control"
     if any(keyword in message for keyword in ("收费站",)):
         return "toll"
@@ -264,12 +268,9 @@ def infer_answer_focus(
     knowledge_support_match = callbacks.match_knowledge_support_query(message)
     if knowledge_support_match is not None:
         return knowledge_support_match.focus
-    if (
-        callbacks.infer_od_policy_subject(message) is not None
-        and looks_like_od_fee_or_free_query(
-            message,
-            looks_like_od_query=callbacks.looks_like_od_query,
-        )
+    if callbacks.infer_od_policy_subject(message) is not None and looks_like_od_fee_or_free_query(
+        message,
+        looks_like_od_query=callbacks.looks_like_od_query,
     ):
         return "政策资格判断与路线收费说明"
     if looks_like_od_policy_query(

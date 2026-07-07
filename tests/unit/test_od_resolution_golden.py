@@ -93,9 +93,7 @@ class TestContainsNonPlaceContext:
             "免费",
         ],
     )
-    def test_contains_non_place_context_returns_true_for_non_place_values(
-        self, value: str
-    ) -> None:
+    def test_contains_non_place_context_returns_true_for_non_place_values(self, value: str) -> None:
         """泛化占位词应被识别为非地名。"""
         assert contains_non_place_context(value) is True
 
@@ -109,9 +107,7 @@ class TestContainsNonPlaceContext:
             "浙江省杭州市",
         ],
     )
-    def test_contains_non_place_context_returns_false_for_place_names(
-        self, value: str
-    ) -> None:
+    def test_contains_non_place_context_returns_false_for_place_names(self, value: str) -> None:
         """真实地名不应被误判为非地名。"""
         assert contains_non_place_context(value) is False
 

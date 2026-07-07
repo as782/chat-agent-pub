@@ -173,7 +173,9 @@ def read_first_sheet(path: Path) -> list[dict[str, str]]:
         if sheet is None:
             raise ValueError(f"No worksheet found in {path}")
 
-        rel_id = sheet.attrib["{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"]
+        rel_id = sheet.attrib[
+            "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+        ]
         target = rel_map[rel_id]
         sheet_path = target if target.startswith("xl/") else f"xl/{target}"
         rows = _read_sheet_rows(zf, sheet_path, shared_strings)
@@ -470,8 +472,7 @@ def main() -> None:
             completed += 1
             status = result.get("request_ok", "N")
             print(
-                f"[{completed}/{len(cases)}] "
-                f"{case['case_type']} {case['name']} request_ok={status}"
+                f"[{completed}/{len(cases)}] {case['case_type']} {case['name']} request_ok={status}"
             )
 
     results.sort(key=lambda row: (row.get("case_type", ""), int(row.get("source_row", "0") or 0)))

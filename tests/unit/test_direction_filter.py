@@ -50,7 +50,9 @@ def test_filter_road_payload_drops_one_way_items_without_semantic_direction_for_
     assert filtered["congestionInfoList"] == []
 
 
-def test_filter_section_events_drops_single_direction_controls_when_only_direction_type_is_available() -> None:
+def test_filter_section_events_drops_single_direction_controls_when_only_direction_type_is_available() -> (
+    None
+):
     section = {
         "roadName": "诸永高速",
         "trafficCongestions": [],
@@ -89,7 +91,9 @@ def test_filter_section_events_keeps_single_remaining_direction_type_when_not_am
     assert [item["id"] for item in filtered["trafficControls"]] == ["up", "bi"]
 
 
-def test_filter_road_payload_still_supports_explicit_up_down_direction_without_semantic_labels() -> None:
+def test_filter_road_payload_still_supports_explicit_up_down_direction_without_semantic_labels() -> (
+    None
+):
     payload = {
         "roadName": "杭州绕城高速",
         "congestionInfoList": [

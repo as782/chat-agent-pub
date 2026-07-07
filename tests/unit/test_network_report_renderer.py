@@ -28,7 +28,7 @@ def test_network_report_renderer_filters_accident_and_vehicle_fault_events() -> 
                             "eventClass": "04",  # 交通事故
                             "des": "发生交通事故，多车追尾",
                         },
-                        # 车辆故障事件 - 应该被过滤  
+                        # 车辆故障事件 - 应该被过滤
                         {
                             "roadGBCode": "G2",
                             "roadName": "京沪高速",
@@ -51,7 +51,7 @@ def test_network_report_renderer_filters_accident_and_vehicle_fault_events() -> 
                             "directionName": "广州方向",
                             "eventClass": "03",  # 道路缓行
                             "des": "车流量大，缓行3公里",
-                        }
+                        },
                     ],
                     "control_top_items": [
                         # 交通事故管制 - 应该被过滤
@@ -80,7 +80,7 @@ def test_network_report_renderer_filters_accident_and_vehicle_fault_events() -> 
                             "eventClass": "05",  # 路面施工
                             "controlTypeName": "封闭部分车道",
                             "des": "道路施工，封闭右侧车道",
-                        }
+                        },
                     ],
                     "exit_top_items": [
                         # 收费站管制 - 不应该被过滤（收费站管制不受事件类型影响）
@@ -99,24 +99,24 @@ def test_network_report_renderer_filters_accident_and_vehicle_fault_events() -> 
     )
 
     assert report_markdown is not None
-    
+
     # 验证交通事故、车辆故障和硬路肩开放事件没有出现在结果中
     # G2 (京沪高速)、G42 (沪蓉高速) 和 G50 (沪渝高速) 应该完全不在结果中，因为它们只有被过滤的事件
     assert "| G2 |" not in report_markdown
     assert "| G97 |" not in report_markdown
     assert "| G42 |" not in report_markdown
     assert "| G50 |" not in report_markdown
-    
+
     # 验证正常事件仍然存在
     assert "| G15 |" in report_markdown  # 沈海高速 - 正常拥堵
     assert "| G56 |" in report_markdown  # 杭瑞高速 - 正常施工
     assert "| G60 |" in report_markdown  # 沪昆高速 - 有收费站管制（未被过滤）
-    
+
     # 验证具体的描述内容
     assert "车流量大，缓行3公里" in report_markdown
     assert "封闭部分车道" in report_markdown  # 控制类型字段
-    assert "道路施工" in report_markdown     # 事件分类字段
-    assert "嘉兴收费站" in report_markdown   # 收费站管制
+    assert "道路施工" in report_markdown  # 事件分类字段
+    assert "嘉兴收费站" in report_markdown  # 收费站管制
 
 
 def test_network_report_renderer_splits_exit_and_mainline_rows_stably() -> None:

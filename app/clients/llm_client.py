@@ -114,9 +114,7 @@ def _patch_langchain_openai_reasoning_content_support() -> None:
         return
 
     original_convert_dict_to_message = langchain_openai_base._convert_dict_to_message
-    original_convert_delta_to_message_chunk = (
-        langchain_openai_base._convert_delta_to_message_chunk
-    )
+    original_convert_delta_to_message_chunk = langchain_openai_base._convert_delta_to_message_chunk
 
     def patched_convert_dict_to_message(_dict: dict[str, Any]) -> BaseMessage:
         message = original_convert_dict_to_message(_dict)
@@ -136,9 +134,7 @@ def _patch_langchain_openai_reasoning_content_support() -> None:
         return message_chunk
 
     langchain_openai_base._convert_dict_to_message = patched_convert_dict_to_message
-    langchain_openai_base._convert_delta_to_message_chunk = (
-        patched_convert_delta_to_message_chunk
-    )
+    langchain_openai_base._convert_delta_to_message_chunk = patched_convert_delta_to_message_chunk
     langchain_openai_base._chat_agent_reasoning_content_patched = True
 
 
@@ -196,7 +192,7 @@ class LlmClient:
 
         tool_calls: list[LlmToolCall] = []
         raw_tool_calls = getattr(llm_response, "tool_calls", []) or []
-        
+
         for tc in raw_tool_calls:
             if isinstance(tc, dict):
                 # Native LangChain tool call dict
@@ -307,9 +303,7 @@ class LlmClient:
         """解析本次请求最终使用的 base_url。"""
 
         return (
-            base_url
-            if base_url is not None
-            else (self._settings.resolved_openai_base_url or None)
+            base_url if base_url is not None else (self._settings.resolved_openai_base_url or None)
         )
 
     def _resolve_timeout_seconds(self, timeout_seconds: float | None) -> float:
@@ -605,7 +599,6 @@ class LlmClient:
         LOGGER.info(
             (
                 "LLM 请求完成：mode=non_stream model=%s duration_ms=%.2f "
-
                 "tool_call_count=%d retry_attempts=%d base_url=%s connect_timeout_seconds=%.2f"
             ),
             model_name or self._settings.resolved_openai_model,
@@ -700,4 +693,3 @@ class LlmClient:
         from app.clients.llm_errors import convert_openai_exception
 
         return convert_openai_exception(exception)
-

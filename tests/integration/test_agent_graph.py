@@ -8,7 +8,13 @@ from pytest import MonkeyPatch
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.agent.graph import ConversationGraph
-from app.agent.state import ChatExecutionRequest, ChatTurnResult, ExecutionPlan, ExecutionStep, ResolvedArguments
+from app.agent.state import (
+    ChatExecutionRequest,
+    ChatTurnResult,
+    ExecutionPlan,
+    ExecutionStep,
+    ResolvedArguments,
+)
 from app.clients.llm_client import LlmInputMessage
 from app.persistence.base import Base
 from app.persistence.memory_repo import MemoryRepository
@@ -175,7 +181,16 @@ async def test_conversation_graph_reuses_session_history(
     ) -> AIMessage:
         """根据上下文中的历史用户消息生成稳定回答。"""
 
-        del self, model_name, api_key, base_url, timeout_seconds, tools, tool_choice, enable_thinking
+        del (
+            self,
+            model_name,
+            api_key,
+            base_url,
+            timeout_seconds,
+            tools,
+            tool_choice,
+            enable_thinking,
+        )
         message_texts = [str(getattr(message, "content", "")) for message in messages]
         if any("生成分类与执行计划" in message for message in message_texts):
             return AIMessage(
@@ -308,7 +323,16 @@ async def test_conversation_graph_routes_ragflow_directly_to_answer(
     ) -> AIMessage:
         """为 planner 和 answer 返回稳定结果。"""
 
-        del self, model_name, api_key, base_url, timeout_seconds, tools, tool_choice, enable_thinking
+        del (
+            self,
+            model_name,
+            api_key,
+            base_url,
+            timeout_seconds,
+            tools,
+            tool_choice,
+            enable_thinking,
+        )
         message_texts = [str(getattr(message, "content", "")) for message in messages]
         if any("生成分类与执行计划" in message for message in message_texts):
             return AIMessage(
@@ -399,7 +423,9 @@ async def test_conversation_graph_routes_ragflow_directly_to_answer(
     monkeypatch.setattr("app.memory.checkpoint_store.CheckpointStore.load", fake_load_checkpoint)
     monkeypatch.setattr("app.memory.checkpoint_store.CheckpointStore.save", fake_save_checkpoint)
 
-    engine = create_async_engine(f"sqlite+aiosqlite:///{(tmp_path / 'agent-graph-rag.db').as_posix()}")
+    engine = create_async_engine(
+        f"sqlite+aiosqlite:///{(tmp_path / 'agent-graph-rag.db').as_posix()}"
+    )
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
 
@@ -475,7 +501,16 @@ async def test_conversation_graph_chains_route_then_traffic_for_od_congestion(
         tool_choice: str | dict[str, object] | None = None,
         enable_thinking: bool | None = None,
     ) -> AIMessage:
-        del self, model_name, api_key, base_url, timeout_seconds, tools, tool_choice, enable_thinking
+        del (
+            self,
+            model_name,
+            api_key,
+            base_url,
+            timeout_seconds,
+            tools,
+            tool_choice,
+            enable_thinking,
+        )
         message_texts = [str(getattr(message, "content", "")) for message in messages]
         if any("生成分类与执行计划" in message for message in message_texts):
             return AIMessage(
@@ -563,7 +598,9 @@ async def test_conversation_graph_chains_route_then_traffic_for_od_congestion(
     monkeypatch.setattr("app.memory.checkpoint_store.CheckpointStore.load", fake_load_checkpoint)
     monkeypatch.setattr("app.memory.checkpoint_store.CheckpointStore.save", fake_save_checkpoint)
 
-    engine = create_async_engine(f"sqlite+aiosqlite:///{(tmp_path / 'agent-graph-route-traffic.db').as_posix()}")
+    engine = create_async_engine(
+        f"sqlite+aiosqlite:///{(tmp_path / 'agent-graph-route-traffic.db').as_posix()}"
+    )
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
 

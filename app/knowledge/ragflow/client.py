@@ -52,7 +52,8 @@ class RagflowClient:
 
         LOGGER.info(
             (
-                "RAGFlow request started: method=%s path=%s base_url=%s connect_timeout_seconds=%.2f "
+                "RAGFlow request started: method=%s path=%s base_url=%s "
+                "connect_timeout_seconds=%.2f "
                 "params=%s json_body_keys=%s expect_envelope=%s"
             ),
             method,

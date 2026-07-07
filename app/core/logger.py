@@ -150,9 +150,7 @@ def configure_logging(settings: Settings) -> None:
     root_logger.setLevel(resolve_log_level(is_debug=settings.is_debug))
 
     formatter = _build_formatter()
-    root_logger.addHandler(
-        _create_console_handler(ConsoleColorFormatter(DEFAULT_LOG_FORMAT))
-    )
+    root_logger.addHandler(_create_console_handler(ConsoleColorFormatter(DEFAULT_LOG_FORMAT)))
     if settings.enable_file_logging:
         try:
             root_logger.addHandler(_create_file_handler(settings, formatter))

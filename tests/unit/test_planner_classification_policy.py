@@ -19,7 +19,9 @@ def _build_callbacks(**overrides) -> PrimaryCategoryPolicyCallbacks:
         "has_direct_traffic_target": lambda message: "G25" in message or "收费站" in message,
         "looks_like_traffic_status_query": lambda message: "堵" in message or "路况" in message,
         "infer_policy_subject": lambda message: "鲜花" if "鲜花" in message else None,
-        "looks_like_green_channel_free_query": lambda message, subject: "免费吗" in message and bool(subject),
+        "looks_like_green_channel_free_query": lambda message, subject: (
+            "免费吗" in message and bool(subject)
+        ),
         "looks_like_knowledge_support_query": lambda message: "发票" in message,
         "looks_like_explicit_route_query": lambda message: "怎么走" in message,
         "looks_like_od_toll_query": lambda message: "收费" in message and "到" in message,

@@ -100,9 +100,7 @@ def serialize_tool_calls(message: AIMessage) -> list[dict[str, object]]:
             "tool_call_id": str(tool_call.get("id", "")),
             "tool_name": str(tool_call.get("name", "")),
             "arguments": (
-                dict(tool_call.get("args", {}))
-                if isinstance(tool_call.get("args"), dict)
-                else {}
+                dict(tool_call.get("args", {})) if isinstance(tool_call.get("args"), dict) else {}
             ),
         }
         for tool_call in (message.tool_calls or [])
@@ -199,11 +197,14 @@ def truncate_text_to_token_budget(
 def truncate_tool_output_for_context(output: str) -> str:
     """在工具或 MCP 输出进入下一轮模型前做截断保护。"""
 
-    return truncate_text_to_token_budget(
-        output,
-        max_tokens=MAX_TOOL_OUTPUT_TOKENS,
-        label="工具返回结果",
-    ) or ""
+    return (
+        truncate_text_to_token_budget(
+            output,
+            max_tokens=MAX_TOOL_OUTPUT_TOKENS,
+            label="工具返回结果",
+        )
+        or ""
+    )
 
 
 def _estimate_messages_tokens_locally(messages: Sequence[LlmInputMessage]) -> int:

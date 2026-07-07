@@ -54,7 +54,6 @@ def _build_term_index(records: list[ServiceAreaRecord | TollStationRecord]) -> d
     return build_term_index(records)
 
 
-
 class FacilityCatalog:
     """Separate searchable catalogs for service areas and toll stations."""
 
@@ -190,7 +189,9 @@ class FacilityCatalog:
             return record.group_name or record.canonical_name
         return None
 
-    def best_toll_station(self, query: str, *, source: str | None = None) -> TollStationRecord | None:  # noqa: E501
+    def best_toll_station(
+        self, query: str, *, source: str | None = None
+    ) -> TollStationRecord | None:  # noqa: E501
         from app.agent.facility.matcher import log_facility_lookup
 
         started_at = time.perf_counter()
@@ -239,6 +240,7 @@ class FacilityCatalog:
             if isinstance(record, ServiceAreaRecord):
                 preferred_terms.extend(record.preferred_query_terms)
         return list(_unique_strings(preferred_terms))
+
 
 def _is_generic_toll_query(query_norm: str) -> bool:
     if not query_norm:

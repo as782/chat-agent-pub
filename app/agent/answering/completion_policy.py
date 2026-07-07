@@ -127,7 +127,8 @@ class StreamingAnswerCompletionPolicy:
             return
 
         LOGGER.warning(
-            "大模型返回的响应不包含有效内容（content 或 reasoning_content 都为空，且没有 reasoning_content 字段）。"
+            "大模型返回的响应不包含有效内容"
+            "（content 或 reasoning_content 都为空，且没有 reasoning_content 字段）。"
             "累积内容: content='%s', reasoning='%s', has_reasoning_field=%s",
             accumulated_content[:100],
             accumulated_reasoning[:100],

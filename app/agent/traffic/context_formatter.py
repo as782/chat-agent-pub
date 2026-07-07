@@ -20,9 +20,7 @@ def build_location_description(
     elif direction_type not in (None, ""):
         parts.append(f"方向:{direction_type}")
     if begin_milestone not in (None, "") or end_milestone not in (None, ""):
-        parts.append(
-            "桩号:" f"{format_milestone(begin_milestone)}-{format_milestone(end_milestone)}"
-        )
+        parts.append(f"桩号:{format_milestone(begin_milestone)}-{format_milestone(end_milestone)}")
     return " ".join(parts) or None
 
 

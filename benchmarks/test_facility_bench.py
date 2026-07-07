@@ -64,9 +64,7 @@ def _make_toll_station(name: str, group: str, terms: list[str]) -> TollStationRe
 class TestFacilityMatchBench:
     """设施匹配性能基准。"""
 
-    def test_match_records_1000_records(
-        self, benchmark_timer: BenchmarkTimer
-    ) -> None:
+    def test_match_records_1000_records(self, benchmark_timer: BenchmarkTimer) -> None:
         """1000 条服务区记录的匹配性能。"""
 
         records = [
@@ -92,13 +90,10 @@ class TestFacilityMatchBench:
         # 基准断言：1000 条记录匹配应在 50ms 内完成（中位数）
         median_ms = result["median"] * 1000
         assert median_ms < 50, (
-            f"设施匹配性能回归：1000 条记录中位数耗时 {median_ms:.2f}ms，"
-            f"超出 50ms 阈值。"
+            f"设施匹配性能回归：1000 条记录中位数耗时 {median_ms:.2f}ms，超出 50ms 阈值。"
         )
 
-    def test_score_record_hot_path(
-        self, benchmark_timer: BenchmarkTimer
-    ) -> None:
+    def test_score_record_hot_path(self, benchmark_timer: BenchmarkTimer) -> None:
         """单条记录评分的性能（最热路径）。"""
 
         record = _make_service_area(
@@ -114,14 +109,9 @@ class TestFacilityMatchBench:
         result = benchmark_timer.measure(_run)
         # 单条记录评分应在 0.5ms 内完成
         median_us = result["median"] * 1_000_000
-        assert median_us < 500, (
-            f"记录评分性能回归：中位数耗时 {median_us:.1f}μs，"
-            f"超出 500μs 阈值。"
-        )
+        assert median_us < 500, f"记录评分性能回归：中位数耗时 {median_us:.1f}μs，超出 500μs 阈值。"
 
-    def test_build_term_index_1000_records(
-        self, benchmark_timer: BenchmarkTimer
-    ) -> None:
+    def test_build_term_index_1000_records(self, benchmark_timer: BenchmarkTimer) -> None:
         """1000 条记录的索引构建性能。"""
 
         records = [
@@ -139,6 +129,5 @@ class TestFacilityMatchBench:
         result = benchmark_timer.measure(_run)
         median_ms = result["median"] * 1000
         assert median_ms < 20, (
-            f"索引构建性能回归：1000 条记录中位数耗时 {median_ms:.2f}ms，"
-            f"超出 20ms 阈值。"
+            f"索引构建性能回归：1000 条记录中位数耗时 {median_ms:.2f}ms，超出 20ms 阈值。"
         )

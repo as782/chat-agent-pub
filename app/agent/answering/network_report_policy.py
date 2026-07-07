@@ -28,7 +28,8 @@ LOGGER = get_logger(__name__)
 
 NETWORK_REPORT_BROADCAST_PROMPT = """你是高速路网播报总结助手。
 
-你会收到完整的 report_content 上下文，它已经包含查询时间、拥堵汇总、主线管制和收费站管制的结构化文本。
+你会收到完整的 report_content 上下文，它已经包含查询时间、拥堵汇总、
+主线管制和收费站管制的结构化文本。
 
 你的任务只有一个：基于整个上下文,对整体情况做出总结。
 
@@ -68,7 +69,8 @@ class NetworkReportPolicy:
         answer_topic = resolve_answer_topic(state)
         if answer_topic != "network_report":
             LOGGER.info(
-                "Network report renderer skipped: answer_topic=%s scheduled_route=%s current_step_id=%s",
+                "Network report renderer skipped: answer_topic=%s scheduled_route=%s "
+                "current_step_id=%s",
                 answer_topic,
                 state.get("scheduled_route"),
                 state.get("current_step_id"),
@@ -136,9 +138,10 @@ class NetworkReportPolicy:
                 include_table=include_table,
             )
 
-        summary_text = normalize_network_report_summary_text(
-            extract_message_text(summary_message)
-        ) or render_result.summary
+        summary_text = (
+            normalize_network_report_summary_text(extract_message_text(summary_message))
+            or render_result.summary
+        )
         summary_text = strip_network_report_summary_prefix(summary_text)
         response_metadata = {
             **(summary_message.response_metadata or {}),
@@ -195,7 +198,8 @@ class NetworkReportPolicy:
             model_name=execution_request.model_name,
         )
         LOGGER.info(
-            "Network report summary prompt estimate: model=%s estimated_prompt_tokens=%s message_count=%s",
+            "Network report summary prompt estimate: model=%s estimated_prompt_tokens=%s "
+            "message_count=%s",
             execution_request.model_name or self._settings.openai_model,
             estimated_prompt_tokens,
             len(summary_messages),

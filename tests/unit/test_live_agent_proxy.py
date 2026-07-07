@@ -42,7 +42,10 @@ def test_proxy_forwards_query_and_returns_upstream_json_unchanged(
     """The proxy should forward the query string and return the exact upstream payload."""
 
     async def handle_request(request: httpx.Request) -> httpx.Response:
-        assert str(request.url) == "http://33.69.9.33:8081/agent/driving?start=%E6%9D%AD%E5%B7%9E&end=%E6%B8%A9%E5%B7%9E"
+        assert (
+            str(request.url)
+            == "http://33.69.9.33:8081/agent/driving?start=%E6%9D%AD%E5%B7%9E&end=%E6%B8%A9%E5%B7%9E"
+        )
         return httpx.Response(
             status_code=200,
             headers={"Content-Type": "application/json; charset=utf-8", "X-Upstream": "ok"},

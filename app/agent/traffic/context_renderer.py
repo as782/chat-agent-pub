@@ -220,9 +220,7 @@ def build_focus_query_block(
     if matched_control_items:
         lines.append("- 与该收费站直接相关的管制/事件：")
         for item in matched_control_items:
-            lines.append(
-                "  - " f"{string_or_placeholder(item.get('description'), '暂无描述')}"
-            )
+            lines.append(f"  - {string_or_placeholder(item.get('description'), '暂无描述')}")
 
     return "\n".join(lines)
 

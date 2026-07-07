@@ -43,7 +43,9 @@ def test_resolve_report_context_token_budget_prefers_scheduled_report_route() ->
 
 
 def test_prepare_network_report_context_state_reuses_prepared_context() -> None:
-    prepared_context = PreparedContext(messages=[], used_session_memory=False, report_context="existing")
+    prepared_context = PreparedContext(
+        messages=[], used_session_memory=False, report_context="existing"
+    )
 
     result = prepare_network_report_context_state(
         {"prepared_context": prepared_context},
@@ -59,7 +61,10 @@ def test_prepare_network_report_context_state_truncates_report_context() -> None
         truncate_report_context=lambda text, max_tokens, label: f"{label}:{max_tokens}:{text}",
     )
 
-    assert result["prepared_context"].report_context == f"report_content:{MAX_REPORT_CONTEXT_TOKENS}:full report"
+    assert (
+        result["prepared_context"].report_context
+        == f"report_content:{MAX_REPORT_CONTEXT_TOKENS}:full report"
+    )
 
 
 def test_build_answer_context_state_inputs_collects_context_fields() -> None:

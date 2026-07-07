@@ -143,10 +143,18 @@ def app_client(tmp_path: Path, monkeypatch: MonkeyPatch) -> Iterator[TestClient]
             )
             for message in all_message_contents
         )
-        has_route_context = any("以下是当前路线规划问题" in message for message in all_message_contents)
-        has_traffic_context = any("以下是当前路况类问题" in message for message in all_message_contents)
-        has_service_context = any("以下是当前服务区查询结果" in message for message in all_message_contents)
-        has_report_context = any("以下是当前路网报告任务" in message for message in all_message_contents)
+        has_route_context = any(
+            "以下是当前路线规划问题" in message for message in all_message_contents
+        )
+        has_traffic_context = any(
+            "以下是当前路况类问题" in message for message in all_message_contents
+        )
+        has_service_context = any(
+            "以下是当前服务区查询结果" in message for message in all_message_contents
+        )
+        has_report_context = any(
+            "以下是当前路网报告任务" in message for message in all_message_contents
+        )
 
         is_planner = any("生成分类与执行计划" in message for message in all_message_contents)
         if is_planner:
@@ -330,7 +338,9 @@ def app_client(tmp_path: Path, monkeypatch: MonkeyPatch) -> Iterator[TestClient]
                 },
                 usage_metadata={"input_tokens": 12, "output_tokens": 8, "total_tokens": 20},
             )
-        if has_service_context and ("服务区" in latest_user_message or "充电桩" in latest_user_message):
+        if has_service_context and (
+            "服务区" in latest_user_message or "充电桩" in latest_user_message
+        ):
             return AIMessage(
                 content="测试模型回答：杭州东服务区可提供充电和便利店服务，当前较繁忙。",
                 response_metadata={
@@ -586,6 +596,7 @@ def app_client(tmp_path: Path, monkeypatch: MonkeyPatch) -> Iterator[TestClient]
         "app.clients.llm_client.LlmClient.create_runnable",
         fake_create_runnable,
     )
+
     async def fake_live_agent_request(
         self: object,
         method: str,
@@ -718,7 +729,10 @@ def regression_app_client(
         if (
             "杭州" in normalized
             and "宁波" in normalized
-            and any(keyword in normalized for keyword in ("推荐一下路线", "推荐路线", "推荐一下", "路线"))
+            and any(
+                keyword in normalized
+                for keyword in ("推荐一下路线", "推荐路线", "推荐一下", "路线")
+            )
         ):
             return "hz_nb_route"
         if (
@@ -795,7 +809,9 @@ def regression_app_client(
             usage_metadata={"input_tokens": 10, "output_tokens": 10, "total_tokens": 20},
         )
 
-    def _build_answer_text(scenario: str, *, has_route_context: bool, has_knowledge_context: bool) -> str:
+    def _build_answer_text(
+        scenario: str, *, has_route_context: bool, has_knowledge_context: bool
+    ) -> str:
         if scenario == "harvester_fee":
             return (
                 "联合收割机跨区作业车辆如果属于《1.014关于切实做好联合收割机(插秧机)跨区作业通行"
@@ -848,8 +864,12 @@ def regression_app_client(
         if is_planner:
             return _build_planner_response(scenario, model_name)
 
-        has_knowledge_context = any("以下是知识库检索结果" in message for message in all_message_contents)
-        has_route_context = any("以下是当前路线规划问题" in message for message in all_message_contents)
+        has_knowledge_context = any(
+            "以下是知识库检索结果" in message for message in all_message_contents
+        )
+        has_route_context = any(
+            "以下是当前路线规划问题" in message for message in all_message_contents
+        )
         return AIMessage(
             content=_build_answer_text(
                 scenario,
@@ -886,8 +906,12 @@ def regression_app_client(
                 latest_user_message = content
 
         scenario = _match_regression_scenario(latest_user_message)
-        has_knowledge_context = any("以下是知识库检索结果" in message for message in all_message_contents)
-        has_route_context = any("以下是当前路线规划问题" in message for message in all_message_contents)
+        has_knowledge_context = any(
+            "以下是知识库检索结果" in message for message in all_message_contents
+        )
+        has_route_context = any(
+            "以下是当前路线规划问题" in message for message in all_message_contents
+        )
         full_text = _build_answer_text(
             scenario,
             has_route_context=has_route_context,

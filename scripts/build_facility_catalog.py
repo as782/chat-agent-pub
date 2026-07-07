@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 from app.agent.facility_catalog import DEFAULT_CATALOG_PATH, FacilityCatalog
@@ -38,7 +37,9 @@ def _load_shared_strings(zf: zipfile.ZipFile) -> list[str]:
     return shared_strings
 
 
-def _read_sheet_rows(zf: zipfile.ZipFile, sheet_path: str, shared_strings: list[str]) -> list[list[object | None]]:
+def _read_sheet_rows(
+    zf: zipfile.ZipFile, sheet_path: str, shared_strings: list[str]
+) -> list[list[object | None]]:
     root = ET.fromstring(zf.read(sheet_path))
     rows: list[list[object | None]] = []
     for row in root.findall(".//main:sheetData/main:row", NS):
@@ -76,7 +77,9 @@ def _read_first_sheet(path: Path) -> tuple[list[str], list[dict[str, object]]]:
         sheet = workbook.find("main:sheets/main:sheet", NS)
         if sheet is None:
             raise ValueError(f"No worksheet found in {path}")
-        rel_id = sheet.attrib["{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"]
+        rel_id = sheet.attrib[
+            "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+        ]
         target = rel_map[rel_id]
         if not target.startswith("xl/"):
             target = f"xl/{target}"

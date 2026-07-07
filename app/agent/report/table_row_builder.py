@@ -131,11 +131,14 @@ def _build_exit_rows(
 
     for item in exit_items:
         road_profile = _resolve_road_profile(item, road_profiles)
-        station_name = _first_non_empty(
-            item.get("tollName"),
-            item.get("exitName"),
-            item.get("entranceName"),
-        ) or "未知收费站"
+        station_name = (
+            _first_non_empty(
+                item.get("tollName"),
+                item.get("exitName"),
+                item.get("entranceName"),
+            )
+            or "未知收费站"
+        )
         direction = format_direction(
             item.get("directionName"),
             item.get("directionType"),
@@ -208,10 +211,13 @@ def _build_control_rows(
             item.get("directionType"),
             item.get("direction"),
         )
-        control_type = _first_non_empty(
-            item.get("controlTypeName"),
-            map_control_type(item.get("controlType")),
-        ) or "管制"
+        control_type = (
+            _first_non_empty(
+                item.get("controlTypeName"),
+                map_control_type(item.get("controlType")),
+            )
+            or "管制"
+        )
         description = normalize_control_reason(
             _first_non_empty(
                 item.get("des"),

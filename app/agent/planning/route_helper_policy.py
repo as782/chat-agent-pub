@@ -84,11 +84,14 @@ def looks_like_od_query(
 ) -> bool:
     """判断是否像 OD 问题。"""
 
-    return extract_od_pair(
-        message,
-        callbacks=callbacks,
-        config=config,
-    ) is not None
+    return (
+        extract_od_pair(
+            message,
+            callbacks=callbacks,
+            config=config,
+        )
+        is not None
+    )
 
 
 def clean_route_place(value: str) -> str:
@@ -214,7 +217,8 @@ def looks_like_direct_traffic_query(
         explicit_roads,
     )
     has_specific_road = bool(explicit_roads) or (
-        normalized_target and config.direct_traffic_alias_pattern.search(normalized_target) is not None
+        normalized_target
+        and config.direct_traffic_alias_pattern.search(normalized_target) is not None
     )
     if "方向" in latest_user_message and callbacks.looks_like_soft_traffic_status_query(
         latest_user_message
@@ -225,7 +229,10 @@ def looks_like_direct_traffic_query(
         and callbacks.looks_like_od_query(latest_user_message) is False
         and (
             getattr(inferred_context, "toll_station", None) is not None
-            or any(keyword in latest_user_message for keyword in ("进口", "出口", "枢纽", "互通", "那边"))
+            or any(
+                keyword in latest_user_message
+                for keyword in ("进口", "出口", "枢纽", "互通", "那边")
+            )
         )
     )
     return bool(has_specific_road or has_facility_without_od)
@@ -234,7 +241,9 @@ def looks_like_direct_traffic_query(
 def looks_like_toll_station_attribution_query(message: str) -> bool:
     """判断是否是收费站/互通归属哪条高速的问题。"""
 
-    if not any(keyword in message for keyword in ("收费站", "收费口", "入口", "出口", "枢纽", "互通")):
+    if not any(
+        keyword in message for keyword in ("收费站", "收费口", "入口", "出口", "枢纽", "互通")
+    ):
         return False
     return any(
         keyword in message

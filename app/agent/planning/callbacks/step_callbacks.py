@@ -212,6 +212,7 @@ def build_planner_coerce_steps(
     Returns:
         Callable: 步骤强制转换闭包。
     """
+
     def _coerce(
         value: object,
         *,
@@ -229,5 +230,5 @@ def build_planner_coerce_steps(
                 primary_category=primary_category,
             ),
         )
-    return _coerce
 
+    return _coerce

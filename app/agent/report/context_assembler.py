@@ -60,9 +60,7 @@ def _build_congestion_line(item: dict[str, object]) -> str:
         f"-K{_format_milestone(item.get('endMilestoneStr') or item.get('endMilestone'))}"
     )
     expected_end_time = _string_or_placeholder(
-        item.get("expectedTime")
-        or item.get("expectedEndTime")
-        or item.get("endTime")
+        item.get("expectedTime") or item.get("expectedEndTime") or item.get("endTime")
     )
     event_category = _format_event_category(
         item.get("eventClass"),
@@ -99,9 +97,7 @@ def _build_control_line(item: dict[str, object]) -> str:
         item.get("tollName") or item.get("entranceName") or item.get("controlName")
     )
     entrance_label = _format_entrance_label(item.get("entrance"))
-    control_type = _string_or_placeholder(
-        item.get("controlTypeName") or item.get("controlType")
-    )
+    control_type = _string_or_placeholder(item.get("controlTypeName") or item.get("controlType"))
     limit_measure = _string_or_placeholder(
         item.get("limitMeasureTypeName") or item.get("controlMeasures")
     )
@@ -137,9 +133,7 @@ def _build_exit_line(item: dict[str, object]) -> str:
         item.get("tollName") or item.get("exitName") or item.get("entranceName")
     )
     entrance_label = _format_entrance_label(item.get("entrance"))
-    control_type = _string_or_placeholder(
-        item.get("controlTypeName") or item.get("controlType")
-    )
+    control_type = _string_or_placeholder(item.get("controlTypeName") or item.get("controlType"))
     limit_measure = _string_or_placeholder(
         item.get("limitMeasureTypeName") or item.get("controlMeasures")
     )

@@ -10,9 +10,9 @@ from app.agent.planning.step_metadata_inference_policy import (
 
 def _build_callbacks(**overrides):
     defaults = {
-        "extract_od_pair": lambda message: {"origin": "杭州", "destination": "宁波"}
-        if "到" in message
-        else None,
+        "extract_od_pair": lambda message: (
+            {"origin": "杭州", "destination": "宁波"} if "到" in message else None
+        ),
         "infer_travel_mode": lambda message: "driving" if "怎么走" in message else None,
         "normalize_traffic_target": lambda message: message,
         "extract_explicit_road_targets": lambda message: ["G25"] if "G25" in message else [],

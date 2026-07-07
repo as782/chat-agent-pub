@@ -109,7 +109,7 @@ def build_planner_static_policy_bundle(
     od_policy_intent_keywords: tuple[str, ...],
     od_policy_subject_keywords: tuple[str, ...],
     side_location_pattern: object,
-    ) -> PlannerStaticPolicyBundle:
+) -> PlannerStaticPolicyBundle:
     return PlannerStaticPolicyBundle(
         primary_category_callbacks=build_primary_category_policy_callbacks(
             extract_explicit_road_targets=extract_explicit_road_targets,

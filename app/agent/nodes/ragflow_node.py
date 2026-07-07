@@ -93,7 +93,7 @@ class RagflowNode:
                 "results": [
                     knowledge_result.model_dump(mode="json")
                     for knowledge_result in knowledge_results
-                ]
+                ],
             },
             normalized_result={
                 "query": normalized_query,
@@ -197,11 +197,7 @@ class RagflowNode:
         if not isinstance(raw_keywords, list):
             return []
 
-        return [
-            str(keyword).strip()
-            for keyword in raw_keywords
-            if str(keyword).strip()
-        ]
+        return [str(keyword).strip() for keyword in raw_keywords if str(keyword).strip()]
 
     @staticmethod
     def _resolve_query_type(step_arguments: ResolvedArguments | None) -> str | None:
@@ -273,7 +269,10 @@ class RagflowNode:
 
         if normalized_subject and normalized_subject in normalized_content:
             score += 35
-        if any(token in content for token in ("属于", "不属于", "适用", "不适用", "包含", "不包含", "范围", "目录")):
+        if any(
+            token in content
+            for token in ("属于", "不属于", "适用", "不适用", "包含", "不包含", "范围", "目录")
+        ):
             score += 20
         if any(token in content for token in ("问：", "答：", "是否", "算不算")):
             score += 10
@@ -281,7 +280,10 @@ class RagflowNode:
             score += 12
         if any(token in content for token in ("目录", "品种目录", "鲜活农产品范围")):
             score += 8
-        if any(token in content for token in ("预约", "收费站", "投诉电话", "公示牌", "查验", "预约平台")):
+        if any(
+            token in content
+            for token in ("预约", "收费站", "投诉电话", "公示牌", "查验", "预约平台")
+        ):
             score -= 10
         if search(r"花、草、苗木|苗木、粮食|深加工产品", content) is not None:
             score += 12
@@ -324,11 +326,9 @@ class RagflowNode:
         subject = cls._resolve_subject(step_arguments)
         if query_type == "policy_scope_check" and subject is not None:
             context_lines.append(
-                (
-                    "当前问题属于“对象是否属于政策适用范围”的判断题。"
-                    "请优先依据同时包含主体和“属于/不属于/适用/不适用/目录/范围”等表述的证据作答；"
-                    "若没有检索到主体的明确归属证据，不要直接下确定结论。"
-                )
+                "当前问题属于“对象是否属于政策适用范围”的判断题。"
+                "请优先依据同时包含主体和“属于/不属于/适用/不适用/目录/范围”等表述的证据作答；"
+                "若没有检索到主体的明确归属证据，不要直接下确定结论。"
             )
             evidence_summary = cls._build_policy_scope_evidence_summary(
                 knowledge_results,
@@ -356,7 +356,9 @@ class RagflowNode:
             content = knowledge_result.content.replace(" ", "")
             if normalized_subject and normalized_subject not in content:
                 continue
-            if any(token in content for token in ("不属于", "不适用", "不包含", "属于", "适用", "包含")):
+            if any(
+                token in content for token in ("不属于", "不适用", "不包含", "属于", "适用", "包含")
+            ):
                 fragment = knowledge_result.content.strip().replace("\n", " ")
                 matched_fragments.append(fragment[:180])
             if len(matched_fragments) >= 2:

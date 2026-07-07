@@ -68,9 +68,7 @@ def log_chat_request(
     for tool in tools or []:
         if isinstance(tool, dict):
             function_payload = tool.get("function", {})
-            tool_name = (
-                function_payload.get("name") if isinstance(function_payload, dict) else None
-            )
+            tool_name = function_payload.get("name") if isinstance(function_payload, dict) else None
             serialized_tool_names.append(str(tool_name or "anonymous_tool"))
         else:
             serialized_tool_names.append(str(getattr(tool, "name", tool.__class__.__name__)))
@@ -186,10 +184,7 @@ def _build_log_request_payload(
 
     payload: dict[str, Any] = {
         "model": model_name,
-        "messages": [
-            _serialize_message_for_log(message)
-            for message in messages
-        ],
+        "messages": [_serialize_message_for_log(message) for message in messages],
         "stream": mode == "stream",
     }
     if enable_thinking is not None:

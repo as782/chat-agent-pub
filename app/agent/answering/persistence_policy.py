@@ -81,7 +81,9 @@ class AnswerPersistencePolicy:
         return ChatTurnResult(
             session_id=session_id,
             content=extract_message_text(completion_result),
-            model_name=str(response_metadata.get("model_name") or response_metadata.get("model") or ""),
+            model_name=str(
+                response_metadata.get("model_name") or response_metadata.get("model") or ""
+            ),
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             total_tokens=total_tokens,

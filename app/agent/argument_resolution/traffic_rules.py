@@ -188,9 +188,7 @@ def resolve_traffic_arguments(
         explicit_roads=roads,
     )
     query_intent = (
-        "route_based_traffic"
-        if extract_od_pair(normalized_query) is not None
-        else "traffic_status"
+        "route_based_traffic" if extract_od_pair(normalized_query) is not None else "traffic_status"
     )
     arguments: dict[str, object] = {
         "query": normalized_query,

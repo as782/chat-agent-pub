@@ -10,7 +10,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
 
-from live_agent_proxy.config import ProxySettings, get_proxy_settings
+from live_agent_proxy.config import get_proxy_settings
 
 PROXIED_PATHS = (
     "/agent/driving",
@@ -38,11 +38,7 @@ proxy_router = APIRouter(tags=["monitor-network-proxy"])
 
 
 def _filter_response_headers(headers: httpx.Headers) -> dict[str, str]:
-    return {
-        key: value
-        for key, value in headers.items()
-        if key.lower() not in HOP_BY_HOP_HEADERS
-    }
+    return {key: value for key, value in headers.items() if key.lower() not in HOP_BY_HOP_HEADERS}
 
 
 def _build_upstream_url(base_url: str, path: str, raw_query: bytes) -> str:
@@ -169,6 +165,7 @@ async def _proxy_ragflow_request(request: Request, path: str = "") -> Response:
 
 def _register_proxy_routes(router: APIRouter, paths: Iterable[str]) -> None:
     for path in paths:
+
         async def handler(request: Request, proxied_path: str = path) -> Response:
             return await _proxy_get(request, proxied_path)
 

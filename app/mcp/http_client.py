@@ -55,7 +55,8 @@ class McpHttpClient:
                 list_result = await session.list_tools()
         except Exception:
             LOGGER.warning(
-                "MCP HTTP list_tools failed: endpoint=%s duration_ms=%.2f connect_timeout_seconds=%.2f",
+                "MCP HTTP list_tools failed: endpoint=%s duration_ms=%.2f "
+                "connect_timeout_seconds=%.2f",
                 endpoint,
                 (perf_counter() - request_start_time) * 1000,
                 timeout_seconds,
@@ -72,7 +73,8 @@ class McpHttpClient:
             for tool in list_result.tools
         ]
         LOGGER.info(
-            "MCP HTTP list_tools completed: endpoint=%s duration_ms=%.2f connect_timeout_seconds=%.2f tool_count=%s",
+            "MCP HTTP list_tools completed: endpoint=%s duration_ms=%.2f "
+            "connect_timeout_seconds=%.2f tool_count=%s",
             endpoint,
             (perf_counter() - request_start_time) * 1000,
             timeout_seconds,
@@ -155,7 +157,8 @@ class McpHttpClient:
             raise
         except Exception as exception:
             LOGGER.warning(
-                "MCP HTTP session init failed: endpoint=%s connect_timeout_seconds=%.2f error_type=%s",
+                "MCP HTTP session init failed: endpoint=%s connect_timeout_seconds=%.2f "
+                "error_type=%s",
                 endpoint,
                 timeout_seconds,
                 type(exception).__name__,
