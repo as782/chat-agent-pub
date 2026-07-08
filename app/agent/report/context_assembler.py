@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from app.agent.event_filter import should_filter_report_event
+from app.agent.catalog.event_filter import should_filter_report_event
 from app.agent.report.result_builder import (
     _extract_congestion_total_mile,
     _extract_payload_items,

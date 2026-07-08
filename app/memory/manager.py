@@ -10,8 +10,8 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.context_messages import deserialize_input_messages, serialize_input_messages
-from app.agent.history_utils import MAX_CONTEXT_MESSAGES
+from app.agent.context.messages import deserialize_input_messages, serialize_input_messages
+from app.agent.core.history import MAX_CONTEXT_MESSAGES
 from app.clients.llm_client import LlmInputMessage
 from app.memory.checkpoint_store import CheckpointStore
 from app.memory.summarizer import MemorySummarizer

@@ -6,13 +6,13 @@
 
 from __future__ import annotations
 
-from app.agent.facility.index import _RecordPool, build_term_index
-from app.agent.facility.matcher import match_records, score_record
-from app.agent.facility_catalog import (
+from app.agent.catalog.facility import (
     ServiceAreaRecord,
     TollStationRecord,
     _normalize_text,
 )
+from app.agent.facility.index import _RecordPool, build_term_index
+from app.agent.facility.matcher import match_records, score_record
 from benchmarks.conftest import BenchmarkTimer
 
 

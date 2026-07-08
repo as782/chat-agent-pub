@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from re import compile as re_compile
 
-from app.agent.facility_catalog import load_default_facility_catalog
+from app.agent.catalog.facility import load_default_facility_catalog
 from app.agent.route.road_inference import infer_traffic_context
 
 _ROAD_SEGMENT_SPLIT_PATTERN = re_compile(r"(?:/|、|，|,|；|;|以及|及|和|与|跟|还是)")

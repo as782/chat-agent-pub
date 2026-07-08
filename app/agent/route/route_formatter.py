@@ -5,8 +5,8 @@
 
 from __future__ import annotations
 
+from app.agent.catalog.event_filter import should_filter_live_event
 from app.agent.direction.filter import filter_section_events_for_travel_direction
-from app.agent.event_filter import should_filter_live_event
 from app.agent.prompts import ROUTE_CONTEXT_PROMPT_PREFIX
 from app.agent.route.context_formatter import (
     deduplicate_strings,

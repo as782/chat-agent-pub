@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from app.agent.event_filter import should_filter_major_report_event, should_filter_report_event
+from app.agent.catalog.event_filter import (
+    should_filter_major_report_event,
+    should_filter_report_event,
+)
 from app.agent.report.network_text import format_numeric_value
 from app.agent.report.table_row_builder import (
     _build_congestion_rows,

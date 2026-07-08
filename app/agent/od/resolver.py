@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from app.agent.facility_catalog import (
+from app.agent.catalog.facility import (
     ServiceAreaRecord,
     TollStationRecord,
     load_default_facility_catalog,

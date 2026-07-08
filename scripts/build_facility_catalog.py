@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-from app.agent.facility_catalog import DEFAULT_CATALOG_PATH, FacilityCatalog
+from app.agent.catalog.facility import DEFAULT_CATALOG_PATH, FacilityCatalog
 
 NS = {
     "main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",

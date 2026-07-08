@@ -23,7 +23,6 @@ HOTSPOT_FILE_LINE_BUDGETS = {
     "app/agent/nodes/answer_node.py": 550,
     "app/clients/llm_client.py": 710,
     "app/agent/argument_resolution/resolver.py": 210,
-    "app/agent/facility_catalog.py": 700,
     "app/agent/catalog/facility.py": 310,
     "app/domain/facility.py": 400,
     "app/agent/nodes/route_node.py": 240,

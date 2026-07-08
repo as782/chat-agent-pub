@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from app.agent.catalog.event import resolve_event_type_name, resolve_sub_event_type
-from app.agent.event_filter import first_non_empty as _single_first_non_empty
+from app.agent.catalog.event_filter import first_non_empty as _single_first_non_empty
 
 _ROAD_CODE_PATTERN = re.compile(r"([GS]\d{1,4})", re.IGNORECASE)
 

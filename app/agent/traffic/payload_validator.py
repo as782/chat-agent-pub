@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.event_filter import should_filter_live_event
+from app.agent.catalog.event_filter import should_filter_live_event
 from app.agent.traffic.context_formatter import (
     build_location_description,
     resolve_direction_label,

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import ahocorasick
 
-from app.agent.facility_catalog import load_default_facility_catalog
+from app.agent.catalog.facility import load_default_facility_catalog
 from app.agent.od.models import PlaceCandidate
 from app.agent.od.normalizer import clean_endpoint
 from app.agent.od.patterns import CANDIDATE_PREFIX_PATTERN

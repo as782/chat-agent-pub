@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from json import loads
 
-from app.agent.facility_catalog import load_default_facility_catalog
+from app.agent.catalog.facility import load_default_facility_catalog
 from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
 from app.agent.report.service_builder import (
     build_service_context,

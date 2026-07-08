@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from app.agent.facility_catalog import load_default_facility_catalog
+from app.agent.catalog.facility import load_default_facility_catalog
 from app.agent.state import ProblemCategory, ResolvedArguments
 
 
