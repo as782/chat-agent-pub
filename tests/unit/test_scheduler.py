@@ -2,8 +2,8 @@
 
 import pytest
 
+from app.agent.core.scheduler import SchedulerService
 from app.agent.nodes.scheduler_node import SchedulerNode
-from app.agent.scheduler import SchedulerService
 from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult
 
 

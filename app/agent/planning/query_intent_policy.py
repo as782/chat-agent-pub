@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from re import Pattern, search
 
-from app.agent.knowledge_support_catalog import KnowledgeSupportMatch
+from app.agent.catalog.knowledge import KnowledgeSupportMatch
 from app.agent.state import ProblemCategory
 
 

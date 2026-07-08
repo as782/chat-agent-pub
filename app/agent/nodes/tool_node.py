@@ -22,7 +22,7 @@ from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
 from app.agent.state import (
     AgentState,
 )
-from app.agent.tool_node_policy import (
+from app.agent.tool.node_policy import (
     build_tool_step_result_update,
     extract_runtime_mcp_tools,
     resolve_builtin_tool_names,

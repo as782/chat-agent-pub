@@ -22,17 +22,17 @@ HOTSPOT_FILE_LINE_BUDGETS = {
     "app/agent/nodes/traffic_node.py": 240,
     "app/agent/nodes/answer_node.py": 550,
     "app/clients/llm_client.py": 710,
-    "app/agent/argument_resolver.py": 210,
+    "app/agent/argument_resolution/resolver.py": 210,
     "app/agent/facility_catalog.py": 700,
     "app/agent/catalog/facility.py": 310,
     "app/domain/facility.py": 400,
     "app/agent/nodes/route_node.py": 240,
-    "app/agent/network_report_renderer.py": 778,
+    "app/agent/report/network_renderer.py": 120,
     "app/services/chat_service.py": 220,
     "app/mcp/manager.py": 470,
     "app/agent/nodes/tool_node.py": 500,
     "app/agent/nodes/report_node.py": 150,
-    "app/agent/context_builder.py": 530,
+    "app/agent/context/builder.py": 370,
     "app/agent/nodes/service_node.py": 240,
     "app/services/openai_compat_service.py": 523,
 }
@@ -173,7 +173,7 @@ def test_no_new_duplicate_methods_in_planner_hotspots() -> None:
     """Planner/ArgumentResolver 现有重复方法只允许减少，不允许继续增加。"""
 
     duplicate_method_counts: dict[str, int] = {}
-    for relative_path in {"app/agent/planner.py", "app/agent/argument_resolver.py"}:
+    for relative_path in {"app/agent/core/planner.py", "app/agent/argument_resolution/resolver.py"}:
         module = _parse_module(relative_path)
         for class_node in [node for node in module.body if isinstance(node, ast.ClassDef)]:
             method_counts: dict[str, int] = {}

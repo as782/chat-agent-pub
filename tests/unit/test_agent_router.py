@@ -1,6 +1,6 @@
 """Agent 路由决策单元测试。"""
 
-from app.agent.router import resolve_agent_route
+from app.agent.core.router import resolve_agent_route
 from app.agent.state import ExecutionPlan
 
 

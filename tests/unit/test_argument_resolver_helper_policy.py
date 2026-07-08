@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.agent.argument_resolution.resolver import ArgumentResolver
 from app.agent.argument_resolution.route_rules import resolve_route_arguments
 from app.agent.argument_resolution.service_rules import (
     extract_named_service_area_candidate,
@@ -11,7 +12,6 @@ from app.agent.argument_resolution.support_rules import (
     extract_reference_answer,
     strip_prefix,
 )
-from app.agent.argument_resolver import ArgumentResolver
 from app.clients.llm_client import LlmInputMessage
 
 

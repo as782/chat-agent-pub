@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from app.agent.answer_prompts import NETWORK_REPORT_SUMMARY_PROMPT
 from app.agent.answering.prompt_policy import (
     build_composite_answer_instruction,
     build_route_answer_instruction,
@@ -11,6 +10,7 @@ from app.agent.answering.prompt_policy import (
     resolve_answer_topic,
     should_use_composite_prompt,
 )
+from app.agent.prompts.answer import NETWORK_REPORT_SUMMARY_PROMPT
 from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult
 
 

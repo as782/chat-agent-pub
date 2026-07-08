@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from app.agent.answering.state_policy import build_answer_context_state_inputs
-from app.agent.context_builder import ContextBuilder
+from app.agent.context.builder import ContextBuilder
 from app.agent.context_messages import message_entity_to_input_message
 from app.agent.history_utils import MAX_CONTEXT_MESSAGES
 from app.agent.state import AgentState, ChatExecutionRequest, ExecutorResult, PreparedContext

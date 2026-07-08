@@ -9,7 +9,7 @@ from json import loads
 
 from app.agent.od import resolve_od, validate_route_arguments
 from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.route_context_formatter import (
+from app.agent.route.context_formatter import (
     deduplicate_strings,
     format_distance_km,
     format_duration_hm,
@@ -20,20 +20,22 @@ from app.agent.route_context_formatter import (
     resolve_station_status_label,
     string_or_placeholder,
 )
-from app.agent.route_result_builder import (
-    build_compact_route_block,
-    build_compact_route_context,
+from app.agent.route.result_builder import (
     build_normalized_result,
     build_route_summaries,
     build_success_summary,
     extract_congestion_items,
     extract_exit_items,
     extract_road_names,
-    extract_route_control_items,
-    extract_route_service_items,
     extract_sections,
     extract_service_areas,
     extract_traffic_controls,
+)
+from app.agent.route.route_formatter import (
+    build_compact_route_block,
+    build_compact_route_context,
+    extract_route_control_items,
+    extract_route_service_items,
 )
 from app.agent.state import (
     AgentState,

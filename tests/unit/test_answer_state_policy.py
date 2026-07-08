@@ -10,7 +10,7 @@ from app.agent.answering.state_policy import (
     resolve_report_context_token_budget,
     should_generate_summary,
 )
-from app.agent.context_builder import (
+from app.agent.context.constants import (
     MAX_REPORT_CONTEXT_TOKENS,
     MAX_SCHEDULED_REPORT_CONTEXT_TOKENS,
 )

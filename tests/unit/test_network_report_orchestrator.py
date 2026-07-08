@@ -7,7 +7,7 @@ from app.agent.answering.network_report_orchestrator import (
     log_network_report_probe,
     prepare_network_report_answer_artifacts,
 )
-from app.agent.network_report_renderer import RenderedNetworkReport
+from app.agent.report.network_renderer import RenderedNetworkReport
 from app.agent.state import PreparedContext
 
 

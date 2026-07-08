@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.answer_prompts import (
+from app.agent.prompts.answer import (
     COMPOSITE_ANSWER_PROMPT,
     GENERAL_ANSWER_PROMPT,
     NETWORK_REPORT_SUMMARY_PROMPT,
@@ -11,7 +11,7 @@ from app.agent.answer_prompts import (
     SERVICE_SUMMARY_PROMPT,
     TRAFFIC_SUMMARY_PROMPT,
 )
-from app.agent.brief_answer_prompts import (
+from app.agent.prompts.brief_answer import (
     BRIEF_COMPOSITE_ANSWER_PROMPT,
     BRIEF_GENERAL_ANSWER_PROMPT,
     BRIEF_POLICY_SUMMARY_PROMPT,
@@ -25,7 +25,7 @@ from app.agent.state import (
     coerce_executor_result,
     get_execution_step,
 )
-from app.agent.tool_traffic_intent import looks_like_traffic_query_v1
+from app.agent.traffic.intent import looks_like_traffic_query_v1
 
 _PROMPT_NAME_BY_CATEGORY = {
     "composite": "COMPOSITE_ANSWER_PROMPT",

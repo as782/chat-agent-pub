@@ -5,7 +5,7 @@ from __future__ import annotations
 from langchain_core.messages import AIMessage
 
 from app.agent.state import ExecutionPlan, ExecutionStep
-from app.agent.tool_node_policy import (
+from app.agent.tool.node_policy import (
     build_tool_step_result_update,
     extract_runtime_mcp_tools,
     resolve_builtin_tool_names,

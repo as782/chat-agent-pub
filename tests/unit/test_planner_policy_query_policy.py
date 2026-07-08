@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from re import compile as re_compile
 
-from app.agent.knowledge_support_catalog import KnowledgeSupportMatch
+from app.agent.catalog.knowledge import KnowledgeSupportMatch
 from app.agent.planning.policy_query_policy import (
     PolicyQueryPolicyCallbacks,
     PolicyQueryPolicyConfig,

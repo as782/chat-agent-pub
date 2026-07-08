@@ -20,7 +20,7 @@ CORE_MODULE_FILES = [
     "app/core/logger.py",
     "app/core/exceptions.py",
     "app/agent/graph.py",
-    "app/agent/context_builder.py",
+    "app/agent/context/builder.py",
     "app/memory/manager.py",
     "app/knowledge/service.py",
     "app/knowledge/ragflow/client.py",
@@ -53,7 +53,7 @@ REQUIRED_DOCSTRING_TARGETS = [
     ("app.knowledge.ragflow.client", "RagflowClient", "request"),
     ("app.tools.builtin.calculator", None, "calculator_tool"),
     ("app.tools.builtin.datetime_tool", None, "current_datetime_tool"),
-    ("app.agent.context_builder", "ContextBuilder", "build_context"),
+    ("app.agent.context.builder", "ContextBuilder", "build_context"),
 ]
 
 

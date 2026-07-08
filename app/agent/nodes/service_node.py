@@ -6,12 +6,12 @@ from json import loads
 
 from app.agent.facility_catalog import load_default_facility_catalog
 from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.service_result_builder import (
+from app.agent.report.service_builder import (
     build_service_context,
     build_service_normalized_result,
     build_service_scope_miss_context,
-    deduplicate_strings,
 )
+from app.agent.report.service_extractor import deduplicate_strings
 from app.agent.state import (
     AgentState,
     ExecutorResult,

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from langchain_core.messages import AIMessage
 
-from app.agent.answer_prompts import COMPOSITE_ANSWER_PROMPT, TRAFFIC_SUMMARY_PROMPT
-from app.agent.argument_resolver import ArgumentResolver
+from app.agent.argument_resolution.resolver import ArgumentResolver
 from app.agent.nodes.answer_node import AnswerNode
 from app.agent.planner import PlannerService
+from app.agent.prompts.answer import COMPOSITE_ANSWER_PROMPT, TRAFFIC_SUMMARY_PROMPT
 from app.agent.state import (
     AgentState,
     ExecutionPlan,

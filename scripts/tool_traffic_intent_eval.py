@@ -1,6 +1,6 @@
 import random
 
-from app.agent.tool_traffic_intent import looks_like_traffic_query_v1
+from app.agent.traffic.intent import looks_like_traffic_query_v1
 
 
 def build_traffic_testset_v1_aligned(seed: int = 42, total: int = 1000):

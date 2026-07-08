@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-from app.agent.route_result_builder import (
-    build_compact_route_block,
-    build_compact_route_context,
+from app.agent.route.result_builder import (
     build_normalized_result,
     build_route_summaries,
     build_success_summary,
+)
+from app.agent.route.route_formatter import (
+    build_compact_route_block,
+    build_compact_route_context,
 )
 from app.agent.state import ResolvedArguments
 

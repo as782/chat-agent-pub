@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from app.agent.knowledge_support_catalog import (
+from app.agent.catalog.knowledge import (
     KnowledgeSupportMatch,
     load_default_knowledge_support_catalog,
 )
@@ -97,13 +97,13 @@ from app.agent.planning.traffic_query_policy import (
     should_force_multi_road_traffic,
 )
 from app.agent.prompts import PLANNER_JSON_OUTPUT_PROMPT, PLANNER_PROMPT
-from app.agent.road_inference import infer_traffic_context
+from app.agent.route.road_inference import infer_traffic_context
 from app.agent.state import (
     AgentState,
     ExecutionPlan,
     ProblemCategory,
 )
-from app.agent.tool_traffic_intent import looks_like_traffic_query_v1
+from app.agent.traffic.intent import looks_like_traffic_query_v1
 from app.clients.llm_client import LlmClient, LlmInputMessage
 from app.core.config import Settings, get_settings
 from app.core.logger import get_logger

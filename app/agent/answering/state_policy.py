@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.agent.context_builder import (
+from app.agent.context.constants import (
     MAX_REPORT_CONTEXT_TOKENS,
     MAX_SCHEDULED_REPORT_CONTEXT_TOKENS,
 )

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult, ResolvedArguments
-from app.agent.traffic_query_arguments import build_tool_arguments, resolve_queried_roads
+from app.agent.traffic.query_arguments import build_tool_arguments, resolve_queried_roads
 
 
 def test_build_tool_arguments_prefers_route_dependency_outputs() -> None:

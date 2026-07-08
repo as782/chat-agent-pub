@@ -2,7 +2,7 @@
 
 import logging
 
-from app.agent.network_report_renderer import (
+from app.agent.report.network_renderer import (
     build_network_report_render_result,
     render_network_report_from_step_results,
 )

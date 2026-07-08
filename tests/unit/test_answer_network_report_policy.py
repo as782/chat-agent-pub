@@ -6,7 +6,7 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from app.agent.answering.network_report_policy import NetworkReportPolicy
-from app.agent.network_report_renderer import RenderedNetworkReport
+from app.agent.report.network_renderer import RenderedNetworkReport
 from app.agent.state import ChatExecutionRequest, ExecutionPlan, ExecutorResult, PreparedContext
 
 

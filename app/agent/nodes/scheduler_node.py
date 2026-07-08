@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from app.agent.scheduler import SchedulerService
+from app.agent.core.scheduler import SchedulerService
 from app.agent.state import AgentState, build_scheduled_execution_state_update
 
 

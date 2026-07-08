@@ -4,7 +4,7 @@ from json import dumps
 
 import pytest
 
-from app.agent.argument_resolver import ArgumentResolver
+from app.agent.argument_resolution.resolver import ArgumentResolver
 from app.agent.nodes.traffic_node import TrafficNode
 from app.agent.planner import PlannerService
 from app.agent.prompts import PLANNER_JSON_OUTPUT_PROMPT, PLANNER_PROMPT

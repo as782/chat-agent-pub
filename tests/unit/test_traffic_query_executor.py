@@ -4,7 +4,7 @@ from json import dumps
 
 import pytest
 
-from app.agent.traffic_query_executor import (
+from app.agent.traffic.query_executor import (
     TrafficQueryExecutor,
     parse_tool_output,
     should_keep_original_toll_station_result,

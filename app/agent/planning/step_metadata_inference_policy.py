@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from app.agent.facility_catalog import load_default_facility_catalog
-from app.agent.road_inference import infer_traffic_context
+from app.agent.route.road_inference import infer_traffic_context
 from app.agent.state import ExecutorType, ProblemCategory
 
 

@@ -11,7 +11,7 @@ from app.agent.answering.message_utils import (
     strip_network_report_summary_prefix,
     truncate_text_to_token_budget,
 )
-from app.agent.network_report_renderer import (
+from app.agent.report.network_renderer import (
     RenderedNetworkReport,
     build_network_report_render_result,
 )

@@ -48,8 +48,8 @@ from app.agent.answering.state_policy import (
     resolve_report_context_token_budget,
     should_generate_summary,
 )
-from app.agent.context_builder import ContextBuilder
-from app.agent.network_report_renderer import RenderedNetworkReport
+from app.agent.context.builder import ContextBuilder
+from app.agent.report.network_renderer import RenderedNetworkReport
 from app.agent.state import (
     AgentState,
     ChatExecutionRequest,

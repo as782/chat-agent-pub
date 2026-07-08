@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from app.agent.router import resolve_agent_route
+from app.agent.core.router import resolve_agent_route
 from app.agent.state import AgentState
 
 

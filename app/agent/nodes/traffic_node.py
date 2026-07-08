@@ -11,14 +11,14 @@ from app.agent.state import (
     resolve_active_execution_step_id,
     resolve_step_arguments,
 )
-from app.agent.traffic_query_arguments import (
+from app.agent.traffic.query_arguments import (
     build_tool_arguments,
     resolve_queried_roads,
     resolve_route_summaries,
     resolve_single_road_argument,
     resolve_travel_endpoints,
 )
-from app.agent.traffic_query_executor import (
+from app.agent.traffic.query_executor import (
     TrafficQueryExecutor,
     contains_toll_station,
     normalize_road_name_for_match,
@@ -28,7 +28,7 @@ from app.agent.traffic_query_executor import (
     should_keep_original_toll_station_result,
     should_retry_by_requested_road_name,
 )
-from app.agent.traffic_result_builder import (
+from app.agent.traffic.result_builder import (
     build_compact_traffic_context,
     build_compact_traffic_context_blocks,
     build_compact_traffic_road_block,

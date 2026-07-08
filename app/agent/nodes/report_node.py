@@ -9,7 +9,7 @@ from __future__ import annotations
 from json import loads
 
 from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.report_result_builder import (
+from app.agent.report.result_builder import (
     build_report_context,
     build_report_normalized_result,
 )

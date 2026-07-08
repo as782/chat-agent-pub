@@ -7,7 +7,7 @@ from logging import Logger
 
 from langchain_core.messages import AIMessage
 
-from app.agent.network_report_renderer import RenderedNetworkReport
+from app.agent.report.network_renderer import RenderedNetworkReport
 from app.agent.state import AgentState, PreparedContext
 from app.tools.registry import ExecutedToolCall
 
