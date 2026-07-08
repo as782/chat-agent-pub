@@ -6,8 +6,9 @@
 from __future__ import annotations
 
 from app.agent.catalog.event_filter import should_filter_live_event
+from app.agent.core.state import ResolvedArguments
 from app.agent.direction.filter import filter_section_events_for_travel_direction
-from app.agent.prompts import ROUTE_CONTEXT_PROMPT_PREFIX
+from app.agent.prompts.common import ROUTE_CONTEXT_PROMPT_PREFIX
 from app.agent.route.context_formatter import (
     deduplicate_strings,
     format_distance_km,
@@ -23,7 +24,6 @@ from app.agent.route.result_builder import (
     extract_road_names,
     extract_sections,
 )
-from app.agent.state import ResolvedArguments
 
 
 def extract_route_service_items(sections: list[dict[str, object]]) -> list[dict[str, str]]:

@@ -5,11 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from app.agent.core.state import ExecutionPlan, ExecutionStep, ProblemCategory
 from app.agent.planning.execution_plan_finalization_policy import (
     ExecutionPlanFinalizationCallbacks,
     finalize_execution_plan,
 )
-from app.agent.state import ExecutionPlan, ExecutionStep, ProblemCategory
 
 
 @dataclass(frozen=True, slots=True)

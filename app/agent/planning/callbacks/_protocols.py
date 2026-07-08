@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from app.agent.state import ProblemCategory
+from app.agent.core.state import ProblemCategory
 
 
 class PlannerServiceProtocol(Protocol):

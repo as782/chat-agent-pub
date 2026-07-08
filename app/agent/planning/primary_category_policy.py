@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.agent.state import ProblemCategory
+from app.agent.core.state import ProblemCategory
 
 VALID_PROBLEM_CATEGORIES: set[ProblemCategory] = {
     "general",

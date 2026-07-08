@@ -14,6 +14,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from app.agent.core.state import ExecutionStep, ProblemCategory
 from app.agent.planning.callbacks import assembly_callbacks as _assembly
 from app.agent.planning.callbacks import static_policy_callbacks as _static
 from app.agent.planning.callbacks import step_callbacks as _step
@@ -59,7 +60,6 @@ from app.agent.planning.route_helper_policy import RouteHelperPolicyCallbacks
 from app.agent.planning.step_metadata_inference_policy import (
     StepMetadataInferenceCallbacks,
 )
-from app.agent.state import ExecutionStep, ProblemCategory
 
 
 def build_primary_category_policy_callbacks(

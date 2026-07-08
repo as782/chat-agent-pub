@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.state import ProblemCategory, ResolvedArguments
+from app.agent.core.state import ProblemCategory, ResolvedArguments
 from app.clients.llm_client import LlmInputMessage
 
 

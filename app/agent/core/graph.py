@@ -9,6 +9,7 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.core.state import AgentState, ChatExecutionRequest, ChatTurnResult
 from app.agent.nodes.answer_node import AnswerNode
 from app.agent.nodes.argument_node import ArgumentNode
 from app.agent.nodes.mcp_node import McpNode
@@ -22,7 +23,6 @@ from app.agent.nodes.scheduler_node import SchedulerNode
 from app.agent.nodes.service_node import ServiceNode
 from app.agent.nodes.tool_node import ToolNode as CustomToolNode
 from app.agent.nodes.traffic_node import TrafficNode
-from app.agent.state import AgentState, ChatExecutionRequest, ChatTurnResult
 from app.clients.llm_client import LlmClient
 from app.tools.registry import ToolRegistry
 

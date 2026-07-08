@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from logging import Logger
 
+from app.agent.core.state import ExecutorResult, coerce_executor_result
 from app.agent.report.network_table import _ReportRow, build_network_report_rows
-from app.agent.state import ExecutorResult, coerce_executor_result
 from app.core.logger import get_logger
 
 _TABLE_HEADER = "| 道路编号 | 高速名称 | 高速路段 | 收费站管控情况 | 路况 |"

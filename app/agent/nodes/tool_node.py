@@ -16,12 +16,12 @@ from app.agent.answering.message_utils import (
     normalize_tool_message_content,
     truncate_tool_output_for_context,
 )
-from app.agent.nodes.answer_node import AnswerNode
-from app.agent.nodes.tool_result_validation import validate_completion_result
-from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
 )
+from app.agent.nodes.answer_node import AnswerNode
+from app.agent.nodes.tool_result_validation import validate_completion_result
+from app.agent.prompts.common import UPSTREAM_SERVICE_ERROR_REPLY
 from app.agent.tool.node_policy import (
     build_tool_step_result_update,
     extract_runtime_mcp_tools,

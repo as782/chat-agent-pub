@@ -11,11 +11,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from app.agent.core.state import ExecutionStep, ProblemCategory
 from app.agent.planning.callbacks._protocols import PlannerServiceProtocol
 from app.agent.planning.execution_plan_finalization_policy import (
     ExecutionPlanFinalizationCallbacks,
 )
-from app.agent.state import ExecutionStep, ProblemCategory
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # static_policy_callbacks 用 DTO

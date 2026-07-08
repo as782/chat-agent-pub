@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from langchain_core.messages import AIMessage
 
-from app.agent.planner import PlannerService
+from app.agent.core.planner import PlannerService
 from app.agent.state import AgentState
 
 

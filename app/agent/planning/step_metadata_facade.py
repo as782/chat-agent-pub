@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from app.agent.core.state import ExecutorType, ProblemCategory
 from app.agent.planning.planner_callback_factory import (
     build_planner_step_metadata_inference_callbacks,
 )
 from app.agent.planning.step_metadata_inference_policy import infer_step_metadata
-from app.agent.state import ExecutorType, ProblemCategory
 
 
 class PlannerStepMetadataFacade:

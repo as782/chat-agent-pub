@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+from app.agent.core.state import (
+    AgentState,
+    ExecutorResult,
+    coerce_executor_result,
+    get_execution_step,
+)
 from app.agent.prompts.answer import (
     COMPOSITE_ANSWER_PROMPT,
     GENERAL_ANSWER_PROMPT,
@@ -18,12 +24,6 @@ from app.agent.prompts.brief_answer import (
     BRIEF_ROUTE_SUMMARY_PROMPT,
     BRIEF_SERVICE_SUMMARY_PROMPT,
     BRIEF_TRAFFIC_SUMMARY_PROMPT,
-)
-from app.agent.state import (
-    AgentState,
-    ExecutorResult,
-    coerce_executor_result,
-    get_execution_step,
 )
 from app.agent.traffic.intent import looks_like_traffic_query_v1
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.agent.answering.context_assembler import AnswerContextAssembler
-from app.agent.state import AgentState, ChatExecutionRequest, PreparedContext
+from app.agent.core.state import AgentState, ChatExecutionRequest, PreparedContext
 
 
 class AnswerContextRuntimeFacade:

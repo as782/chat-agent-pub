@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.agent.planner import PlannerService
+from app.agent.core.planner import PlannerService
 from app.agent.planning.route_helper_policy import (
     clean_route_place,
     extract_od_pair,

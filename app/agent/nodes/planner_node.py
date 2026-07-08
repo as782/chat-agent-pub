@@ -5,8 +5,8 @@
 
 from __future__ import annotations
 
-from app.agent.planner import PlannerService
-from app.agent.state import AgentState, build_planner_state_update
+from app.agent.core.planner import PlannerService
+from app.agent.core.state import AgentState, build_planner_state_update
 from app.clients.llm_client import LlmClient
 
 

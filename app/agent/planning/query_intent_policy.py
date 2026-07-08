@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from re import Pattern, search
 
 from app.agent.catalog.knowledge import KnowledgeSupportMatch
-from app.agent.state import ProblemCategory
+from app.agent.core.state import ProblemCategory
 
 
 @dataclass(frozen=True, slots=True)

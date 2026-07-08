@@ -9,7 +9,7 @@ from app.agent.context.constants import (
     MAX_REPORT_CONTEXT_TOKENS,
     MAX_SCHEDULED_REPORT_CONTEXT_TOKENS,
 )
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ChatExecutionRequest,
     ExecutorResult,

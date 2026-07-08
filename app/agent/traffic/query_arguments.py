@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.state import AgentState, ExecutorResult, ResolvedArguments, get_execution_step
+from app.agent.core.state import AgentState, ExecutorResult, ResolvedArguments, get_execution_step
 from app.agent.traffic.context_formatter import deduplicate_strings
 from app.core.logger import get_logger
 

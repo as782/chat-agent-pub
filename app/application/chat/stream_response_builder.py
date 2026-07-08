@@ -9,7 +9,7 @@ from typing import Any
 
 from langchain_core.messages import AIMessageChunk
 
-from app.agent.state import ChatTurnResult
+from app.agent.core.state import ChatTurnResult
 
 GRAPH_NODE_NAMES = {
     "planner_node",

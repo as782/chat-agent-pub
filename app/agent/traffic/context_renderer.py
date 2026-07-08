@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.prompts import TRAFFIC_CONTEXT_PROMPT_PREFIX
+from app.agent.prompts.common import TRAFFIC_CONTEXT_PROMPT_PREFIX
 from app.agent.traffic.context_formatter import (
     deduplicate_strings,
     format_direction,

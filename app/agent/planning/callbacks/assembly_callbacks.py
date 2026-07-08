@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from app.agent.core.state import AgentRoute, ExecutionMode, ExecutionStep, ProblemCategory
 from app.agent.planning.callbacks._inputs import LlmAssemblyInput, PlannerLlmAssemblyInput
 from app.agent.planning.callbacks._protocols import PlannerServiceProtocol
 from app.agent.planning.clarification_policy import should_ignore_llm_clarification
@@ -18,7 +19,6 @@ from app.agent.planning.execution_plan_finalization_policy import (
 )
 from app.agent.planning.llm_plan_assembly_policy import LlmPlanAssemblyCallbacks
 from app.agent.planning.step_contract_policy import should_rebuild_steps_for_primary_category
-from app.agent.state import AgentRoute, ExecutionMode, ExecutionStep, ProblemCategory
 
 
 def build_execution_plan_finalization_callbacks(

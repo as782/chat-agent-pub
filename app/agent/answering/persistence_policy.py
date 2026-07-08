@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from langchain_core.messages import AIMessage
 
-from app.agent.state import ChatTurnResult
+from app.agent.core.state import ChatTurnResult
 from app.persistence.message_repo import MessageRepository
 from app.tools.registry import ExecutedToolCall
 

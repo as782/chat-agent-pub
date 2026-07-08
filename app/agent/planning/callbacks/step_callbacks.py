@@ -10,12 +10,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from app.agent.core.state import ExecutionStep, ProblemCategory
 from app.agent.planning.callbacks._inputs import PlannerStepsInput, StepMetadataCallbacksInput
 from app.agent.planning.callbacks._protocols import PlannerServiceProtocol
 from app.agent.planning.step_building_policy import StepBuildingCallbacks, build_steps
 from app.agent.planning.step_contract_policy import coerce_steps
 from app.agent.planning.step_metadata_inference_policy import StepMetadataInferenceCallbacks
-from app.agent.state import ExecutionStep, ProblemCategory
 
 
 def build_step_metadata_inference_callbacks(

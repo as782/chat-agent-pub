@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from app.agent.state import ExecutionStep, ExecutorType, ProblemCategory
+from app.agent.core.state import ExecutionStep, ExecutorType, ProblemCategory
 
 _VALID_EXECUTORS: set[ExecutorType] = {
     "answer",

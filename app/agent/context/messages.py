@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from app.agent.prompts import CURRENT_DATETIME_CONTEXT_PROMPT_PREFIX
+from app.agent.prompts.common import CURRENT_DATETIME_CONTEXT_PROMPT_PREFIX
 from app.clients.llm_client import LlmInputMessage, LlmToolCall
 from app.persistence.models import MessageEntity
 

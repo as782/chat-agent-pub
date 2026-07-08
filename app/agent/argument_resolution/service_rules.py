@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from app.agent.catalog.facility import load_default_facility_catalog
-from app.agent.state import ProblemCategory, ResolvedArguments
+from app.agent.core.state import ProblemCategory, ResolvedArguments
 
 
 def infer_service_keyword(message: str) -> str | None:

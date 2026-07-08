@@ -5,8 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from app.agent.core.state import ProblemCategory, ResolvedArguments
 from app.agent.route.road_inference import infer_traffic_context
-from app.agent.state import ProblemCategory, ResolvedArguments
 
 ROAD_SEGMENT_SPLIT_PATTERN = re.compile(r"(?:/|、|，|,|；|;|以及|及|和|与|跟|还是)")
 ROAD_TOKEN_PATTERN = re.compile(

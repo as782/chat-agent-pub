@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from app.agent.catalog.event import resolve_event_type_name, resolve_sub_event_type
 from app.agent.catalog.event_filter import should_filter_report_event
-from app.agent.prompts import REPORT_CONTEXT_PROMPT_PREFIX
+from app.agent.prompts.common import REPORT_CONTEXT_PROMPT_PREFIX
 
 
 def build_report_normalized_result(

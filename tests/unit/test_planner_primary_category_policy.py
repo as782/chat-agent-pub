@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.agent.planner import PlannerService
+from app.agent.core.planner import PlannerService
 
 
 @pytest.mark.parametrize(

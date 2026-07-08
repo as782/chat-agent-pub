@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.state import AgentRoute, ExecutionStep, ProblemCategory
+from app.agent.core.state import AgentRoute, ExecutionStep, ProblemCategory
 
 
 def build_recommended_route(

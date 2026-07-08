@@ -5,8 +5,7 @@
 
 from __future__ import annotations
 
-from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ExecutorResult,
     get_current_step_id,
@@ -14,6 +13,7 @@ from app.agent.state import (
     merge_step_result,
     resolve_active_execution_step_id,
 )
+from app.agent.prompts.common import UPSTREAM_SERVICE_ERROR_REPLY
 from app.core.exceptions import AppException, UpstreamServiceException
 from app.mcp.manager import McpManager
 

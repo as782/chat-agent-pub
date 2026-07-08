@@ -6,8 +6,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from app.agent.catalog.facility import load_default_facility_catalog
+from app.agent.core.state import ExecutorType, ProblemCategory
 from app.agent.route.road_inference import infer_traffic_context
-from app.agent.state import ExecutorType, ProblemCategory
 
 
 @dataclass(frozen=True, slots=True)

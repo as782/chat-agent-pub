@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from json import dumps
 
-from app.agent.prompts import TRAFFIC_CONTEXT_PROMPT_PREFIX
+from app.agent.prompts.common import TRAFFIC_CONTEXT_PROMPT_PREFIX
 from app.agent.traffic.context_formatter import (
     build_location_description,
     deduplicate_strings,

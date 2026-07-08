@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from json import dumps
 
-from app.agent.state import ExecutionPlan
+from app.agent.core.state import ExecutionPlan
 
 
 def serialize_execution_plan(plan: ExecutionPlan) -> dict[str, object]:

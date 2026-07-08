@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from langchain_core.messages import AIMessage
 
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ExecutorResult,
     get_execution_step,

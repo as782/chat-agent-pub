@@ -36,7 +36,7 @@ from openai import (
     UnprocessableEntityError,
 )
 
-from app.agent.prompts import BASE_SINGLE_TURN_SYSTEM_PROMPT
+from app.agent.prompts.common import BASE_SINGLE_TURN_SYSTEM_PROMPT
 from app.core.audit import AuditContext
 from app.core.config import MONITOR_NETWORK_OPENAI_PROXY_PATH, get_settings
 from app.core.exceptions import AppException, ConfigurationException, UpstreamServiceException

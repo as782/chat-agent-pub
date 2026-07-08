@@ -4,4 +4,4 @@
 在领域层成熟之前，这些类型从其规范位置重导出。
 """
 
-from app.agent.state import AgentState  # noqa: F401 - domain re-export
+from app.agent.core.state import AgentState  # noqa: F401 - domain re-export

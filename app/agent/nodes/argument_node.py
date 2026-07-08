@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from app.agent.argument_resolution.resolver import ArgumentResolver
 from app.agent.argument_resolution.step_builder import ArgumentStepBuilder
-from app.agent.state import AgentState
+from app.agent.core.state import AgentState
 
 
 class ArgumentNode:

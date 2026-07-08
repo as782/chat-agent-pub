@@ -49,14 +49,14 @@ from app.agent.answering.state_policy import (
     should_generate_summary,
 )
 from app.agent.context.builder import ContextBuilder
-from app.agent.report.network_renderer import RenderedNetworkReport
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ChatExecutionRequest,
     ChatTurnResult,
     ExecutorResult,
     PreparedContext,
 )
+from app.agent.report.network_renderer import RenderedNetworkReport
 from app.clients.llm_client import LlmClient
 from app.core.config import get_settings
 from app.core.logger import get_logger

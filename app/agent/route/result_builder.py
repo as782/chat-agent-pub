@@ -6,13 +6,13 @@
 from __future__ import annotations
 
 from app.agent.catalog.event_filter import should_filter_live_event
+from app.agent.core.state import ResolvedArguments
 from app.agent.direction.filter import filter_section_events_for_travel_direction
 from app.agent.route.context_formatter import (
     deduplicate_strings,
     normalize_route_direction,
     resolve_station_status_label,
 )
-from app.agent.state import ResolvedArguments
 
 
 def build_normalized_result(

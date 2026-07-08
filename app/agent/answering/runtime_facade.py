@@ -6,7 +6,7 @@ from langchain_core.messages import AIMessage
 
 from app.agent.answering.persistence_policy import AnswerPersistencePolicy
 from app.agent.answering.state_policy import build_execution_request_from_state
-from app.agent.state import AgentState, ChatTurnResult
+from app.agent.core.state import AgentState, ChatTurnResult
 from app.tools.registry import ExecutedToolCall
 
 

@@ -19,7 +19,7 @@ from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.state import ChatExecutionRequest
+from app.agent.core.state import ChatExecutionRequest
 from app.clients.llm_client import LlmClient
 from app.core.config import get_settings
 from app.core.exceptions import AppException, ResourceNotFoundException

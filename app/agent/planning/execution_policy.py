@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.state import ExecutionMode, ExecutionStep
+from app.agent.core.state import ExecutionMode, ExecutionStep
 
 
 def resolve_execution_mode(steps: list[ExecutionStep]) -> ExecutionMode:

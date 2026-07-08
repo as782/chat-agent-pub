@@ -1,6 +1,6 @@
 """Planner 步骤构建规则基线。"""
 
-from app.agent.planner import PlannerService
+from app.agent.core.planner import PlannerService
 from app.agent.planning.planner_callback_factory import build_planner_steps
 from app.agent.state import ExecutionStep
 

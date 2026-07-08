@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.state import AgentState
+from app.agent.core.state import AgentState
 from app.memory.manager import MemoryManager
 
 

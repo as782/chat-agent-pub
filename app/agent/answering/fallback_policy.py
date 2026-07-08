@@ -5,7 +5,7 @@ from __future__ import annotations
 from langchain_core.messages import AIMessage
 
 from app.agent.answering.prompt_policy import resolve_answer_topic
-from app.agent.state import AgentState, ExecutorResult
+from app.agent.core.state import AgentState, ExecutorResult
 
 
 def build_empty_executor_fallback_message(state: AgentState) -> AIMessage | None:

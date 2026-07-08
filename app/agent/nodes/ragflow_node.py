@@ -10,8 +10,7 @@ from re import search
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.prompts import KNOWLEDGE_CONTEXT_PROMPT_PREFIX, UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ExecutorResult,
     ResolvedArguments,
@@ -19,6 +18,7 @@ from app.agent.state import (
     resolve_active_execution_step_id,
     resolve_step_arguments,
 )
+from app.agent.prompts.common import KNOWLEDGE_CONTEXT_PROMPT_PREFIX, UPSTREAM_SERVICE_ERROR_REPLY
 from app.core.exceptions import UpstreamServiceException
 from app.knowledge.service import KnowledgeService
 from app.schemas.knowledge import KnowledgeSearchResult

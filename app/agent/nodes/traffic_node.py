@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ExecutorResult,
     ResolvedArguments,
@@ -11,6 +10,7 @@ from app.agent.state import (
     resolve_active_execution_step_id,
     resolve_step_arguments,
 )
+from app.agent.prompts.common import UPSTREAM_SERVICE_ERROR_REPLY
 from app.agent.traffic.query_arguments import (
     build_tool_arguments,
     resolve_queried_roads,

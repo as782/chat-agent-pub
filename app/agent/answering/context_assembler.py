@@ -9,7 +9,7 @@ from app.agent.answering.state_policy import build_answer_context_state_inputs
 from app.agent.context.builder import ContextBuilder
 from app.agent.context.messages import message_entity_to_input_message
 from app.agent.core.history import MAX_CONTEXT_MESSAGES
-from app.agent.state import AgentState, ChatExecutionRequest, ExecutorResult, PreparedContext
+from app.agent.core.state import AgentState, ChatExecutionRequest, ExecutorResult, PreparedContext
 from app.clients.llm_client import LlmInputMessage
 from app.core.logger import get_logger
 from app.persistence.message_repo import MessageRepository

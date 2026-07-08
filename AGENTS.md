@@ -109,6 +109,21 @@
 - ``__init__.py`` 只做轻量导出或稳定接口聚合，不通过 ``__init__.py`` 链间接暴露 facade。
 - 禁止新建薄 facade；新增模块应直接放在正确的子包中，旧路径通过迁移引用而非新增 facade 来兼容。
 
+#### 残留高风险 facade 的依赖治理
+
+以下 4 个公共入口 facade **不删除**，但内部业务代码 (`app/`) 禁止继续依赖旧路径：
+
+| Facade | 真实路径 | 允许引用范围 |
+|--------|---------|-------------|
+| ``app/agent/state.py`` | ``app.agent.core.state`` | 仅 ``tests/`` 兼容性测试、外部入口 |
+| ``app/agent/prompts.py`` | ``app.agent.prompts.common`` | 仅 ``tests/`` 兼容性测试 |
+| ``app/agent/planner.py`` | ``app.agent.core.planner`` | 仅 ``tests/`` 兼容性测试 |
+| ``app/agent/graph.py`` | ``app.agent.core.graph`` | 仅 ``tests/`` 兼容性测试 |
+
+- ``app/`` 下所有业务代码必须使用真实路径导入。
+- 新增代码禁止使用根路径 facade 导入。
+- 如需验证 facade 兼容性，在 ``tests/`` 中专门编写 compatibility test。
+
 ### Python 基础风格
 
 - 使用 Python 3.11 语法特性，但避免炫技式写法。

@@ -33,7 +33,7 @@ from app.agent.context.knowledge_assembler import build_internal_system_messages
 from app.agent.context.messages import build_current_datetime_context
 from app.agent.context.token_budget import enforce_prompt_token_budget
 from app.agent.core.history import MAX_CONTEXT_TURNS, limit_messages_to_recent_turns
-from app.agent.state import PreparedContext
+from app.agent.core.state import PreparedContext
 from app.clients.llm_client import LlmInputMessage
 
 

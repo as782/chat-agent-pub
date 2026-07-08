@@ -4,7 +4,7 @@ These cases lock in the generic handling for questions that ask whether a
 subject belongs to a policy scope, catalog, or eligibility range.
 """
 
-from app.agent.planner import PlannerService
+from app.agent.core.planner import PlannerService
 from app.agent.state import ResolvedArguments
 
 

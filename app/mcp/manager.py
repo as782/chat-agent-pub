@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from time import perf_counter
 from typing import Any
 
-from app.agent.prompts import MCP_CONTEXT_PROMPT_PREFIX
+from app.agent.prompts.common import MCP_CONTEXT_PROMPT_PREFIX
 from app.core.config import get_settings
 from app.core.exceptions import AppException, ConfigurationException
 from app.core.logger import get_logger

@@ -7,7 +7,7 @@ from time import perf_counter
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.graph import ConversationGraph
+from app.agent.core.graph import ConversationGraph
 from app.application.chat.agent_runner import AgentRunner
 from app.application.chat.result_committer import ChatResultCommitter
 from app.application.chat.turn_observer import ChatTurnObservation, ChatTurnObserver

@@ -5,7 +5,7 @@ from __future__ import annotations
 from langchain_core.messages import AIMessage, AIMessageChunk
 from langchain_core.runnables import RunnableConfig
 
-from app.agent.state import ChatExecutionRequest, PreparedContext
+from app.agent.core.state import ChatExecutionRequest, PreparedContext
 from app.clients.llm_client import LlmClient
 from app.core.exceptions import AppException
 from app.core.logger import get_logger

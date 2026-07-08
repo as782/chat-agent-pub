@@ -5,14 +5,7 @@ from __future__ import annotations
 from json import loads
 
 from app.agent.catalog.facility import load_default_facility_catalog
-from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.report.service_builder import (
-    build_service_context,
-    build_service_normalized_result,
-    build_service_scope_miss_context,
-)
-from app.agent.report.service_extractor import deduplicate_strings
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ExecutorResult,
     ResolvedArguments,
@@ -21,6 +14,13 @@ from app.agent.state import (
     resolve_active_execution_step_id,
     resolve_step_arguments,
 )
+from app.agent.prompts.common import UPSTREAM_SERVICE_ERROR_REPLY
+from app.agent.report.service_builder import (
+    build_service_context,
+    build_service_normalized_result,
+    build_service_scope_miss_context,
+)
+from app.agent.report.service_extractor import deduplicate_strings
 from app.core.config import get_settings
 from app.core.exceptions import UpstreamServiceException
 from app.tools.registry import ToolRegistry

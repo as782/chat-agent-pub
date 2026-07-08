@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 
+from app.agent.core.state import ProblemCategory, ResolvedArguments
 from app.agent.od import resolve_od
-from app.agent.state import ProblemCategory, ResolvedArguments
 
 ROUTE_PAIR_PATTERN = re.compile(
     r"(?:从)?(?P<origin>[\u4e00-\u9fffA-Za-z0-9·\-]{2,20})"

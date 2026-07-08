@@ -30,7 +30,7 @@ from app.agent.argument_resolution.traffic_rules import (
     normalize_traffic_target,
     resolve_traffic_arguments,
 )
-from app.agent.state import AgentState, ExecutorType, ProblemCategory, ResolvedArguments
+from app.agent.core.state import AgentState, ExecutorType, ProblemCategory, ResolvedArguments
 from app.clients.llm_client import LlmInputMessage
 
 

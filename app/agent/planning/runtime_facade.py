@@ -7,6 +7,7 @@ from typing import Any
 
 from langchain_core.messages import AIMessage
 
+from app.agent.core.state import AgentState, ExecutionPlan, ExecutionStep, ProblemCategory
 from app.agent.planning.execution_plan_finalization_policy import (
     ExecutionPlanFinalizationCallbacks,
 )
@@ -34,7 +35,6 @@ from app.agent.planning.primary_category_policy import (
     resolve_planner_classification,
 )
 from app.agent.planning.step_contract_policy import coerce_bool, extract_step_metadata
-from app.agent.state import AgentState, ExecutionPlan, ExecutionStep, ProblemCategory
 from app.clients.llm_client import LlmClient, LlmInputMessage
 from app.core.config import Settings
 

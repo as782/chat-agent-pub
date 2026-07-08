@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from app.agent.state import ProblemCategory
+from app.agent.core.state import ProblemCategory
 
 
 def should_ignore_llm_clarification(

@@ -11,15 +11,15 @@ from app.agent.answering.message_utils import (
     strip_network_report_summary_prefix,
     truncate_text_to_token_budget,
 )
-from app.agent.report.network_renderer import (
-    RenderedNetworkReport,
-    build_network_report_render_result,
-)
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ChatExecutionRequest,
     PreparedContext,
     coerce_executor_result,
+)
+from app.agent.report.network_renderer import (
+    RenderedNetworkReport,
+    build_network_report_render_result,
 )
 from app.clients.llm_client import LlmClient, LlmInputMessage
 from app.core.logger import get_logger

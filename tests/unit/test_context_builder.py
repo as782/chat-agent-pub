@@ -8,7 +8,7 @@ import app.agent.answering.message_utils as message_utils_module
 import app.agent.context.builder as context_builder_module
 import app.agent.context.messages as context_messages_module
 from app.agent.context.builder import ContextBuilder
-from app.agent.prompts import MEMORY_SUMMARY_PROMPT_PREFIX
+from app.agent.prompts.common import MEMORY_SUMMARY_PROMPT_PREFIX
 from app.clients.llm_client import LlmInputMessage
 
 FIXED_CURRENT_DATETIME_CONTEXT = (

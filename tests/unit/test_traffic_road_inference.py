@@ -5,9 +5,9 @@ from json import dumps
 import pytest
 
 from app.agent.argument_resolution.resolver import ArgumentResolver
+from app.agent.core.planner import PlannerService
 from app.agent.nodes.traffic_node import TrafficNode
-from app.agent.planner import PlannerService
-from app.agent.prompts import PLANNER_JSON_OUTPUT_PROMPT, PLANNER_PROMPT
+from app.agent.prompts.common import PLANNER_JSON_OUTPUT_PROMPT, PLANNER_PROMPT
 from app.agent.state import ExecutionPlan, ResolvedArguments
 
 

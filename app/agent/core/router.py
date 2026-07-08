@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from app.agent.state import AgentRoute, AgentState, get_execution_plan, get_scheduled_route
+from app.agent.core.state import AgentRoute, AgentState, get_execution_plan, get_scheduled_route
 
 
 def resolve_agent_route(state: AgentState) -> AgentRoute:

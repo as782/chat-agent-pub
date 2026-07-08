@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from app.agent.prompts import MEMORY_SUMMARY_PROMPT_PREFIX
+from app.agent.prompts.common import MEMORY_SUMMARY_PROMPT_PREFIX
 from app.clients.llm_client import LlmInputMessage
 
 

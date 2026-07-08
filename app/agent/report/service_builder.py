@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.agent.prompts import SERVICE_CONTEXT_PROMPT_PREFIX
+from app.agent.prompts.common import SERVICE_CONTEXT_PROMPT_PREFIX
 from app.agent.report.service_extractor import (
     build_charge_summary_lines,
     build_commercial_summary_lines,

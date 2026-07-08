@@ -9,7 +9,7 @@ from collections.abc import Sequence
 
 from app.agent.answering.message_utils import estimate_messages_tokens
 from app.agent.core.history import limit_messages_to_recent_turns
-from app.agent.state import PreparedContext
+from app.agent.core.state import PreparedContext
 from app.clients.llm_client import LlmInputMessage
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.agent.state import ExecutionStep, ExecutorType, ProblemCategory
+from app.agent.core.state import ExecutionStep, ExecutorType, ProblemCategory
 
 
 @dataclass(frozen=True, slots=True)

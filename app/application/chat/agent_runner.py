@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 
-from app.agent.graph import ConversationGraph
-from app.agent.state import ChatExecutionRequest, ChatTurnResult
+from app.agent.core.graph import ConversationGraph
+from app.agent.core.state import ChatExecutionRequest, ChatTurnResult
 
 
 class AgentRunner:

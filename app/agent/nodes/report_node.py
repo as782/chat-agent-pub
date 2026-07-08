@@ -8,18 +8,18 @@ from __future__ import annotations
 
 from json import loads
 
-from app.agent.prompts import UPSTREAM_SERVICE_ERROR_REPLY
-from app.agent.report.result_builder import (
-    build_report_context,
-    build_report_normalized_result,
-)
-from app.agent.state import (
+from app.agent.core.state import (
     AgentState,
     ExecutorResult,
     ResolvedArguments,
     merge_step_result,
     resolve_active_execution_step_id,
     resolve_step_arguments,
+)
+from app.agent.prompts.common import UPSTREAM_SERVICE_ERROR_REPLY
+from app.agent.report.result_builder import (
+    build_report_context,
+    build_report_normalized_result,
 )
 from app.core.exceptions import UpstreamServiceException
 from app.tools.registry import ToolRegistry
