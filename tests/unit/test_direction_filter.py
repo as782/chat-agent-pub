@@ -1,6 +1,6 @@
 """方向过滤辅助模块单元测试。"""
 
-from app.agent.direction_filter import (
+from app.agent.direction.filter import (
     filter_road_payload_events_for_travel_direction,
     filter_section_events_for_travel_direction,
 )

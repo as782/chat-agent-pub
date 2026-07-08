@@ -90,6 +90,25 @@
 - 新增文件时，优先按“业务对象/能力”拆分，而不是按工具函数数量拆分。
 - 目录边界一旦确定，跨层调用必须显式说明原因；默认只允许单向依赖，禁止为了省事互相反向 import。
 
+### 兼容入口（Facade / Compatibility Layer）治理规则
+
+- 兼容入口文件只做纯 re-export，不包含业务逻辑、副作用或初始化代码。
+- 所有 facade 文件必须在模块 docstring 中标注：
+  - ``.. deprecated::`` 标记。
+  - 指向真实模块路径的迁移指引。
+  - 删除前置条件（引用清零 + 测试通过 + Ruff 通过）。
+- facade 文件分为三类：
+  - **长期保留**：被大量外部入口依赖的稳定公共入口（如 ``state.py``、``graph.py``、``planner.py``），优先迁移依赖后再评估是否废弃。
+  - **短期迁移**：仍有少量引用的兼容入口，先迁移引用到真实模块路径，再删除 facade。
+  - **可直接删除**：经 ``rg`` 确认在 ``app/ tests/ scripts/ docs/ benchmarks/`` 中零引用的薄 facade。
+- 删除任何 facade 前必须满足：
+  - ``rg`` 在全仓库无旧路径引用。
+  - ``ruff check`` 通过。
+  - ``pytest tests/unit -q`` 全部通过。
+- 内部业务代码优先使用真实模块路径（如 ``app.agent.traffic.query_executor``、``app.agent.report.network_table``），不得继续依赖 ``app.agent/`` 根目录下的旧 facade。
+- ``__init__.py`` 只做轻量导出或稳定接口聚合，不通过 ``__init__.py`` 链间接暴露 facade。
+- 禁止新建薄 facade；新增模块应直接放在正确的子包中，旧路径通过迁移引用而非新增 facade 来兼容。
+
 ### Python 基础风格
 
 - 使用 Python 3.11 语法特性，但避免炫技式写法。
