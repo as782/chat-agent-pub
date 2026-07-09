@@ -7,8 +7,8 @@ from langchain_core.messages import AIMessage, AIMessageChunk
 from pytest import MonkeyPatch
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.agent.graph import ConversationGraph
-from app.agent.state import (
+from app.agent.core.graph import ConversationGraph
+from app.agent.core.state import (
     ChatExecutionRequest,
     ChatTurnResult,
     ExecutionPlan,

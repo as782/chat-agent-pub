@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock
 import pytest
 from langchain_core.messages import AIMessageChunk
 
-from app.agent.state import ChatExecutionRequest, ChatTurnResult
+from app.agent.core.state import ChatExecutionRequest, ChatTurnResult
 from app.application.chat.turn_preparer import PreparedChatExecution
 from app.core.exceptions import AppException
 from app.schemas.openai_compat import OpenAIChatCompletionRequest

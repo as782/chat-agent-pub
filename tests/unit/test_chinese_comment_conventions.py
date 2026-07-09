@@ -19,7 +19,7 @@ CORE_MODULE_FILES = [
     "app/core/config.py",
     "app/core/logger.py",
     "app/core/exceptions.py",
-    "app/agent/graph.py",
+    "app/agent/core/graph.py",
     "app/agent/context/builder.py",
     "app/memory/manager.py",
     "app/knowledge/service.py",

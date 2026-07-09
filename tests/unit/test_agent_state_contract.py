@@ -5,9 +5,7 @@ from __future__ import annotations
 import pytest
 
 from app.agent.core.scheduler import ScheduledExecution
-from app.agent.nodes.planner_node import PlannerNode
-from app.agent.nodes.scheduler_node import SchedulerNode
-from app.agent.state import (
+from app.agent.core.state import (
     ExecutionPlan,
     ExecutionStep,
     PreparedContext,
@@ -19,6 +17,8 @@ from app.agent.state import (
     get_scheduled_route,
     get_step_results_mapping,
 )
+from app.agent.nodes.planner_node import PlannerNode
+from app.agent.nodes.scheduler_node import SchedulerNode
 
 
 def _build_execution_plan() -> ExecutionPlan:
