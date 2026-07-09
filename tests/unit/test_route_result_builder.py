@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from app.agent.core.state import ResolvedArguments
 from app.agent.route.result_builder import (
     build_normalized_result,
     build_route_summaries,
@@ -9,7 +10,6 @@ from app.agent.route.route_formatter import (
     build_compact_route_block,
     build_compact_route_context,
 )
-from app.agent.state import ResolvedArguments
 
 
 def test_build_route_summaries_filters_live_and_opposite_direction_events() -> None:

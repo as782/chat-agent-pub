@@ -2,8 +2,8 @@
 
 import pytest
 
+from app.agent.core.state import ExecutionPlan, ExecutionStep
 from app.agent.nodes.argument_node import ArgumentNode
-from app.agent.state import ExecutionPlan, ExecutionStep
 from app.clients.llm_client import LlmInputMessage
 
 

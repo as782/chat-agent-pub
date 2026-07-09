@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from app.agent.core.state import ExecutionPlan, ExecutionStep
 from app.agent.planning.execution_plan_logging_policy import (
     format_execution_plan_log,
     serialize_execution_plan,
 )
-from app.agent.state import ExecutionPlan, ExecutionStep
 
 
 def _build_plan() -> ExecutionPlan:

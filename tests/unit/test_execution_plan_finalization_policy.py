@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from app.agent.core.state import ExecutionStep
 from app.agent.planning.execution_plan_finalization_policy import (
     ExecutionPlanFinalizationCallbacks,
     finalize_execution_plan,
 )
-from app.agent.state import ExecutionStep
 
 
 def test_finalize_execution_plan_assembles_route_and_execution_mode() -> None:

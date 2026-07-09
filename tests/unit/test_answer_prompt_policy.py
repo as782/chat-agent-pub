@@ -10,8 +10,8 @@ from app.agent.answering.prompt_policy import (
     resolve_answer_topic,
     should_use_composite_prompt,
 )
+from app.agent.core.state import ExecutionPlan, ExecutionStep, ExecutorResult
 from app.agent.prompts.answer import NETWORK_REPORT_SUMMARY_PROMPT
-from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult
 
 
 def test_resolve_answer_prompt_name_prefers_composite_when_multiple_executors_present() -> None:

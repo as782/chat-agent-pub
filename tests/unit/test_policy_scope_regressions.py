@@ -5,7 +5,7 @@ subject belongs to a policy scope, catalog, or eligibility range.
 """
 
 from app.agent.core.planner import PlannerService
-from app.agent.state import ResolvedArguments
+from app.agent.core.state import ResolvedArguments
 
 
 def test_policy_scope_subject_extraction_for_negative_catalog_question() -> None:

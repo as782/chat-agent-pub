@@ -4,8 +4,8 @@ from json import dumps
 
 import pytest
 
+from app.agent.core.state import ExecutionPlan, ResolvedArguments
 from app.agent.nodes.traffic_node import TrafficNode
-from app.agent.state import ExecutionPlan, ResolvedArguments
 
 
 class _TemplateTrafficRegistry:

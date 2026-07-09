@@ -1,7 +1,7 @@
 """Agent 路由决策单元测试。"""
 
 from app.agent.core.router import resolve_agent_route
-from app.agent.state import ExecutionPlan
+from app.agent.core.state import ExecutionPlan
 
 
 def test_router_prefers_tool_route_when_tools_are_requested() -> None:

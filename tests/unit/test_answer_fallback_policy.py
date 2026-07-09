@@ -4,7 +4,7 @@ from app.agent.answering.fallback_policy import (
     build_empty_executor_fallback_message,
     looks_like_road_identity_query,
 )
-from app.agent.state import ExecutorResult
+from app.agent.core.state import ExecutorResult
 
 
 def test_answer_fallback_policy_uses_identity_copy_for_road_identity_query() -> None:

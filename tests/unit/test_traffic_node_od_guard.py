@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from json import dumps
 
+from app.agent.core.state import ExecutionPlan, ResolvedArguments
 from app.agent.nodes.traffic_node import TrafficNode
-from app.agent.state import ExecutionPlan, ResolvedArguments
 
 
 class _CapturingToolRegistry:

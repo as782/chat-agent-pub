@@ -4,8 +4,8 @@ from json import dumps
 
 import pytest
 
+from app.agent.core.state import ExecutionPlan, ResolvedArguments
 from app.agent.nodes.report_node import ReportNode
-from app.agent.state import ExecutionPlan, ResolvedArguments
 
 
 class _TemplateReportToolRegistry:

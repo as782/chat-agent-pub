@@ -4,7 +4,7 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from app.agent.answering.runtime_facade import AnswerRuntimeFacade
-from app.agent.state import ChatExecutionRequest, ChatTurnResult
+from app.agent.core.state import ChatExecutionRequest, ChatTurnResult
 
 
 class _FakePersistencePolicy:

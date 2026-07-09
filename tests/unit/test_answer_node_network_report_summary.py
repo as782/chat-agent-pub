@@ -7,14 +7,14 @@ from langchain_core.messages import AIMessage
 from pytest import MonkeyPatch
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.agent.nodes.answer_node import AnswerNode
-from app.agent.state import (
+from app.agent.core.state import (
     ExecutionPlan,
     ExecutionStep,
     ExecutorResult,
     PreparedContext,
     ResolvedArguments,
 )
+from app.agent.nodes.answer_node import AnswerNode
 from app.clients.llm_client import LlmInputMessage
 from app.persistence.base import Base
 

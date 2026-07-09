@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from app.agent.core.state import ExecutionStep
 from app.agent.planning.execution_plan_finalization_policy import (
     ExecutionPlanFinalizationCallbacks,
 )
@@ -19,7 +20,6 @@ from app.agent.planning.planner_callback_factory import (
     build_step_building_callbacks,
     build_step_metadata_inference_callbacks,
 )
-from app.agent.state import ExecutionStep
 
 
 def test_build_primary_category_policy_callbacks_keeps_subject_keyword_signature() -> None:

@@ -2,11 +2,11 @@
 
 import logging
 
+from app.agent.core.state import ExecutorResult
 from app.agent.report.network_renderer import (
     build_network_report_render_result,
     render_network_report_from_step_results,
 )
-from app.agent.state import ExecutorResult
 
 
 def test_network_report_renderer_filters_accident_and_vehicle_fault_events() -> None:

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from app.agent.core.state import ExecutionStep
 from app.agent.planning.step_building_policy import StepBuildingCallbacks, build_steps
-from app.agent.state import ExecutionStep
 
 
 def _executors(steps: list[ExecutionStep]) -> list[str]:

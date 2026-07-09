@@ -6,9 +6,9 @@ import pytest
 
 from app.agent.argument_resolution.resolver import ArgumentResolver
 from app.agent.core.planner import PlannerService
+from app.agent.core.state import ExecutionPlan, ResolvedArguments
 from app.agent.nodes.traffic_node import TrafficNode
 from app.agent.prompts.common import PLANNER_JSON_OUTPUT_PROMPT, PLANNER_PROMPT
-from app.agent.state import ExecutionPlan, ResolvedArguments
 
 
 def test_argument_resolver_only_extracts_surface_context_for_alias_query() -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 from langchain_core.messages import AIMessage
 
+from app.agent.core.state import AgentState, ExecutionStep
 from app.agent.planning.execution_plan_finalization_policy import (
     ExecutionPlanFinalizationCallbacks,
 )
@@ -16,7 +17,6 @@ from app.agent.planning.runtime_facade import (
     PlannerRuntimeFacade,
     build_planner_runtime_facade,
 )
-from app.agent.state import AgentState, ExecutionStep
 
 
 class _FakePlannerLlmClient:

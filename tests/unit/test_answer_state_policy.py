@@ -14,7 +14,7 @@ from app.agent.context.constants import (
     MAX_REPORT_CONTEXT_TOKENS,
     MAX_SCHEDULED_REPORT_CONTEXT_TOKENS,
 )
-from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult, PreparedContext
+from app.agent.core.state import ExecutionPlan, ExecutionStep, ExecutorResult, PreparedContext
 from app.clients.llm_client import LlmInputMessage
 from app.tools.registry import ExecutedToolCall
 

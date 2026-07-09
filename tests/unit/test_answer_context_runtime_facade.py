@@ -4,7 +4,7 @@ import pytest
 
 from app.agent.answering.context_assembler import PreparedAnswerContextState
 from app.agent.answering.context_runtime_facade import AnswerContextRuntimeFacade
-from app.agent.state import ChatExecutionRequest, PreparedContext
+from app.agent.core.state import ChatExecutionRequest, PreparedContext
 
 
 class _FakeAssembler:

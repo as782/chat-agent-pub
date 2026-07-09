@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from langchain_core.messages import AIMessage, AIMessageChunk
 
-from app.agent.state import ChatTurnResult
+from app.agent.core.state import ChatTurnResult
 from app.core.exceptions import AppException
 from app.schemas.openai_compat import (
     OpenAIChatMessage,

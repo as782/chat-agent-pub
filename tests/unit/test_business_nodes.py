@@ -4,11 +4,11 @@ from json import dumps
 
 import pytest
 
+from app.agent.core.state import ExecutionPlan, ExecutionStep, ExecutorResult, ResolvedArguments
 from app.agent.nodes.report_node import ReportNode
 from app.agent.nodes.route_node import RouteNode
 from app.agent.nodes.service_node import ServiceNode
 from app.agent.nodes.traffic_node import TrafficNode
-from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult, ResolvedArguments
 
 
 class _FakeToolRegistry:

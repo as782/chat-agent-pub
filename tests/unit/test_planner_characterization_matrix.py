@@ -7,7 +7,7 @@
 import pytest
 
 from app.agent.core.planner import PlannerService
-from app.agent.state import AgentState
+from app.agent.core.state import AgentState
 
 
 class _FailingPlannerLlmClient:

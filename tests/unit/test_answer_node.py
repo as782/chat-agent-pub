@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage, AIMessageChunk
 from pytest import MonkeyPatch
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from app.agent.core.state import ExecutionPlan, ExecutionStep, ExecutorResult, PreparedContext
 from app.agent.nodes.answer_node import AnswerNode
 from app.agent.prompts.answer import (
     COMPOSITE_ANSWER_PROMPT,
@@ -20,7 +21,6 @@ from app.agent.prompts.brief_answer import (
     BRIEF_ROUTE_SUMMARY_PROMPT,
     BRIEF_TRAFFIC_SUMMARY_PROMPT,
 )
-from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult, PreparedContext
 from app.clients.llm_client import LlmInputMessage
 from app.persistence.base import Base
 from app.persistence.message_repo import MessageRepository

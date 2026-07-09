@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from app.agent.core.state import ResolvedArguments
 from app.agent.nodes.ragflow_node import RagflowNode
-from app.agent.state import ResolvedArguments
 from app.schemas.knowledge import KnowledgeSearchResult
 
 

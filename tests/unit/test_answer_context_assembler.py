@@ -6,7 +6,7 @@ import pytest
 
 from app.agent.answering.context_assembler import AnswerContextAssembler
 from app.agent.core.history import MAX_CONTEXT_MESSAGES
-from app.agent.state import ExecutorResult, PreparedContext
+from app.agent.core.state import ExecutorResult, PreparedContext
 from app.clients.llm_client import LlmInputMessage
 from app.persistence.models import MessageEntity
 

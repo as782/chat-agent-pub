@@ -3,8 +3,8 @@
 import pytest
 
 from app.agent.core.scheduler import SchedulerService
+from app.agent.core.state import ExecutionPlan, ExecutionStep, ExecutorResult
 from app.agent.nodes.scheduler_node import SchedulerNode
-from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult
 
 
 def test_scheduler_prefers_first_non_answer_runnable_step() -> None:

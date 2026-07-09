@@ -119,7 +119,7 @@ class TestShouldUseRouteSummaryPrompt:
 
     def test_returns_true_when_route_executor_present(self) -> None:
         """有 route executor 结果时应返回 True。"""
-        from app.agent.state import ExecutorResult
+        from app.agent.core.state import ExecutorResult
 
         state: dict = {
             "step_results": {
@@ -146,7 +146,7 @@ class TestShouldUseCompositePrompt:
 
     def test_returns_true_when_multi_executor_planned(self) -> None:
         """plan 中有 ≥2 个 executor 时应返回 True。"""
-        from app.agent.state import ExecutionStep
+        from app.agent.core.state import ExecutionStep
 
         plan = type(
             "FakePlan",
@@ -201,7 +201,7 @@ class TestShouldApplyRoutePolicyFeeGuardrail:
 
     def test_returns_true_when_route_rag_planned_and_toll_message(self) -> None:
         """同时有 route/rag + 收费关键词 + focus 匹配时应返回 True。"""
-        from app.agent.state import ExecutionStep
+        from app.agent.core.state import ExecutionStep
 
         plan = type(
             "FakePlan",
@@ -225,7 +225,7 @@ class TestShouldApplyRoutePolicyFeeGuardrail:
 
     def test_returns_false_when_toll_keyword_but_no_policy_focus(self) -> None:
         """有关键词但 focus 不匹配政策时应返回 False。"""
-        from app.agent.state import ExecutionStep
+        from app.agent.core.state import ExecutionStep
 
         plan = type(
             "FakePlan",

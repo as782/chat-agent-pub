@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from app.agent.core.state import AgentState, ExecutionStep
 from app.agent.planning.execution_plan_finalization_policy import (
     ExecutionPlanFinalizationCallbacks,
 )
 from app.agent.planning.fallback_plan_policy import FallbackPlanCallbacks, build_fallback_plan
 from app.agent.planning.primary_category_policy import PlannerClassificationContext
-from app.agent.state import AgentState, ExecutionStep
 
 
 def test_build_fallback_plan_uses_classification_and_step_builder() -> None:

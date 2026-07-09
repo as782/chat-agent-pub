@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from app.agent.core.state import ExecutionStep
 from app.agent.planning.step_contract_policy import (
     coerce_steps,
     extract_step_metadata,
     should_rebuild_steps_for_primary_category,
 )
-from app.agent.state import ExecutionStep
 
 
 def test_coerce_steps_appends_answer_when_missing() -> None:

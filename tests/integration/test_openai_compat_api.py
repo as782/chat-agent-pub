@@ -146,7 +146,7 @@ def test_openai_compat_chat_completions_wraps_reasoning_content_in_content(
 ) -> None:
     """Reasoning content should be wrapped into content on non-stream OpenAI-compatible responses."""
 
-    from app.agent.state import ChatTurnResult
+    from app.agent.core.state import ChatTurnResult
 
     async def fake_send_message(self, request, session_id=None):
         del request, session_id

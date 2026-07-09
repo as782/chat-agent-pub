@@ -1,8 +1,8 @@
 """Planner 步骤构建规则基线。"""
 
 from app.agent.core.planner import PlannerService
+from app.agent.core.state import ExecutionStep
 from app.agent.planning.planner_callback_factory import build_planner_steps
-from app.agent.state import ExecutionStep
 
 
 def _executors(steps: list[ExecutionStep]) -> list[str]:

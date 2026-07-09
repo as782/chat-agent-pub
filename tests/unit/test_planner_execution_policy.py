@@ -2,8 +2,8 @@
 
 import pytest
 
+from app.agent.core.state import ExecutionStep
 from app.agent.planning.execution_policy import resolve_execution_mode
-from app.agent.state import ExecutionStep
 
 
 @pytest.mark.parametrize(

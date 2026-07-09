@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.agent.core.state import ExecutionStep
 from app.agent.planning.execution_plan_finalization_policy import (
     ExecutionPlanFinalizationCallbacks,
 )
@@ -11,7 +12,6 @@ from app.agent.planning.llm_plan_assembly_policy import (
     normalize_clarification,
     resolve_steps_from_llm_plan,
 )
-from app.agent.state import ExecutionStep
 
 
 def _build_callbacks() -> LlmPlanAssemblyCallbacks:

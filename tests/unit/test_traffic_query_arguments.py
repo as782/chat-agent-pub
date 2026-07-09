@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.agent.state import ExecutionPlan, ExecutionStep, ExecutorResult, ResolvedArguments
+from app.agent.core.state import ExecutionPlan, ExecutionStep, ExecutorResult, ResolvedArguments
 from app.agent.traffic.query_arguments import build_tool_arguments, resolve_queried_roads
 
 

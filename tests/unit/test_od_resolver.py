@@ -6,10 +6,10 @@ import json
 
 import pytest
 
+from app.agent.core.state import ExecutionPlan, ExecutionStep, ResolvedArguments
 from app.agent.nodes.argument_node import ArgumentNode
 from app.agent.nodes.route_node import RouteNode
 from app.agent.od import resolve_od
-from app.agent.state import ExecutionPlan, ExecutionStep, ResolvedArguments
 
 
 def test_od_resolver_cleans_current_location_service_area_query() -> None:

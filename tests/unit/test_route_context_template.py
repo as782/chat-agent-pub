@@ -4,8 +4,8 @@ from json import dumps
 
 import pytest
 
+from app.agent.core.state import ExecutionPlan, ResolvedArguments
 from app.agent.nodes.route_node import RouteNode
-from app.agent.state import ExecutionPlan, ResolvedArguments
 
 
 class _RouteTemplateRegistry:

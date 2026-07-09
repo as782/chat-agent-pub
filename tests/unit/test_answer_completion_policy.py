@@ -6,7 +6,7 @@ import pytest
 from langchain_core.messages import AIMessageChunk
 
 from app.agent.answering.completion_policy import StreamingAnswerCompletionPolicy
-from app.agent.state import ChatExecutionRequest, PreparedContext
+from app.agent.core.state import ChatExecutionRequest, PreparedContext
 from app.clients.llm_client import LlmInputMessage
 from app.core.exceptions import AppException
 
